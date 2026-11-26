@@ -17,7 +17,16 @@
  */
 
 import DesignSystem
+import MultiplatformCalendar
 import SwiftUI
+
+public protocol EventCellStylable {
+    var colors: UIEventColor { get }
+    var status: EventStatus? { get }
+    var myStatus: UIParticipationStatus? { get }
+}
+
+extension UIEventSummary: EventCellStylable {}
 
 public struct EventCellStyle: ViewModifier {
     public enum Mode: Equatable {
@@ -31,7 +40,7 @@ public struct EventCellStyle: ViewModifier {
     let colors: UIEventColor
     let cornerRadius: CGFloat
 
-    public init(event: UIEventSummary, cornerRadius: CGFloat) {
+    public init(event: some EventCellStylable, cornerRadius: CGFloat) {
         colors = event.colors
         mode = Self.computeMode(for: event)
         self.cornerRadius = cornerRadius
@@ -91,7 +100,7 @@ public struct EventCellStyle: ViewModifier {
             .clipShape(.rect(cornerRadius: cornerRadius))
     }
 
-    private static func computeMode(for event: UIEventSummary) -> Mode {
+    private static func computeMode(for event: some EventCellStylable) -> Mode {
         if event.status == .cancelled {
             return .declined
         }
@@ -114,7 +123,7 @@ public struct EventCellStyle: ViewModifier {
 }
 
 public extension View {
-    func eventCellStyle(event: UIEventSummary, cornerRadius: CGFloat = 8) -> some View {
+    func eventCellStyle(event: some EventCellStylable, cornerRadius: CGFloat = 8) -> some View {
         modifier(EventCellStyle(event: event, cornerRadius: cornerRadius))
     }
 
