@@ -104,11 +104,22 @@ final class EventFormViewModel {
         switch editionMode {
         case .new(let selectedDate):
             draft = EventDraft.new(selectedDate: selectedDate)
+            originalDraft = draft
+        case .prefilled(let prefilledDraft):
+            draft = prefilledDraft
+            originalDraft = EventDraft(
+                calendarId: prefilledDraft.calendarId,
+                allDay: prefilledDraft.allDay,
+                startDate: prefilledDraft.startDate,
+                startTimeZone: prefilledDraft.startTimeZone,
+                endDate: prefilledDraft.endDate,
+                endTimeZone: prefilledDraft.endTimeZone
+            )
         case .editDraft(let existingDraft, _):
             draft = existingDraft
+            originalDraft = existingDraft
         }
 
-        originalDraft = draft
         self.draft = draft
     }
 
@@ -306,7 +317,7 @@ final class EventFormViewModel {
     }
 
     private func selectDraftDefaultCalendarIfNecessary() {
-        guard case .new = editionMode, selectedCalendar == nil else {
+        guard editionMode.isCreation, selectedCalendar == nil else {
             return
         }
 
@@ -329,8 +340,8 @@ final class EventFormViewModel {
         return calendarAccounts[calendar.accountId]?.user
     }
 
-    private func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
-        guard case .new = editionMode else {
+    func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
+        guard editionMode.isCreation else {
             return
         }
 
