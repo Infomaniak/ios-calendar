@@ -87,10 +87,32 @@ struct EventMappingTests {
         #expect(mapped.title == "Meeting")
         #expect(mapped.hasAttendees)
         #expect(!mapped.hasMeetRoom)
+        #expect(!mapped.hasBookableRoom)
         #expect(mapped.myStatus == .declined)
         #expect(mapped.startDate == slice.displayStartInstant().toNSDate())
         #expect(mapped.endDate == slice.displayEndInstant().toNSDate())
         #expect(mapped.isAllDay == slice.isAllDay)
+    }
+
+    @Test(arguments: [
+        (nil, true),
+        ("Meeting room", true),
+        ("Office", false),
+        (nil, false)
+    ] as [(String?, Bool)])
+    func mapsBookableRoomWithoutDependingOnLocationText(location: String?, isBookable: Bool) {
+        let summary = makeSummary(location: location, isBookable: isBookable)
+        let slice = EventDaySlice(
+            event: summary,
+            date: start.date,
+            displayStart: start,
+            displayEnd: end,
+            position: DaySpanPosition(index: 0, count: 1)
+        )
+        let mapped = UIEventSummary(eventDaySlice: slice)
+
+        #expect(mapped.hasBookableRoom == isBookable)
+        #expect(mapped.location == location)
     }
 
     @Test func mapsFullEventAndResolvedContacts() throws {
@@ -258,19 +280,19 @@ struct EventMappingTests {
         )
     }
 
-    private func makeSummary() -> EventSummary {
+    private func makeSummary(location: String? = "Meeting room", isBookable: Bool = false) -> EventSummary {
         EventSummary(
             occurrenceId: OccurrenceId.Master(masterId: "event"),
             calendarId: "calendar",
             title: " Meeting ",
-            location: "Meeting room",
+            location: location,
             status: .confirmed,
             colors: colors,
             timing: floatingTiming,
             hasAttendees: true,
             hasMeetRoom: false,
-            hasPlace: true,
-            isBookable: false,
+            hasPlace: location != nil && !isBookable,
+            isBookable: isBookable,
             isRecurring: false,
             myStatus: .delegated,
             canEdit: true

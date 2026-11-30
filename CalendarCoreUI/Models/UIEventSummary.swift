@@ -31,6 +31,7 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
     public let isAllDay: Bool
     public let hasAttendees: Bool
     public let hasMeetRoom: Bool
+    public let hasBookableRoom: Bool
     public let myStatus: UIParticipationStatus?
 
     public var displayTitle: AttributedString {
@@ -61,6 +62,7 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         self.isAllDay = isAllDay
         hasAttendees = event.hasAttendees
         hasMeetRoom = false
+        hasBookableRoom = event.isBookable
         if let status = event.myStatus {
             myStatus = UIParticipationStatus(participationStatus: status)
         } else {
@@ -86,6 +88,11 @@ public extension UIEventSummary {
         isAllDay = details.isAllDay
         hasAttendees = !details.attendees.isEmpty
         hasMeetRoom = details.kMeetLink != nil
+        if case .room = details.location {
+            hasBookableRoom = true
+        } else {
+            hasBookableRoom = false
+        }
         myStatus = details.user?.status
     }
 
