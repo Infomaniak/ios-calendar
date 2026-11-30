@@ -67,6 +67,10 @@ public struct EventDetailsView: View {
         event.kMeetLink != nil || event.location != nil
     }
 
+    private var hasDescriptionSection: Bool {
+        event.description?.isEmpty == false || !event.attachments.isEmpty
+    }
+
     public init(event: UIEventDetails) {
         self.event = event
         _selectedStatus = State(initialValue: event.user?.status)
@@ -131,12 +135,16 @@ public struct EventDetailsView: View {
                     }
                 }
 
-                if let description = event.description, !description.isEmpty {
+                if hasDescriptionSection {
                     Section {
-                        DescriptionRow(description: description)
-                    }
+                        if let description = event.description, !description.isEmpty {
+                            DescriptionRow(description: description)
+                        }
 
-                    // TODO: Show attachments when available using FileTypeProvider
+                        ForEach(event.attachments) { attachment in
+                            AttachmentRow(attachment: attachment)
+                        }
+                    }
                 }
 
                 Section {
