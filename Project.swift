@@ -145,6 +145,7 @@ let mainView = Feature(
         calendarListView,
         settingsView,
         TargetDependency.target(name: "CalendarResources"),
+        TargetDependency.external(name: "DesignSystem"),
         TargetDependency.external(name: "MultiplatformCalendar"),
         TargetDependency.external(name: "ESDSSymbols"),
         TargetDependency.external(name: "InfomaniakDI"),

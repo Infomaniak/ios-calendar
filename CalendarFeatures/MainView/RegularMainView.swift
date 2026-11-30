@@ -19,6 +19,7 @@
 import CalendarCalendarListView
 import CalendarCalendarView
 import CalendarCoreUI
+import DesignSystem
 import SwiftUI
 
 public struct RegularMainView: View {
@@ -27,9 +28,10 @@ public struct RegularMainView: View {
     public var body: some View {
         NavigationSplitView {
             CalendarListView(isCompact: false)
-                .topBar {
+                .bottomBar {
                     @Bindable var mainViewState = mainViewState
                     MiniCalendarView(selectedDate: $mainViewState.selectedDate, displayMode: .month)
+                        .padding(.top, IKPadding.small)
                 }
         } detail: {
             NavigationStack {
@@ -41,11 +43,11 @@ public struct RegularMainView: View {
 
 private extension View {
     @ViewBuilder
-    func topBar<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    func bottomBar<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .top, spacing: 0, content: content)
+            safeAreaBar(edge: .bottom, spacing: 0, content: content)
         } else {
-            safeAreaInset(edge: .top, spacing: 0) {
+            safeAreaInset(edge: .bottom, spacing: 0) {
                 content()
                     .background(Material.bar)
             }
