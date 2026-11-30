@@ -339,6 +339,9 @@
 /* loco:6a8ffaf68264ef70e80f7612 */
 "shareLabel" = "Share";
 
+/* loco:6b0d3691753d3aa3900f8222 */
+"showAsLabel" = "Show as";
+
 /* loco:6a7dc86fe6fe7c2bcf0f4274 */
 "signOutAccountAlertConfirm" = "Sign out of the account";
 
@@ -383,6 +386,9 @@
 
 /* loco:6ae9872fc89295dc4b0ca172 */
 "useRawLocationLabel" = "Use \"%@\"";
+
+/* loco:6b0d22a09c36f7a5c50dc6b2 */
+"visibilityLabel" = "Visibility";
 
 /* loco:6a33b6883afea93d8b078502 */
 "weekHeaderWeekNumber" = "W%d";

@@ -33,6 +33,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
     public let location: EventLocation?
     public let kMeetLink: URL?
     public let colors: UIEventColor
+    public let timeBlocking: TimeBlocking
     public let classification: Classification
     public let canEdit: Bool
     public let isOccurrence: Bool
@@ -70,6 +71,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
         attendees: [UIAttendee],
         organizer: UIOrganizer? = nil,
         colors: UIEventColor,
+        timeBlocking: TimeBlocking = .blocks,
         classification: Classification = .public,
         timing: UITiming,
         canEdit: Bool,
@@ -92,6 +94,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
         self.attendees = attendees
         self.organizer = organizer
         self.colors = colors
+        self.timeBlocking = timeBlocking
         self.classification = classification
         self.timing = timing
         self.canEdit = canEdit
@@ -133,6 +136,7 @@ public extension UIEventDetails {
 
         colors = .init(eventColors: event.colors)
 
+        timeBlocking = event.timeBlocking ?? .blocks
         classification = event.classification
 
         canEdit = event.canEdit

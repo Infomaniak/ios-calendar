@@ -140,7 +140,7 @@ public struct EventDetailsView: View {
                 }
 
                 Section {
-                    // TODO: Add another row for free/busy status when available
+                    StatusRow(text: event.timeBlocking.text, icon: event.timeBlocking.icon)
                     StatusRow(text: event.classification.text, icon: event.classification.icon)
                 }
 
