@@ -33,12 +33,14 @@ struct EventIconsView: View {
     nonisolated static let iconSize: CGFloat = IKIconSize.medium.rawValue
 
     let hasLocation: Bool
+    let hasBookableRoom: Bool
     let hasMeetRoom: Bool
     let hasAttendees: Bool
     let shouldShowLocationIcon: Bool
 
     init(event: UIEventSummary, shouldShowLocationIcon: Bool = true) {
         hasLocation = event.location != nil
+        hasBookableRoom = event.hasBookableRoom
         hasMeetRoom = event.hasMeetRoom
         hasAttendees = event.hasAttendees
         self.shouldShowLocationIcon = shouldShowLocationIcon
@@ -46,7 +48,10 @@ struct EventIconsView: View {
 
     var body: some View {
         HStack(spacing: IKPadding.micro) {
-            if hasLocation && shouldShowLocationIcon {
+            if hasBookableRoom {
+                ESDSSymbols.doorOpen.image
+                    .eventSymbol(CalendarResourcesStrings.contentDescriptionHasRoom)
+            } else if hasLocation && shouldShowLocationIcon {
                 ESDSSymbols.mapPin.image
                     .eventSymbol(CalendarResourcesStrings.contentDescriptionHasLocation)
             }

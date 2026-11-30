@@ -110,6 +110,8 @@
 /* loco:6a3d348259af9626a10b0f92 */
 "contentDescriptionHasLocation" = "Har en beliggenhet";
 
+"contentDescriptionHasRoom" = "Har et bestilt rom";
+
 /* loco:6a21376e873ebaff3100af91 */
 "contentDescriptionToday" = "I dag";
 
