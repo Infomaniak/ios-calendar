@@ -36,14 +36,12 @@ struct EventIconsView: View {
     let hasBookableRoom: Bool
     let hasMeetRoom: Bool
     let hasAttendees: Bool
-    let shouldShowLocationIcon: Bool
 
-    init(event: UIEventSummary, shouldShowLocationIcon: Bool = true) {
+    init(event: UIEventSummary) {
         hasLocation = event.location != nil
         hasBookableRoom = event.hasBookableRoom
         hasMeetRoom = event.hasMeetRoom
         hasAttendees = event.hasAttendees
-        self.shouldShowLocationIcon = shouldShowLocationIcon
     }
 
     var body: some View {
@@ -51,7 +49,7 @@ struct EventIconsView: View {
             if hasBookableRoom {
                 ESDSSymbols.doorOpen.image
                     .eventSymbol(CalendarResourcesStrings.contentDescriptionHasRoom)
-            } else if hasLocation && shouldShowLocationIcon {
+            } else if hasLocation {
                 ESDSSymbols.mapPin.image
                     .eventSymbol(CalendarResourcesStrings.contentDescriptionHasLocation)
             }

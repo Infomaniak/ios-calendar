@@ -65,7 +65,7 @@ struct DayEventView: View {
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                EventIconsView(event: event, shouldShowLocationIcon: false)
+                EventIconsView(event: event)
             }
 
             if let location = event.location {
@@ -88,7 +88,7 @@ struct DayEventView: View {
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                EventIconsView(event: event, shouldShowLocationIcon: false)
+                EventIconsView(event: event)
             }
 
             if let location = event.location {
