@@ -138,24 +138,39 @@ public struct EventFormView: View {
             }
 
             Section {
-                Toggle(isOn: $viewModel.draft.isOccupied) {
+                Picker(selection: $viewModel.draft.isOccupied) {
+                    Text(CalendarResourcesStrings.occupiedLabel)
+                        .tag(true)
+                    Text(CalendarResourcesStrings.availableLabel)
+                        .tag(false)
+                } label: {
                     Label {
-                        Text(CalendarResourcesStrings.occupiedLabel)
+                        Text(CalendarResourcesStrings.showAsLabel)
                     } icon: {
                         BouncyBriefcase(isOpened: !viewModel.draft.isOccupied)
                             .frame(width: 22, height: 22)
                     }
                     .labelStyle(.formLabel)
                 }
-                Toggle(isOn: $viewModel.draft.isPrivate) {
+                .tint(theme.color.contentTertiary)
+                .pickerStyle(.menu)
+
+                Picker(selection: $viewModel.draft.isPrivate) {
+                    Text(CalendarResourcesStrings.publicLabel)
+                        .tag(false)
+                    Text(CalendarResourcesStrings.privateLabel)
+                        .tag(true)
+                } label: {
                     Label {
-                        Text(CalendarResourcesStrings.privateLabel)
+                        Text(CalendarResourcesStrings.visibilityLabel)
                     } icon: {
                         BouncyLock(isUnlocked: !viewModel.draft.isPrivate)
                             .frame(width: 22, height: 22)
                     }
                     .labelStyle(.formLabel)
                 }
+                .tint(theme.color.contentTertiary)
+                .pickerStyle(.menu)
             }
 
             Section {
