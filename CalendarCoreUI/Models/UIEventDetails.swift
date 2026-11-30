@@ -44,6 +44,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
     public let timing: UITiming
 
     public let alarms: [UIEventAlarm]
+    public let attachments: [UIEventAttachment]
 
     public let user: UIAttendee?
     public let attendees: [UIAttendee]
@@ -67,6 +68,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
         calendarId: String,
         accountId: Int64,
         alarms: [UIEventAlarm] = [],
+        attachments: [UIEventAttachment] = [],
         user: UIAttendee? = nil,
         attendees: [UIAttendee],
         organizer: UIOrganizer? = nil,
@@ -90,6 +92,7 @@ public struct UIEventDetails: Identifiable, Equatable, Hashable, Sendable {
         self.calendarId = calendarId
         self.accountId = accountId
         self.alarms = alarms
+        self.attachments = attachments
         self.user = user
         self.attendees = attendees
         self.organizer = organizer
@@ -122,6 +125,7 @@ public extension UIEventDetails {
         timing = UITiming(eventTiming: event.timing)
 
         alarms = event.alarms.map { UIEventAlarm(eventAlarm: $0) }
+        attachments = event.attachments.map { UIEventAttachment(attachment: $0) }
 
         var user: UIAttendee?
         attendees = event.attendees.map {
@@ -174,6 +178,7 @@ public extension UIEventDetails {
         location: .place(text: "1 Infinite Loop"),
         calendarId: "0",
         accountId: 0,
+        attachments: UIEventAttachment.previews,
         attendees: UIAttendee.previews,
         colors: .preview,
         timing: .preview,
