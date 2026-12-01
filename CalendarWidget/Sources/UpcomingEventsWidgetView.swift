@@ -89,12 +89,11 @@ struct UpcomingEventsWidgetView: View {
 
                 Link(destination: DeeplinkConstants.newEventURL) {
                     ESDSSymbols.plus.image
-                        .font(.system(size: IKIconSize.medium.rawValue, weight: .semibold))
-                        .foregroundStyle(theme.color.contentOnBrand)
-                        .padding(value: .small)
-                        .background(theme.color.backgroundBrand, in: .circle)
                 }
                 .accessibilityLabel(CalendarResourcesStrings.contentDescriptionCreateEvent)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.circle)
+                .tint(theme.color.backgroundBrand)
             }
 
             if entry.events.isEmpty {
