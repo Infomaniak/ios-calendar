@@ -77,12 +77,11 @@ struct UpcomingEventsWidgetView: View {
             HStack(alignment: .top, spacing: IKPadding.micro) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(.currentDate, format: .dateTime.weekday(.wide))
-                        .textCase(.uppercase)
-                        .font(.caption2.weight(.emphasized))
+                        .font(.caption.weight(.emphasized))
                         .foregroundStyle(theme.color.contentBrand)
 
                     Text(.currentDate, format: .dateTime.day())
-                        .font(.title2)
+                        .font(.title)
                         .foregroundStyle(theme.color.contentPrimary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
