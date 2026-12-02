@@ -17,7 +17,6 @@
  */
 
 import CalendarCore
-import Combine
 import Foundation
 import InfomaniakDI
 import SwiftUI
@@ -34,8 +33,9 @@ public enum RootViewType: Equatable {
 }
 
 @MainActor
-public final class RootViewState: ObservableObject {
-    @Published public var state: RootViewType = .preloading
+@Observable
+public final class RootViewState {
+    public var state: RootViewType = .preloading
 
     public init() {
         Task {

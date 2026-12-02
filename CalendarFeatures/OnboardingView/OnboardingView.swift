@@ -65,12 +65,12 @@ enum OnboardingStep: CaseIterable {
 public struct OnboardingView: View {
     @Environment(\.esdsTheme) private var theme
 
-    @EnvironmentObject private var rootViewState: RootViewState
+    @Environment(RootViewState.self) private var rootViewState
 
     @State private var selection = 0
     @State private var isTransitionInProgress = false
 
-    @StateObject private var loginHandler = LoginHandler()
+    @State private var loginHandler = LoginHandler()
 
     private let steps = OnboardingStep.allCases
 
@@ -173,5 +173,5 @@ public struct OnboardingView: View {
 
 #Preview {
     OnboardingView()
-        .environmentObject(RootViewState.previewOnboarding)
+        .environment(RootViewState.previewOnboarding)
 }

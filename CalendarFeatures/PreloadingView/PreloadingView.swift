@@ -34,7 +34,7 @@ extension VerticalAlignment {
 }
 
 public struct PreloadingView: View {
-    @EnvironmentObject private var rootViewState: RootViewState
+    @Environment(RootViewState.self) private var rootViewState
 
     private let backgroundImage = Image("splashscreen-background", bundle: .main)
     private let logoImage = Image("splashscreen-calendar", bundle: .main)
@@ -84,5 +84,5 @@ public struct PreloadingView: View {
 
 #Preview {
     PreloadingView()
-        .environmentObject(RootViewState.previewPreloading)
+        .environment(RootViewState.previewPreloading)
 }
