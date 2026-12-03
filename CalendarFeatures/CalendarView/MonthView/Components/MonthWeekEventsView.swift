@@ -20,6 +20,7 @@ import SwiftUI
 
 struct MonthWeekEventsView: View {
     let segments: [MonthEventSegment]
+    let inMonthColumns: Set<Int>
     let columnsWithHiddenEvents: [Bool]
     let truncatedLaneCount: Int
     let laneHeight: CGFloat
@@ -32,7 +33,10 @@ struct MonthWeekEventsView: View {
             horizontalInset: 4
         ) {
             ForEach(segments) { segment in
+                let isInMonth = segment.columns.contains { inMonthColumns.contains($0) }
                 MonthEventButton(event: segment.event)
+                    .opacity(isInMonth ? 1 : 0.5)
+                    .allowsHitTesting(isInMonth)
                     .monthEventPlacement(column: segment.startColumn, span: segment.span, lane: segment.lane)
             }
 
