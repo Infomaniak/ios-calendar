@@ -33,6 +33,10 @@ struct MonthWeekRowView: View {
     let showWeekNumber: Bool
     let monthInterval: DateInterval
 
+    private var inMonthColumns: Set<Int> {
+        Set(days.indices.filter { isInMonth(days[$0]) })
+    }
+
     private var laneCount: Int {
         metrics.maxEventsCount(rowHeight: rowHeight)
     }
@@ -61,7 +65,7 @@ struct MonthWeekRowView: View {
                     ForEach(days, id: \.self) { day in
                         MonthDayCellView(
                             day: day,
-                            isInMonth: day >= monthInterval.start && day < monthInterval.end,
+                            isInMonth: isInMonth(day),
                             isToday: calendar.isDate(day, inSameDayAs: today)
                         )
                         .overlay(alignment: .trailing) {
@@ -78,6 +82,7 @@ struct MonthWeekRowView: View {
                 if let layout, laneCount > 0 {
                     MonthWeekEventsView(
                         segments: layout.visibleSegments(laneCount: laneCount, truncatedLaneCount: truncatedLaneCount),
+                        inMonthColumns: inMonthColumns,
                         columnsWithHiddenEvents: layout.columnsWithHiddenEvents(
                             laneCount: laneCount,
                             truncatedLaneCount: truncatedLaneCount
@@ -90,6 +95,10 @@ struct MonthWeekRowView: View {
             }
         }
         .frame(height: rowHeight + bottomExtension)
+    }
+
+    private func isInMonth(_ day: Date) -> Bool {
+        monthInterval.contains(day) && day < monthInterval.end
     }
 
     private var separator: some View {
