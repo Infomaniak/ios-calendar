@@ -1,5 +1,5 @@
 {
-  "originHash" : "44674407ceb1817e6f78dc60cdea9b1be9023c2b190d2f4a7d42f4701f29fd2b",
+  "originHash" : "09cdcf40107542c6bef9657e1272887f0e37fd11974661e41c9a20259ccd0e3a",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/multiplatform-calendar",
       "state" : {
-        "revision" : "ed5dd00fd5b8557606d6999611057000574e7e73",
-        "version" : "2.3.0"
+        "branch" : "spm-ios-snapshot-3.0.0-month-layout-202611261646-45860561390-1",
+        "revision" : "552ea4e354990c18f03bca910c41346f6f95c0a4"
       }
     },
     {
