@@ -23,16 +23,20 @@ import SwiftUI
 struct EventDetailsPopoverButton<Label: View>: View {
     @Environment(MainViewState.self) private var mainViewState
 
+    /// The same event can be displayed by several buttons at once (e.g. a week shared by two month pages).
+    @State private var isPresenter = false
+
     let event: UIEventSummary
     @ViewBuilder let label: Label
 
     private var presentedEvent: Binding<UIEventSummary?> {
         return Binding(
             get: {
-                mainViewState.presentedEvent?.id == event.id ? event : nil
+                isPresenter && mainViewState.presentedEvent?.id == event.id ? event : nil
             },
             set: { newValue in
                 if newValue == nil {
+                    isPresenter = false
                     mainViewState.presentedEvent = nil
                 }
             }
@@ -40,11 +44,21 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     var body: some View {
-        Button { mainViewState.presentedEvent = event } label: { label }
-            .buttonStyle(.plain)
-            .popover(item: presentedEvent) { event in
-                OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
-                    .selfSizingPopover(idealWidth: 400)
+        Button {
+            isPresenter = true
+            mainViewState.presentedEvent = event
+        } label: {
+            label
+        }
+        .buttonStyle(.plain)
+        .popover(item: presentedEvent) { event in
+            OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
+                .selfSizingPopover(idealWidth: 400)
+        }
+        .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
+            if newId != event.id {
+                isPresenter = false
             }
+        }
     }
 }
