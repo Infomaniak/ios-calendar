@@ -41,10 +41,6 @@ struct MonthGrid: Hashable {
         interval = DateInterval(start: gridStart, end: gridEnd)
         self.weeks = weeks
     }
-
-    func isInMonth(_ day: Date) -> Bool {
-        return day >= monthInterval.start && day < monthInterval.end
-    }
 }
 
 extension Calendar {

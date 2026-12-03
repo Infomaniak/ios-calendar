@@ -18,6 +18,7 @@
 
 import CalendarCoreUI
 import Foundation
+import MultiplatformCalendar
 
 struct MonthEventSegment: Identifiable, Equatable {
     let id: String
@@ -31,79 +32,22 @@ struct MonthEventSegment: Identifiable, Equatable {
     }
 }
 
-private struct PendingSegment {
-    let event: UIEventSummary
-    let startColumn: Int
-    let order: Int
-    var span = 1
-}
-
 struct MonthWeekLayout: Equatable {
     let segments: [MonthEventSegment]
-    let dayEvents: [[UIEventSummary]]
+    let columnCount: Int
 
-    init(days: [Date], eventsByDay: [Date: [UIEventSummary]], isDisplayed: (Date) -> Bool) {
-        let columnEvents = days.map { isDisplayed($0) ? eventsByDay[$0] ?? [] : [] }
-
-        var pendingSegments = [PendingSegment]()
-        var openSegmentIndexByOccurrence = [String: Int]()
-        for (column, events) in columnEvents.enumerated() {
-            var nextOpenSegmentIndexByOccurrence = [String: Int]()
-            for event in events {
-                let occurrenceId = event.occurrenceId
-                if let index = openSegmentIndexByOccurrence[occurrenceId] {
-                    pendingSegments[index].span += 1
-                    nextOpenSegmentIndexByOccurrence[occurrenceId] = index
-                } else {
-                    pendingSegments.append(PendingSegment(event: event, startColumn: column, order: pendingSegments.count))
-                    nextOpenSegmentIndexByOccurrence[occurrenceId] = pendingSegments.count - 1
-                }
-            }
-            openSegmentIndexByOccurrence = nextOpenSegmentIndexByOccurrence
-        }
-
-        let sortedSegments = pendingSegments.sorted { lhs, rhs in
-            let lhsIsMultiDay = lhs.span > 1
-            let rhsIsMultiDay = rhs.span > 1
-            if lhsIsMultiDay != rhsIsMultiDay {
-                return lhsIsMultiDay
-            }
-
-            if lhsIsMultiDay {
-                if lhs.startColumn != rhs.startColumn {
-                    return lhs.startColumn < rhs.startColumn
-                }
-                if lhs.span != rhs.span {
-                    return lhs.span > rhs.span
-                }
-            }
-
-            return lhs.order < rhs.order
-        }
-
-        var occupiedLanes = Array(repeating: Set<Int>(), count: days.count)
-        segments = sortedSegments.map { pendingSegment in
-            let columns = pendingSegment.startColumn ..< pendingSegment.startColumn + pendingSegment.span
-
-            var lane = 0
-            while columns.contains(where: { occupiedLanes[$0].contains(lane) }) {
-                lane += 1
-            }
-
-            for column in columns {
-                occupiedLanes[column].insert(lane)
-            }
-
+    init(weekEvents: WeekEvents) {
+        segments = weekEvents.segments.map { segment in
+            let event = UIEventSummary(eventDaySlice: segment.slice)
             return MonthEventSegment(
-                id: "\(pendingSegment.startColumn)-\(pendingSegment.event.occurrenceId)",
-                event: pendingSegment.event,
-                startColumn: pendingSegment.startColumn,
-                span: pendingSegment.span,
-                lane: lane
+                id: "\(segment.dayIndex)-\(event.occurrenceId)",
+                event: event,
+                startColumn: Int(segment.dayIndex),
+                span: Int(segment.span),
+                lane: Int(segment.lane)
             )
         }
-
-        dayEvents = columnEvents
+        columnCount = weekEvents.days.count
     }
 
     /// - Parameters:
@@ -118,7 +62,7 @@ struct MonthWeekLayout: Equatable {
 
     func columnsWithHiddenEvents(laneCount: Int, truncatedLaneCount: Int) -> [Bool] {
         let overflowingColumns = overflowingColumns(laneCount: laneCount, truncatedLaneCount: truncatedLaneCount)
-        return dayEvents.indices.map { overflowingColumns.contains($0) }
+        return (0 ..< columnCount).map { overflowingColumns.contains($0) }
     }
 
     private func overflowingColumns(laneCount: Int, truncatedLaneCount: Int) -> Set<Int> {
@@ -154,13 +98,5 @@ struct MonthWeekLayout: Equatable {
             return true
         }
         return segment.lane < laneCount && !segment.columns.contains { overflowingColumns.contains($0) }
-    }
-}
-
-extension MonthWeekLayout {
-    static func layouts(for grid: MonthGrid, eventsByDay: [Date: [UIEventSummary]]) -> [MonthWeekLayout] {
-        return grid.weeks.map { days in
-            MonthWeekLayout(days: days, eventsByDay: eventsByDay, isDisplayed: grid.isInMonth)
-        }
     }
 }
