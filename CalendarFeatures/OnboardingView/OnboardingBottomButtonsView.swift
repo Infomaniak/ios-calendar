@@ -16,6 +16,8 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
+import CalendarCoreUI
 import DesignSystem
 @preconcurrency import InfomaniakCore
 import InfomaniakCoreSwiftUI
@@ -24,6 +26,8 @@ import InterAppLogin
 import SwiftUI
 
 struct OnboardingBottomButtonsView: View {
+    @Environment(\.calendarAccounts) private var calendarAccounts
+
     @State private var isPresentingCreateAccount = false
 
     let loginHandler: LoginHandler
@@ -42,8 +46,8 @@ struct OnboardingBottomButtonsView: View {
     var body: some View {
         ContinueWithAccountView(
             isLoading: loginHandler.isLoading,
-            excludingUserIds: [],
-            allowsMultipleSelection: false,
+            excludingUserIds: Array(calendarAccounts.keys),
+            allowsMultipleSelection: true,
             shouldDisplayInterAppLogin: shouldDisplayInterAppLogin
         ) {
             loginPressed()
