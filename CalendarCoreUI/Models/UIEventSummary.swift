@@ -42,7 +42,7 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         let event = eventDaySlice.event
         self.init(
             event: event,
-            id: "\(eventDaySlice.position.index)-\(event.occurrenceIdValue)",
+            id: "\(eventDaySlice.startPosition.index)-\(event.occurrenceIdValue)",
             startDate: eventDaySlice.displayStartInstant().toNSDate(),
             endDate: eventDaySlice.displayEndInstant().toNSDate(),
             isAllDay: eventDaySlice.isAllDay
