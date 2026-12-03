@@ -24,16 +24,18 @@ import InfomaniakDeviceCheck
 import InfomaniakDI
 import InfomaniakLogin
 import InterAppLogin
+import Observation
 
 @MainActor
-public final class LoginHandler: InfomaniakLoginDelegate, ObservableObject {
-    @LazyInjectService private var loginService: InfomaniakLoginable
-    @LazyInjectService private var tokenService: InfomaniakNetworkLoginable
-    @LazyInjectService private var accountManager: AccountManager
+@Observable
+public final class LoginHandler: InfomaniakLoginDelegate {
+    @ObservationIgnored @LazyInjectService private var loginService: InfomaniakLoginable
+    @ObservationIgnored @LazyInjectService private var tokenService: InfomaniakNetworkLoginable
+    @ObservationIgnored @LazyInjectService private var accountManager: AccountManager
 
-    @Published public var isLoading = false
-    @Published public var error: LoginError?
-    @Published public private(set) var isLoggedIn = false
+    public var isLoading = false
+    public var error: LoginError?
+    public private(set) var isLoggedIn = false
 
     public init() {}
 

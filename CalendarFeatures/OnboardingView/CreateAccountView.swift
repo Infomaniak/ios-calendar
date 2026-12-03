@@ -20,7 +20,7 @@ import InfomaniakCreateAccount
 import SwiftUI
 
 struct CreateAccountView: View {
-    @ObservedObject var loginHandler: LoginHandler
+    let loginHandler: LoginHandler
 
     var body: some View {
         RegisterView(

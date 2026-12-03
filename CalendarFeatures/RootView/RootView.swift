@@ -23,7 +23,7 @@ import CalendarPreloadingView
 import SwiftUI
 
 public struct RootView: View {
-    @EnvironmentObject private var rootViewState: RootViewState
+    @Environment(RootViewState.self) private var rootViewState
 
     @State private var mainViewState = MainViewState()
 
@@ -47,6 +47,6 @@ public struct RootView: View {
 
 #Preview {
     RootView()
-        .environmentObject(RootViewState.previewMainView)
+        .environment(RootViewState.previewMainView)
         .environment(UniversalLinksState())
 }

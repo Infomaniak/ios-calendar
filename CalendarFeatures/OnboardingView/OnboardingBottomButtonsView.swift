@@ -26,7 +26,7 @@ import SwiftUI
 struct OnboardingBottomButtonsView: View {
     @State private var isPresentingCreateAccount = false
 
-    @ObservedObject var loginHandler: LoginHandler
+    let loginHandler: LoginHandler
 
     var dismissHandler: (() -> Void)?
 

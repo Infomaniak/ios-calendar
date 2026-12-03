@@ -22,7 +22,7 @@ import SwiftUI
 public struct SingleOnboardingView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @StateObject private var loginHandler = LoginHandler()
+    @State private var loginHandler = LoginHandler()
 
     private let slides = [Slide.onboardingSlides.first!]
 

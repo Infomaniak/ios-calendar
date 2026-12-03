@@ -37,7 +37,7 @@ struct CalendarApp: App {
     @AppStorage(UserDefaults.shared.key(.customTimeZoneIdentifier), store: .shared)
     private var customTimeZoneIdentifier: String?
 
-    @StateObject private var rootViewState = RootViewState()
+    @State private var rootViewState = RootViewState()
     @State private var universalLinksState = UniversalLinksState()
 
     private var calendar: Calendar {
@@ -53,7 +53,7 @@ struct CalendarApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(rootViewState)
+                .environment(rootViewState)
                 .environment(universalLinksState)
                 .environment(\.calendar, calendar)
                 .environment(\.timeZone, calendar.timeZone)
