@@ -32,6 +32,10 @@ public struct EventDraft: Hashable, Equatable, Sendable {
     public var endDate: Date
     public var endTimeZone: TimeZone?
 
+    public var recurrence: EventRecurrence
+    /// Custom rule edited by the user. `nil` keeps the original rule untouched.
+    public var customRecurrence: CustomRecurrence?
+
     public var attendees: [Attendee]
     public var organizer: Organizer?
 
@@ -52,6 +56,8 @@ public struct EventDraft: Hashable, Equatable, Sendable {
         startTimeZone: TimeZone? = .current,
         endDate: Date,
         endTimeZone: TimeZone? = .current,
+        recurrence: EventRecurrence = .none,
+        customRecurrence: CustomRecurrence? = nil,
         attendees: [Attendee] = [],
         organizer: Organizer? = nil,
         alarms: [EventAlarmDraft] = [],
@@ -68,6 +74,8 @@ public struct EventDraft: Hashable, Equatable, Sendable {
         self.startTimeZone = startTimeZone
         self.endDate = endDate
         self.endTimeZone = endTimeZone
+        self.recurrence = recurrence
+        self.customRecurrence = customRecurrence
         self.attendees = attendees
         self.organizer = organizer
         self.alarms = alarms
@@ -89,6 +97,7 @@ public extension EventDraft {
             startTimeZone: editData.timing.startTimeZone,
             endDate: editData.timing.endInstantLocal().toNSDate(),
             endTimeZone: editData.timing.endTimeZone,
+            recurrence: EventRecurrence(timing: editData.timing),
             attendees: event.attendees,
             organizer: editData.organizer,
             alarms: event.alarms.map { EventAlarmDraft(eventAlarm: $0) },
@@ -96,6 +105,18 @@ public extension EventDraft {
             isPrivate: event.classification == .private,
             colorArgb: editData.eventColor == nil ? nil : event.colors.sourceColor
         )
+
+        if recurrence == .custom, let rule = editData.timing.recurrenceRule {
+            customRecurrence = CustomRecurrence(rule: rule, startDate: startDate, calendar: recurrenceCalendar)
+        }
+    }
+
+    /// Gregorian calendar in the start time zone, used to anchor recurrence rules on DTSTART.
+    var recurrenceCalendar: Foundation.Calendar {
+        var calendar = Foundation.Calendar(identifier: .gregorian)
+        calendar.locale = .current
+        calendar.timeZone = startTimeZone ?? .current
+        return calendar
     }
 
     static func empty() -> EventDraft {
@@ -163,12 +184,35 @@ public extension EventDraft {
                 end: ZonedWallClock(wallClock: end, timeZone: endZone)
             )
         }
+        let isRecurring = recurrence != .none
         return EventTiming(
             bounds: bounds,
-            recurrenceRule: originalTiming?.recurrenceRule,
-            rDates: originalTiming?.rDates ?? [],
-            exDates: originalTiming?.exDates ?? []
+            recurrenceRule: sdkRecurrenceRule(preserving: originalTiming?.recurrenceRule),
+            rDates: isRecurring ? originalTiming?.rDates ?? [] : [],
+            exDates: isRecurring ? originalTiming?.exDates ?? [] : []
         )
+    }
+
+    func localizedCustomRecurrenceDescription() async -> String? {
+        guard let customRecurrence else { return nil }
+
+        let startZone = (startTimeZone ?? .current).toKotlinTimeZone()
+        guard let start = try? localDateTime(startDate, in: startZone) else { return nil }
+
+        let rule = customRecurrence.sdkValue(startDate: startDate, calendar: recurrenceCalendar, allDay: allDay)
+        return try? await rule.toLocalizedString(start: start, timeZone: startTimeZone == nil ? nil : startZone)
+    }
+
+    private func sdkRecurrenceRule(preserving originalRule: RecurrenceRule?) -> RecurrenceRule? {
+        guard recurrence == .custom, let customRecurrence else {
+            return recurrence.sdkValue(preserving: originalRule)
+        }
+
+        if let originalRule,
+           CustomRecurrence(rule: originalRule, startDate: startDate, calendar: recurrenceCalendar) == customRecurrence {
+            return originalRule
+        }
+        return customRecurrence.sdkValue(startDate: startDate, calendar: recurrenceCalendar, allDay: allDay)
     }
 
     private func localDateTime(_ date: Date, in timeZone: MultiplatformCalendar.TimeZone) throws -> LocalDateTime {
