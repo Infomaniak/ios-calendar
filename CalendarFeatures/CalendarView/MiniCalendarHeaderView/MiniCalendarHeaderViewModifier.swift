@@ -58,11 +58,11 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                                 content: headerContent,
                                 pagerScrollSync: pagerScrollSync
                             )
-                            .onGeometryChange(for: CGFloat.self) { proxy in
-                                proxy.size.height
-                            } action: { newHeight in
-                                withAnimation {
-                                    miniCalendarHeight = newHeight
+                            .onGeometryChange(for: HeaderLayout.self) { [isExpanded] proxy in
+                                HeaderLayout(isExpanded: isExpanded, height: proxy.size.height)
+                            } action: { oldLayout, newLayout in
+                                withAnimation(oldLayout.isExpanded != newLayout.isExpanded ? .default : nil) {
+                                    miniCalendarHeight = newLayout.height
                                 }
                             }
                             .fixedSize(horizontal: false, vertical: true)
@@ -150,6 +150,11 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
             isExpanded.toggle()
         }
     }
+}
+
+private struct HeaderLayout: Equatable {
+    let isExpanded: Bool
+    let height: CGFloat
 }
 
 private extension View {
