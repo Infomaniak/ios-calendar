@@ -225,7 +225,7 @@ public struct EventFormView: View {
 
             ToolbarItem(placement: .confirmationAction) {
                 ConfirmationButton(action: didTapSave)
-                    .disabled(isSaving || !viewModel.validationErrors.isEmpty || !viewModel.isEdited)
+                    .disabled(isSaving || !viewModel.canSave)
                     .confirmationDialog(
                         CalendarResourcesStrings.editRecurringEventAlertTitle,
                         isPresented: $isShowingRecurrenceScope,
