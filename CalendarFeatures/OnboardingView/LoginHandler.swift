@@ -25,6 +25,7 @@ import InfomaniakDI
 import InfomaniakLogin
 import InterAppLogin
 import Observation
+import OSLog
 
 @MainActor
 @Observable
@@ -72,36 +73,48 @@ public final class LoginHandler: InfomaniakLoginDelegate {
 
     public func loginWith(accounts: [ConnectedAccount], dimissHandler: (() -> Void)? = nil) async {
         isLoading = true
+        error = nil
         defer { isLoading = false }
 
-        let loginResults: [Bool] = await withTaskGroup { group in
+        let loginResults = await withTaskGroup(of: Result<Void, Error>.self) { group in
             for account in accounts {
                 group.addTask {
                     do {
                         let derivatedToken = try await self.tokenService.derivateApiToken(for: account)
                         try await self.accountManager.createAndSetCurrentAccount(token: derivatedToken)
-                        return true
+                        return .success(())
                     } catch {
-                        return false
+                        return .failure(error)
                     }
                 }
             }
 
-            var results: [Bool] = []
+            var results: [Result<Void, Error>] = []
             for await result in group {
                 results.append(result)
             }
             return results
         }
 
-        if !loginResults.contains(true) {
-            error = .loginFailed(error: NSError(
-                domain: "LoginHandler",
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "!Failed to login with all accounts"]
-            ))
-        } else {
-            isLoggedIn = true
+        handleLoginResults(loginResults, dimissHandler: dimissHandler)
+    }
+
+    func handleLoginResults(_ loginResults: [Result<Void, Error>], dimissHandler: (() -> Void)? = nil) {
+        var hasSuccessfulLogin = false
+        for result in loginResults {
+            switch result {
+            case .success:
+                hasSuccessfulLogin = true
+            case .failure(let loginError):
+                Logger.general.error("Inter-app login failed: \(loginError)")
+                if error == nil {
+                    error = .loginFailed(error: loginError)
+                }
+            }
+        }
+
+        isLoggedIn = hasSuccessfulLogin
+        if hasSuccessfulLogin, error == nil {
             dimissHandler?()
         }
     }
