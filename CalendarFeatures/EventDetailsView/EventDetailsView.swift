@@ -47,6 +47,8 @@ public struct EventDetailsView: View {
     @State private var replyErrorMessage = ""
     @State private var room: LocationRoom?
 
+    @State private var hasBottomSafeArea = false
+
     private let event: UIEventDetails
 
     private var uniqueAttendees: [UIAttendee] {
@@ -263,10 +265,16 @@ public struct EventDetailsView: View {
                             ) { scope in
                                 updateParticipationStatus(to: answer, scope: scope)
                             }
+                            .padding(.bottom, hasBottomSafeArea ? 0 : IKPadding.medium)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                 }
+            }
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.safeAreaInsets.bottom > 0
+            } action: { hasSafeArea in
+                hasBottomSafeArea = hasSafeArea
             }
         }
     }
