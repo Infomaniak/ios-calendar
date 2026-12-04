@@ -169,8 +169,8 @@ public extension CustomRecurrence {
             )
         }
 
-        let endOfDay = calendar.date(byAdding: .second, value: -1, to: calendar.startOfDay(for: date).addingTimeInterval(86400))
-            ?? date
+        let nextDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date))
+        let endOfDay = nextDay.flatMap { calendar.date(byAdding: .second, value: -1, to: $0) } ?? date
         return RecurrenceUntilDateTimeUtc(instant: endOfDay.instant)
     }
 }

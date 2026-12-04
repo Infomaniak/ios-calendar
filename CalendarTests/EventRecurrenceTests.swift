@@ -155,6 +155,22 @@ struct EventRecurrenceTests {
         #expect(until.sdkValue(startDate: thursdayStart, calendar: utcCalendar).until != nil)
     }
 
+    @Test(arguments: [(2026, 3, 29), (2026, 10, 25)])
+    func untilEndsAtLastSecondOfLocalDayAcrossDST(year: Int, month: Int, day: Int) throws {
+        var zurichCalendar = Foundation.Calendar(identifier: .gregorian)
+        zurichCalendar.timeZone = try #require(TimeZone(identifier: "Europe/Zurich"))
+        let endDate = try #require(zurichCalendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))
+        let recurrence = CustomRecurrence(frequency: .daily, weekdays: [.thursday], end: .until(endDate))
+
+        let rule = recurrence.sdkValue(startDate: thursdayStart, calendar: zurichCalendar)
+        let until = try #require(rule.until as? RecurrenceUntilDateTimeUtc)
+        let untilDate = Date(timeIntervalSince1970: TimeInterval(until.instant.toEpochMilliseconds()) / 1000)
+        let components = zurichCalendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: untilDate)
+
+        #expect([components.year, components.month, components.day] == [year, month, day])
+        #expect([components.hour, components.minute, components.second] == [23, 59, 59])
+    }
+
     @Test
     func weeklyOnSeveralWeekdaysUsesOrderedByDay() {
         let recurrence = CustomRecurrence(frequency: .weekly, weekdays: [.sunday, .monday, .thursday])
