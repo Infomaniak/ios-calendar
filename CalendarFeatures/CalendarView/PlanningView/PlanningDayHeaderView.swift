@@ -16,16 +16,22 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCoreUI
 import DesignSystem
 import SwiftUI
 
 struct PlanningDayHeaderView: View {
     @Environment(\.calendar) private var calendar
+    @Environment(MainViewState.self) private var mainViewState
 
     let date: Date
 
     private var isToday: Bool {
         calendar.isDateInToday(date)
+    }
+
+    private var isSelected: Bool {
+        calendar.isDate(date, inSameDayAs: mainViewState.selectedDate)
     }
 
     var body: some View {
@@ -37,16 +43,28 @@ struct PlanningDayHeaderView: View {
             Text(date, format: .dateTime.day())
                 .font(.title3)
                 .fontWeight(isToday ? .semibold : .regular)
+                .padding(value: .micro)
+                .daySelectionStyle(isToday: isToday, isSelected: isSelected)
         }
         .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
         .padding(.top, value: .mini)
         .padding(.leading, value: .medium)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
-    VStack {
-        PlanningDayHeaderView(date: Date())
-        PlanningDayHeaderView(date: Date().addingTimeInterval(86400))
+    let tomorrow = Date().addingTimeInterval(86400)
+    HStack {
+        VStack {
+            PlanningDayHeaderView(date: Date())
+            PlanningDayHeaderView(date: tomorrow)
+        }
+        .environment(MainViewState())
+        VStack {
+            PlanningDayHeaderView(date: Date())
+            PlanningDayHeaderView(date: tomorrow)
+        }
+        .environment(MainViewState(selectedDate: tomorrow))
     }
 }

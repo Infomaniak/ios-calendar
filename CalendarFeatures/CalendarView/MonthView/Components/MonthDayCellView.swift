@@ -23,6 +23,7 @@ import ESDSFoundation
 import SwiftUI
 
 struct MonthDayCellView: View {
+    @Environment(\.calendar) private var calendar
     @Environment(\.esdsTheme) private var theme
 
     @Environment(MainViewState.self) private var mainViewState
@@ -34,26 +35,17 @@ struct MonthDayCellView: View {
     let isInMonth: Bool
     let isToday: Bool
 
-    private var dayNumberColor: Color {
-        if isToday && isInMonth {
-            return theme.color.contentInverse
-        }
-        return theme.color.contentPrimary
+    private var isSelected: Bool {
+        calendar.isDate(day, inSameDayAs: mainViewState.selectedDate)
     }
 
     var body: some View {
         Button(action: selectDay) {
             Text(day, format: .dateTime.day())
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(dayNumberColor)
-                .opacity(isInMonth ? 1 : 0.45)
                 .padding(value: .micro)
-                .background {
-                    if isToday {
-                        Circle()
-                            .fill(theme.color.backgroundBrand)
-                    }
-                }
+                .daySelectionStyle(isToday: isToday, isSelected: isSelected)
+                .opacity(isInMonth ? 1 : 0.45)
                 .padding(value: .mini)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background(isToday ? theme.color.backgroundBrand.opacity(0.1) : .clear)
@@ -61,6 +53,7 @@ struct MonthDayCellView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func selectDay() {

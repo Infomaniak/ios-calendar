@@ -17,7 +17,6 @@
  */
 
 import DesignSystem
-import ESDSFoundation
 import SwiftUI
 
 private struct TextCenterAlignment: AlignmentID {
@@ -34,7 +33,6 @@ struct DayCellView: View {
     static let maxHeight: CGFloat = 48
 
     @Environment(\.calendar) private var calendar
-    @Environment(\.esdsTheme) private var theme
 
     let date: Date
     var isSelected = false
@@ -61,22 +59,8 @@ struct DayCellView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .init(horizontal: .center, vertical: .textCenter))
         .frame(height: Self.maxHeight)
         .font(.body.weight(.semibold))
-        .foregroundColor(isToday ? theme.color.contentInverse : theme.color.contentPrimary)
-        .background {
-            if isToday {
-                Circle()
-                    .fill(.tint)
-                    .padding(value: .mini)
-            }
-        }
-        .overlay {
-            if isSelected, !isToday {
-                Circle()
-                    .stroke(.tint)
-                    .transition(.scale(scale: 0.5, anchor: .center).combined(with: .opacity))
-                    .padding(value: .mini)
-            }
-        }
+        .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: IKPadding.mini)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .animation(.default.speed(2.5), value: isSelected)
         .geometryGroup()
     }
@@ -86,5 +70,7 @@ struct DayCellView: View {
     HStack {
         DayCellView(date: Date(), eventDots: [])
         DayCellView(date: Date(timeIntervalSinceNow: -86400), isSelected: true, eventDots: [])
+        DayCellView(date: Date(), isSelected: true, eventDots: [])
+        DayCellView(date: Date(timeIntervalSinceNow: 86400), eventDots: [.blue])
     }
 }
