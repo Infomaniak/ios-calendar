@@ -17,6 +17,7 @@
  */
 
 import DesignSystem
+import ESDSCalendar
 import ESDSFoundation
 import SwiftUI
 
@@ -107,7 +108,6 @@ private struct MonthPickerCell: View {
 
 private struct MonthButton: View {
     @Environment(\.calendar) private var calendar
-    @Environment(\.esdsTheme) private var theme
 
     let date: Date
 
@@ -126,19 +126,10 @@ private struct MonthButton: View {
             selectedDate = date
         } label: {
             Text(date, format: .dateTime.month(.abbreviated))
-                .foregroundStyle(isCurrentMonth ? theme.color.contentInverse : theme.color.contentPrimary)
                 .padding(.horizontal, IKPadding.small)
                 .padding(.vertical, IKPadding.micro)
-                .background(
-                    isCurrentMonth ? Color.accentColor : theme.color.backgroundDatavizGrayDim1.opacity(0.1),
-                    in: Capsule()
-                )
-                .overlay {
-                    if isSelected, !isCurrentMonth {
-                        Capsule()
-                            .strokeBorder(Color.accentColor)
-                    }
-                }
+                .daySelectionStyle(isToday: isCurrentMonth, isSelected: isSelected, in: Capsule())
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .geometryGroup()
         }
         .buttonStyle(.plain)
@@ -148,4 +139,11 @@ private struct MonthButton: View {
 #Preview {
     @Previewable @State var selectedDate = Date()
     MonthPickerView(selectedDate: $selectedDate)
+        .esdsTheme(.calendar)
+}
+
+#Preview("Other month selected") {
+    @Previewable @State var selectedDate = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
+    MonthPickerView(selectedDate: $selectedDate)
+        .esdsTheme(.calendar)
 }
