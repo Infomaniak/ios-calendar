@@ -50,8 +50,7 @@ public struct EventFormView: View {
 
     @State private var viewModel: EventFormViewModel
     @State private var expandedDatePickerId: EventFormViewModel.DatePickerId?
-    @State private var timeZonePickerId: EventFormViewModel.DatePickerId?
-    @State private var isNavigatingToAttendeesList = false
+    @State private var isShowingAttendeesList = false
     @State private var isShowingCustomRecurrence = false
     @State private var isShowingRecurrenceScope = false
     @State private var isSaving = false
@@ -89,8 +88,7 @@ public struct EventFormView: View {
                 ExpandableDatePicker(
                     date: dateBinding(for: .start),
                     expandedPickerId: $expandedDatePickerId,
-                    timeZonePickerId: $timeZonePickerId,
-                    timeZone: viewModel.draft.startTimeZone ?? .current,
+                    timeZone: timeZoneBinding(for: .start),
                     id: .start,
                     label: CalendarResourcesStrings.startLabel,
                     canSelectHour: !viewModel.draft.allDay
@@ -99,8 +97,7 @@ public struct EventFormView: View {
                 ExpandableDatePicker(
                     date: dateBinding(for: .end),
                     expandedPickerId: $expandedDatePickerId,
-                    timeZonePickerId: $timeZonePickerId,
-                    timeZone: viewModel.draft.endTimeZone ?? .current,
+                    timeZone: timeZoneBinding(for: .end),
                     id: .end,
                     label: CalendarResourcesStrings.endLabel,
                     canSelectHour: !viewModel.draft.allDay
@@ -123,9 +120,19 @@ public struct EventFormView: View {
 
             Section {
                 Button {
-                    isNavigatingToAttendeesList = true
+                    isShowingAttendeesList = true
                 } label: {
                     EventAttendeesCell(attendees: viewModel.draft.attendees.map { UIAttendee(attendee: $0) })
+                }
+                .sheet(isPresented: $isShowingAttendeesList) {
+                    NavigationStack {
+                        EditableAttendeesList(
+                            attendees: $viewModel.draft.attendees,
+                            organizer: $viewModel.draft.organizer,
+                            currentUser: viewModel.currentUser(in: calendarAccounts)
+                        )
+                        .closeToolbarItem { isShowingAttendeesList = false }
+                    }
                 }
             }
 
@@ -206,19 +213,6 @@ public struct EventFormView: View {
                     }
                 }
             }
-        }
-        .navigationDestination(isPresented: $isNavigatingToAttendeesList) {
-            EditableAttendeesList(
-                attendees: $viewModel.draft.attendees,
-                organizer: $viewModel.draft.organizer,
-                currentUser: viewModel.currentUser(in: calendarAccounts)
-            )
-        }
-        .navigationDestination(item: $timeZonePickerId) { pickerId in
-            TimeZoneListView(
-                timeZone: timeZoneBinding(for: pickerId),
-                referenceDate: viewModel.draft[keyPath: pickerId.dateKeyPath]
-            )
         }
         .disabled(isSaving)
         .onAppear {
