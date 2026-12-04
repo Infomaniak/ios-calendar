@@ -56,9 +56,9 @@ struct TimelineGeometry {
     }
 }
 
-extension ScrollPosition {
+extension Binding where Value == ScrollPosition {
     @discardableResult
-    mutating func scrollTo(
+    func scrollTo(
         time: Date,
         in geometry: TimelineGeometry,
         calendar: Calendar,
@@ -66,7 +66,7 @@ extension ScrollPosition {
     ) -> Bool {
         guard geometry.visibleHeight > 0 else { return false }
         withAnimation(animation) {
-            scrollTo(y: geometry.centeredScrollOffset(for: time, calendar: calendar))
+            wrappedValue.scrollTo(y: geometry.centeredScrollOffset(for: time, calendar: calendar))
         }
         return true
     }

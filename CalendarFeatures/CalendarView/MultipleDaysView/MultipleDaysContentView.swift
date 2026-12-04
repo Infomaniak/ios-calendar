@@ -89,7 +89,7 @@ struct MultipleDaysContentView: View {
             }
             .onChange(of: todayScrollRequest) { _, request in
                 guard let request else { return }
-                scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
+                $scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
             }
         } overlay: { geometry in
             TimelineView(.everyMinute) { timeline in
@@ -128,7 +128,7 @@ struct MultipleDaysContentView: View {
         guard !hasPerformedInitialScroll else { return }
 
         if layout.isSelectingToday(selectedDate, calendar: calendar) {
-            guard scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar, animation: nil) else { return }
+            guard $scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar, animation: nil) else { return }
         } else {
             scrollPosition.scrollTo(y: storedScrollPosition)
         }

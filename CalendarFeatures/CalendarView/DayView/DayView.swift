@@ -101,7 +101,7 @@ struct DayContentView: View {
             }
             .onChange(of: mainViewState.todayScrollRequest) { _, request in
                 guard let request, calendar.isDate(date, inSameDayAs: request.date) else { return }
-                scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
+                $scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
             }
         } overlay: { geometry in
             TimelineView(.everyMinute) { timeline in
@@ -139,7 +139,7 @@ struct DayContentView: View {
 
     private func scrollToCorrectPosition(_ geometry: TimelineGeometry) {
         if calendar.isDate(date, inSameDayAs: .now) {
-            scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar)
+            $scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar)
         } else {
             scrollPosition.scrollTo(y: storedScrollPosition)
         }
