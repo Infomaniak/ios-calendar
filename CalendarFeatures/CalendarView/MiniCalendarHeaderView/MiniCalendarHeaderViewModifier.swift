@@ -66,7 +66,10 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                                 }
                             }
                             .fixedSize(horizontal: false, vertical: true)
-                            .clipped()
+                            .mask {
+                                Rectangle()
+                                    .ignoresSafeArea(edges: .horizontal)
+                            }
 
                             VStack(spacing: 0) {
                                 barItemsView
@@ -87,7 +90,10 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                                 content: headerContent,
                                 pagerScrollSync: pagerScrollSync
                             )
-                            .clipped()
+                            .mask {
+                                Rectangle()
+                                    .ignoresSafeArea(edges: .horizontal)
+                            }
 
                             barItemsView
                         }
