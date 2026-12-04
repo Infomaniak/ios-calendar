@@ -33,6 +33,8 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
     public let hasMeetRoom: Bool
     public let hasBookableRoom: Bool
     public let myStatus: UIParticipationStatus?
+    public let canEdit: Bool
+    public let isRecurring: Bool
 
     public var displayTitle: AttributedString {
         title.formatted(.eventDisplayTitle.attributed)
@@ -63,6 +65,8 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         hasAttendees = event.hasAttendees
         hasMeetRoom = false
         hasBookableRoom = event.isBookable
+        canEdit = event.canEdit
+        isRecurring = event.isRecurring
         if let status = event.myStatus {
             myStatus = UIParticipationStatus(participationStatus: status)
         } else {
@@ -94,6 +98,8 @@ public extension UIEventSummary {
             hasBookableRoom = false
         }
         myStatus = details.user?.status
+        canEdit = details.canEdit
+        isRecurring = details.isOccurrence
     }
 
     static let preview = UIEventSummary(details: .preview)
