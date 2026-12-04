@@ -127,6 +127,11 @@ public struct EditableAttendeesList: View {
             isPresented: $isSearching,
             prompt: CalendarResourcesStrings.attendeesSearchPlaceholder
         )
+        .onAppear {
+            if isWritable && attendees.isEmpty {
+                isSearching = true
+            }
+        }
         .task(id: trimmedSearch) {
             await searchContacts(query: trimmedSearch)
         }
