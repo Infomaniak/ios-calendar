@@ -182,7 +182,7 @@ private extension CustomRecurrence.End {
         } else if let dateOnly = rule.until as? RecurrenceUntilDateOnly {
             let components = DateComponents(
                 year: Int(dateOnly.date.year),
-                month: Int(dateOnly.date.monthNumber),
+                month: Int(dateOnly.date.month.number),
                 day: Int(dateOnly.date.day)
             )
             self = calendar.date(from: components).map { .until($0) } ?? .never
