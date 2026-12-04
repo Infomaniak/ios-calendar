@@ -55,3 +55,19 @@ struct TimelineGeometry {
         return min(max(centeredOffset, 0), maximumOffset)
     }
 }
+
+extension Binding where Value == ScrollPosition {
+    @discardableResult
+    func scrollTo(
+        time: Date,
+        in geometry: TimelineGeometry,
+        calendar: Calendar,
+        animation: Animation? = .default
+    ) -> Bool {
+        guard geometry.visibleHeight > 0 else { return false }
+        withAnimation(animation) {
+            wrappedValue.scrollTo(y: geometry.centeredScrollOffset(for: time, calendar: calendar))
+        }
+        return true
+    }
+}

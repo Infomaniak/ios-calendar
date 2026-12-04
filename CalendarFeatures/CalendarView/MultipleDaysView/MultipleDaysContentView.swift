@@ -35,6 +35,7 @@ struct MultipleDaysContentView: View {
     let layout: MultipleDaysLayout
     let events: [Date: [UIEventSummary]]
     let pagerScrollSync: CalendarPeriodPagerScrollSync
+    let todayScrollRequest: TodayScrollRequest?
 
     @Binding var selectedDate: Date
 
@@ -86,6 +87,10 @@ struct MultipleDaysContentView: View {
                 guard oldHeight == 0, newHeight > 0 else { return }
                 scrollToInitialPosition(geometry)
             }
+            .onChange(of: todayScrollRequest) { _, request in
+                guard let request else { return }
+                $scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
+            }
         } overlay: { geometry in
             TimelineView(.everyMinute) { timeline in
                 let date = timeline.date
@@ -123,8 +128,7 @@ struct MultipleDaysContentView: View {
         guard !hasPerformedInitialScroll else { return }
 
         if layout.isSelectingToday(selectedDate, calendar: calendar) {
-            guard geometry.visibleHeight > 0 else { return }
-            scrollPosition.scrollTo(y: geometry.centeredScrollOffset(for: .now, calendar: calendar))
+            guard $scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar, animation: nil) else { return }
         } else {
             scrollPosition.scrollTo(y: storedScrollPosition)
         }
@@ -135,5 +139,11 @@ struct MultipleDaysContentView: View {
 #Preview {
     @Previewable @State var selectedDate = Date.now
     @Previewable @State var pagerScrollSync = CalendarPeriodPagerScrollSync()
-    MultipleDaysContentView(layout: .week, events: [:], pagerScrollSync: pagerScrollSync, selectedDate: $selectedDate)
+    MultipleDaysContentView(
+        layout: .week,
+        events: [:],
+        pagerScrollSync: pagerScrollSync,
+        todayScrollRequest: nil,
+        selectedDate: $selectedDate
+    )
 }
