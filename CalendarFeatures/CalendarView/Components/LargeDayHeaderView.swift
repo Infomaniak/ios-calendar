@@ -18,6 +18,7 @@
 
 import CalendarCoreUI
 import DesignSystem
+import ESDSCalendar
 import ESDSFoundation
 import SwiftUI
 
@@ -68,4 +69,5 @@ struct LargeDayHeaderView: View {
         }
         .environment(MainViewState(selectedDate: tomorrow))
     }
+    .esdsTheme(.calendar)
 }

@@ -60,12 +60,10 @@ struct DaySelectionStyleModifier<S: InsettableShape>: ViewModifier {
 }
 
 extension View {
-    /// Draws a circle large enough to contain the whole content.
     func daySelectionStyle(isToday: Bool, isSelected: Bool) -> some View {
         modifier(DaySelectionStyleModifier(isToday: isToday, isSelected: isSelected, shape: Circle(), fillsContent: true))
     }
 
-    /// Draws a circle fitting inside the content bounds, inset by `inset`.
     func daySelectionStyle(isToday: Bool, isSelected: Bool, inset: CGFloat) -> some View {
         modifier(DaySelectionStyleModifier(isToday: isToday, isSelected: isSelected, shape: Circle(), inset: inset))
     }

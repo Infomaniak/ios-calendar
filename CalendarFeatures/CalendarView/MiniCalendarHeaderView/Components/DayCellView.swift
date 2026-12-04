@@ -17,6 +17,7 @@
  */
 
 import DesignSystem
+import ESDSCalendar
 import SwiftUI
 
 private struct TextCenterAlignment: AlignmentID {
@@ -73,4 +74,5 @@ struct DayCellView: View {
         DayCellView(date: Date(), isSelected: true, eventDots: [])
         DayCellView(date: Date(timeIntervalSinceNow: 86400), eventDots: [.blue])
     }
+    .esdsTheme(.calendar)
 }

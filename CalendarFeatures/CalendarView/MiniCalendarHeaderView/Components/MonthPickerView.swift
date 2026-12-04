@@ -17,6 +17,7 @@
  */
 
 import DesignSystem
+import ESDSCalendar
 import ESDSFoundation
 import SwiftUI
 
@@ -138,9 +139,11 @@ private struct MonthButton: View {
 #Preview {
     @Previewable @State var selectedDate = Date()
     MonthPickerView(selectedDate: $selectedDate)
+        .esdsTheme(.calendar)
 }
 
 #Preview("Other month selected") {
     @Previewable @State var selectedDate = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
     MonthPickerView(selectedDate: $selectedDate)
+        .esdsTheme(.calendar)
 }
