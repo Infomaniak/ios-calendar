@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCoreUI
 import CalendarResources
 import DesignSystem
 import ESDSFoundation
@@ -32,12 +33,12 @@ struct ExpandableDatePicker<ID: Hashable>: View {
     @Environment(\.esdsTheme) private var theme
 
     @State private var expandedComponent: ExpandedComponent?
+    @State private var isShowingTimeZoneList = false
 
     @Binding var date: Date
     @Binding var expandedPickerId: ID?
-    @Binding var timeZonePickerId: ID?
+    @Binding var timeZone: TimeZone
 
-    let timeZone: TimeZone
     let id: ID
     let label: String
     let canSelectHour: Bool
@@ -103,7 +104,7 @@ struct ExpandableDatePicker<ID: Hashable>: View {
                     .frame(maxWidth: .infinity)
 
                 Button {
-                    timeZonePickerId = id
+                    isShowingTimeZoneList = true
                 } label: {
                     HStack(spacing: IKPadding.micro) {
                         Label(CalendarResourcesStrings.timeZoneLabel, symbol: .globe)
@@ -116,6 +117,12 @@ struct ExpandableDatePicker<ID: Hashable>: View {
                         ESDSSymbols.chevronRight.image
                             .font(.system(size: IKIconSize.large.rawValue))
                             .foregroundStyle(theme.color.contentTertiary)
+                    }
+                }
+                .sheet(isPresented: $isShowingTimeZoneList) {
+                    NavigationStack {
+                        TimeZoneListView(timeZone: $timeZone, referenceDate: date)
+                            .closeToolbarItem { isShowingTimeZoneList = false }
                     }
                 }
             }
@@ -144,13 +151,11 @@ struct ExpandableDatePicker<ID: Hashable>: View {
     @Previewable @State var date = Date.now
     @Previewable @State var timeZone = TimeZone.current
     @Previewable @State var expandedPickerId: String?
-    @Previewable @State var timeZonePickerId: String?
 
     ExpandableDatePicker(
         date: $date,
         expandedPickerId: $expandedPickerId,
-        timeZonePickerId: $timeZonePickerId,
-        timeZone: timeZone,
+        timeZone: $timeZone,
         id: "dateAndTime",
         label: "Date and time",
         canSelectHour: true
@@ -158,8 +163,7 @@ struct ExpandableDatePicker<ID: Hashable>: View {
     ExpandableDatePicker(
         date: $date,
         expandedPickerId: $expandedPickerId,
-        timeZonePickerId: $timeZonePickerId,
-        timeZone: timeZone,
+        timeZone: $timeZone,
         id: "date",
         label: "Date",
         canSelectHour: false
