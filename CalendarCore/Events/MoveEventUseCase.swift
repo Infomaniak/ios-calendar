@@ -19,6 +19,7 @@
 import Foundation
 import InfomaniakDI
 import MultiplatformCalendar
+import WidgetKit
 
 public struct EventMoveOffset: Equatable, Hashable, Sendable {
     public let days: Int
@@ -26,10 +27,6 @@ public struct EventMoveOffset: Equatable, Hashable, Sendable {
 
     public var isZero: Bool {
         return days == 0 && seconds == 0
-    }
-
-    public var inverted: EventMoveOffset {
-        return EventMoveOffset(days: -days, seconds: -seconds)
     }
 
     public init(days: Int = 0, seconds: TimeInterval = 0) {
@@ -54,33 +51,86 @@ public struct EventMoveOffset: Equatable, Hashable, Sendable {
     }
 }
 
+public struct EventSchedule: Equatable, Hashable, Sendable {
+    public let isAllDay: Bool
+    public let startDate: Date
+    public let endDate: Date
+
+    public init(isAllDay: Bool, startDate: Date, endDate: Date) {
+        self.isAllDay = isAllDay
+        self.startDate = startDate
+        self.endDate = endDate
+    }
+}
+
 public struct MoveEventUseCase: Sendable {
     public init() {}
 
+    @discardableResult
     public func execute(
         occurrenceId: String,
         offset: EventMoveOffset,
         scope: RecurrenceScope,
         calendar: Foundation.Calendar = .current
-    ) async throws {
-        guard !offset.isZero else {
-            return
+    ) async throws -> EventSchedule {
+        return try await update(occurrenceId: occurrenceId, scope: scope) { draft in
+            draft.startDate = offset.apply(to: draft.startDate, calendar: calendar)
+            draft.endDate = offset.apply(to: draft.endDate, calendar: calendar)
         }
+    }
 
+    @discardableResult
+    public func execute(occurrenceId: String, schedule: EventSchedule, scope: RecurrenceScope) async throws -> EventSchedule {
+        return try await update(occurrenceId: occurrenceId, scope: scope) { draft in
+            let becomesTimed = draft.allDay && !schedule.isAllDay
+            draft.allDay = schedule.isAllDay
+            draft.startDate = schedule.startDate
+            draft.endDate = schedule.endDate
+            if becomesTimed {
+                draft.startTimeZone = draft.startTimeZone ?? .current
+                draft.endTimeZone = draft.endTimeZone ?? .current
+            }
+        }
+    }
+
+    @discardableResult
+    private func update(
+        occurrenceId: String,
+        scope: RecurrenceScope,
+        change: (inout EventDraft) -> Void
+    ) async throws -> EventSchedule {
         @InjectService var calendarSDK: CalendarCoreGraph
-        let id = OccurrenceId.companion.parse(value: occurrenceId)
-        guard let occurrence = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: id),
-              let editData = try await calendarSDK.calendarManager.getEditData(occurrenceId: id)
-        else { throw CalendarError.eventOccurrenceNotFound }
+        let (occurrence, editData) = try await calendarSDK.calendarManager.getOccurrenceAndEditData(occurrenceId: occurrenceId)
 
         var draft = EventDraft(event: occurrence, editData: editData)
-        draft.startDate = offset.apply(to: draft.startDate, calendar: calendar)
-        draft.endDate = offset.apply(to: draft.endDate, calendar: calendar)
+        let previousSchedule = EventSchedule(isAllDay: draft.allDay, startDate: draft.startDate, endDate: draft.endDate)
+        change(&draft)
 
         let target = occurrence.targetFor(scope: scope)
         try await calendarSDK.calendarManager.updateEvent(
             target: target,
-            data: draft.toEventEditData(preserving: editData)
+            data: editData.replacingTiming(with: draft)
+        )
+        WidgetCenter.shared.reloadAllTimelines()
+        return previousSchedule
+    }
+}
+
+extension EventEditData {
+    func replacingTiming(with draft: EventDraft) throws -> EventEditData {
+        return try doCopy(
+            title: title,
+            timing: draft.sdkTiming(preserving: timing),
+            location: location,
+            description: description_,
+            timeBlocking: timeBlocking,
+            classification: classification,
+            calendarId: calendarId,
+            eventColor: eventColor,
+            alarms: alarms,
+            attendees: attendees,
+            organizer: organizer,
+            meetRoom: meetRoom
         )
     }
 }

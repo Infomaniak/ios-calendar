@@ -32,4 +32,12 @@ public extension CalendarManager {
             Self.logger.error("Failed to download events by range: \(error.localizedDescription)")
         }
     }
+
+    func getOccurrenceAndEditData(occurrenceId: String) async throws -> (Event, EventEditData) {
+        let id = OccurrenceId.companion.parse(value: occurrenceId)
+        guard let occurrence = try await getOccurrence(occurrenceId: id),
+              let editData = try await getEditData(occurrenceId: id)
+        else { throw CalendarError.eventOccurrenceNotFound }
+        return (occurrence, editData)
+    }
 }
