@@ -71,6 +71,7 @@ struct MultipleDaysColumnView: View {
                 .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
             }
         }
+        .timelineInteractions(date: date, pointsPerHour: pointsPerHour)
         .padding(.horizontal, Constants.eventsSpacing)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .trailing) {

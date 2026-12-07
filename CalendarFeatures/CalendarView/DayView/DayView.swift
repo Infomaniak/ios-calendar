@@ -88,6 +88,7 @@ struct DayContentView: View {
                     .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }
+            .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
             .creationPage(rows: [[date]])
             .onAppear {
                 scrollToCorrectPosition(geometry)
