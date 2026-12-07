@@ -29,30 +29,4 @@ public extension CalendarManager {
     func observeMonthlyDotColors(startMonth: YearMonth, endMonth: YearMonth) -> SkieSwiftFlow<[LocalDate: [DotColor]]> {
         observeMonthlyDotColors(startMonth: startMonth.toKotlinYearMonth(), endMonth: endMonth.toKotlinYearMonth())
     }
-
-    func observeMonthEvents(
-        startMonth: YearMonth,
-        endMonth: YearMonth,
-        calendar: Foundation.Calendar
-    ) -> SkieSwiftFlow<[MultiplatformCalendar.YearMonth: MonthEvents]> {
-        observeMonthEvents(
-            startMonth: startMonth.toKotlinYearMonth(),
-            endMonth: endMonth.toKotlinYearMonth(),
-            weekStart: calendar.kotlinFirstWeekday
-        )
-    }
-}
-
-private extension Foundation.Calendar {
-    var kotlinFirstWeekday: DayOfWeek {
-        switch firstWeekday {
-        case 1: .sunday
-        case 3: .tuesday
-        case 4: .wednesday
-        case 5: .thursday
-        case 6: .friday
-        case 7: .saturday
-        default: .monday
-        }
-    }
 }

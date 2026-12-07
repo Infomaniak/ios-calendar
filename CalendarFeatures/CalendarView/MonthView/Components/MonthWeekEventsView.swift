@@ -35,7 +35,7 @@ struct MonthWeekEventsView: View {
             ForEach(segments) { segment in
                 let isInMonth = segment.columns.contains { inMonthColumns.contains($0) }
                 MonthEventButton(event: segment.event)
-                    .opacity(isInMonth ? 1 : 0.5)
+                    .opacity(isInMonth ? 1 : 0.25)
                     .allowsHitTesting(isInMonth)
                     .monthEventPlacement(column: segment.startColumn, span: segment.span, lane: segment.lane)
             }

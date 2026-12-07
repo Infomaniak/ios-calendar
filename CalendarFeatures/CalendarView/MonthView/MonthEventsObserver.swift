@@ -33,8 +33,11 @@ enum MonthEventsObserver {
         let monthsByGrid = grids.reduce(into: [MonthGrid: CalendarCore.YearMonth]()) { result, grid in
             result[grid] = CalendarCore.YearMonth.fromDate(date: grid.monthInterval.start, calendar: calendar)
         }
+
         let months = monthsByGrid.values.sorted { ($0.year, $0.month) < ($1.year, $1.month) }
-        guard let startMonth = months.first, let endMonth = months.last else { return }
+        guard let startMonth = months.first, let endMonth = months.last else {
+            return
+        }
 
         @InjectService var calendarSDK: CalendarCoreGraph
         for await monthEvents in calendarSDK.calendarManager.observeMonthEvents(
@@ -52,6 +55,41 @@ enum MonthEventsObserver {
 
             guard !Task.isCancelled else { return }
             await onUpdate(layouts)
+        }
+    }
+}
+
+extension CalendarManager {
+    func observeMonthEvents(
+        startMonth: CalendarCore.YearMonth,
+        endMonth: CalendarCore.YearMonth,
+        calendar: Foundation.Calendar
+    ) -> SkieSwiftFlow<[MultiplatformCalendar.YearMonth: MonthEvents]> {
+        observeMonthEvents(
+            startMonth: startMonth.toKotlinYearMonth(),
+            endMonth: endMonth.toKotlinYearMonth(),
+            weekStart: calendar.kotlinFirstWeekday
+        )
+    }
+}
+
+private extension Foundation.Calendar {
+    var kotlinFirstWeekday: DayOfWeek {
+        switch firstWeekday {
+        case 1:
+            return .sunday
+        case 3:
+            return .tuesday
+        case 4:
+            return .wednesday
+        case 5:
+            return .thursday
+        case 6:
+            return .friday
+        case 7:
+            return .saturday
+        default:
+            return .monday
         }
     }
 }
