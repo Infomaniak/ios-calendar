@@ -17,12 +17,13 @@
  */
 
 import CalendarCore
+import CalendarResources
 import CoreTransferable
 import Foundation
 import UniformTypeIdentifiers
 
 public extension UTType {
-    static let calendarEvent = UTType(exportedAs: "com.infomaniak.calendar.event")
+    static let infomaniakCalendarEvent = UTType(exportedAs: "com.infomaniak.calendar.event")
     static let ics = UTType(filenameExtension: "ics", conformingTo: .data) ?? .data
 }
 
@@ -33,8 +34,6 @@ public struct EventTransferItem: Codable, Hashable, Identifiable, Sendable {
     public let startDate: Date
     public let endDate: Date
     public let isAllDay: Bool
-    public let isRecurring: Bool
-    public let canEdit: Bool
 
     public var id: String {
         return occurrenceId
@@ -55,6 +54,11 @@ public struct EventTransferItem: Codable, Hashable, Identifiable, Sendable {
             .joined(separator: "\n")
     }
 
+    private var icsFileName: String {
+        let name = title.filter { !"/:".contains($0) }.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\(name.isEmpty ? CalendarResourcesStrings.eventUntitledLabel : name).ics"
+    }
+
     public init(event: UIEventSummary) {
         occurrenceId = event.occurrenceId
         title = event.title
@@ -62,20 +66,18 @@ public struct EventTransferItem: Codable, Hashable, Identifiable, Sendable {
         startDate = event.startDate
         endDate = event.endDate
         isAllDay = event.isAllDay
-        isRecurring = event.isRecurring
-        canEdit = event.canEdit
     }
 }
 
 extension EventTransferItem: Transferable {
     public static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .calendarEvent)
+        CodableRepresentation(contentType: .infomaniakCalendarEvent)
             .visibility(.ownProcess)
 
         DataRepresentation(exportedContentType: .ics) { item in
             try await GetEventIcsUseCase().execute(occurrenceId: item.occurrenceId)
         }
-        .suggestedFileName { "\($0.title).ics" }
+        .suggestedFileName { $0.icsFileName }
 
         ProxyRepresentation(exporting: \.plainTextDescription)
     }
