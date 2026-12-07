@@ -75,10 +75,11 @@ struct EventMappingTests {
         let summary = makeSummary()
         let slice = EventDaySlice(
             event: summary,
-            date: start.date,
+            startDate: start.date,
+            endDate: end.date,
             displayStart: start,
             displayEnd: end,
-            position: DaySpanPosition(index: 1, count: 2)
+            startPosition: DaySpanPosition(index: 1, count: 3)
         )
         let mapped = UIEventSummary(eventDaySlice: slice)
 
@@ -102,12 +103,14 @@ struct EventMappingTests {
     ] as [(String?, Bool)])
     func mapsBookableRoomWithoutDependingOnLocationText(location: String?, isBookable: Bool) {
         let summary = makeSummary(location: location, isBookable: isBookable)
+        let displayEnd = LocalDateTime(year: 2027, month: 1, day: 15, hour: 11, minute: 0, second: 0, nanosecond: 0)
         let slice = EventDaySlice(
             event: summary,
-            date: start.date,
+            startDate: start.date,
+            endDate: displayEnd.date,
             displayStart: start,
-            displayEnd: end,
-            position: DaySpanPosition(index: 0, count: 1)
+            displayEnd: displayEnd,
+            startPosition: DaySpanPosition(index: 0, count: 2)
         )
         let mapped = UIEventSummary(eventDaySlice: slice)
 
