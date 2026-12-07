@@ -24,7 +24,7 @@ import MultiplatformCalendar
 struct EventPlaceholder: Equatable, EventCellStylable {
     enum Kind: Equatable {
         case creation
-        case move(occurrenceId: String)
+        case move
     }
 
     let kind: Kind
@@ -37,10 +37,6 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     var start: Date
     var end: Date
 
-    var duration: TimeInterval {
-        return end.timeIntervalSince(start)
-    }
-
     init(creationWithColors colors: UIEventColor, isAllDay: Bool, start: Date, end: Date) {
         kind = .creation
         title = CalendarResourcesStrings.newEventTitle
@@ -52,19 +48,50 @@ struct EventPlaceholder: Equatable, EventCellStylable {
         myStatus = nil
     }
 
-    init(moving event: UIEventSummary, to start: Date) {
-        kind = .move(occurrenceId: event.occurrenceId)
+    init(moving event: UIEventSummary, to start: Date, calendar: Foundation.Calendar) {
+        self.init(
+            moving: event,
+            isAllDay: event.isAllDay,
+            start: start,
+            end: Self.end(
+                movingFrom: event.startDate,
+                to: start,
+                endingAt: event.endDate,
+                isAllDay: event.isAllDay,
+                calendar: calendar
+            )
+        )
+    }
+
+    init(moving event: UIEventSummary, isAllDay: Bool, start: Date, end: Date) {
+        kind = .move
         title = event.title
         colors = event.colors
         status = event.status
         myStatus = event.myStatus
-        isAllDay = event.isAllDay
+        self.isAllDay = isAllDay
         self.start = start
-        end = start.addingTimeInterval(event.endDate.timeIntervalSince(event.startDate))
+        self.end = end
     }
 
-    mutating func move(to newStart: Date) {
-        end = newStart.addingTimeInterval(duration)
+    mutating func move(to newStart: Date, calendar: Foundation.Calendar) {
+        end = Self.end(movingFrom: start, to: newStart, endingAt: end, isAllDay: isAllDay, calendar: calendar)
         start = newStart
+    }
+
+    private static func end(
+        movingFrom start: Date,
+        to newStart: Date,
+        endingAt end: Date,
+        isAllDay: Bool,
+        calendar: Foundation.Calendar
+    ) -> Date {
+        let elapsed = newStart.addingTimeInterval(end.timeIntervalSince(start))
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day
+        guard isAllDay, let days, let allDayEnd = calendar.date(byAdding: .day, value: days, to: newStart) else {
+            return elapsed
+        }
+
+        return allDayEnd
     }
 }

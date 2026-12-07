@@ -32,6 +32,7 @@ extension View {
 private struct EventInteractionsHostModifier: ViewModifier {
     @Environment(\.calendar) private var calendar
     @Environment(\.undoManager) private var undoManager
+    @Environment(MainViewState.self) private var mainViewState
 
     @State private var interaction = EventInteractionModel()
 
@@ -46,9 +47,14 @@ private struct EventInteractionsHostModifier: ViewModifier {
             .onChange(of: undoManager, initial: true) { _, newUndoManager in
                 interaction.undoManager = newUndoManager
             }
-            .sheet(item: $interaction.isShowingForm, onDismiss: interaction.cancelCreation) { editionMode in
+            .onChange(of: mainViewState.isShowingEventCreation, initial: true) { _, isShowing in
+                guard isShowing else { return }
+                mainViewState.isShowingEventCreation = false
+                interaction.presentedForm = .new(selectedDate: mainViewState.selectedDate)
+            }
+            .sheet(item: $interaction.presentedForm, onDismiss: interaction.cancelCreation) { editionMode in
                 NavigationStack {
-                    EventFormView(editionMode: editionMode)
+                    EventFormView(editionMode: editionMode, isSheetRoot: true)
                 }
             }
             .confirmationDialog(
