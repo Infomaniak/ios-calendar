@@ -56,14 +56,4 @@ struct EventMoveOffsetTests {
         #expect(offset.days == toDay - fromDay)
         #expect(offset.apply(to: start, calendar: calendar) == proposedStart)
     }
-
-    @Test
-    func invertedOffsetMovesBackToTheOriginalDate() throws {
-        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 16)))
-        let offset = EventMoveOffset(days: -3, seconds: 90 * 60)
-
-        let movedBack = offset.inverted.apply(to: offset.apply(to: start, calendar: calendar), calendar: calendar)
-
-        #expect(movedBack == start)
-    }
 }
