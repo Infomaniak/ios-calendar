@@ -210,7 +210,7 @@ struct PlanningView: View {
                 }
             }
 
-            let groupedEvents = Dictionary(grouping: uiEvents) { $0.startDate.startOfDay(calendar) }
+            let groupedEvents = Dictionary(grouping: uiEvents) { $0.displayStartDate.startOfDay(calendar) }
                 .mapValues { $0.sortedForPlanning() }
             guard groupedEvents != lastGroupedEvents else { continue }
             lastGroupedEvents = groupedEvents

@@ -90,8 +90,8 @@ struct EventMappingTests {
         #expect(!mapped.hasMeetRoom)
         #expect(!mapped.hasBookableRoom)
         #expect(mapped.myStatus == .declined)
-        #expect(mapped.startDate == slice.displayStartInstant().toNSDate())
-        #expect(mapped.endDate == slice.displayEndInstant().toNSDate())
+        #expect(mapped.displayStartDate == slice.displayStartInstant().toNSDate())
+        #expect(mapped.displayEndDate == slice.displayEndInstant().toNSDate())
         #expect(mapped.isAllDay == slice.isAllDay)
     }
 

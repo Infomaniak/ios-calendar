@@ -36,7 +36,7 @@ struct DayEventView: View {
     }
 
     private var cellFullHeight: CGFloat {
-        let duration = event.endDate.timeIntervalSince(event.startDate)
+        let duration = event.displayEndDate.timeIntervalSince(event.displayStartDate)
         let hours = duration / 3600
 
         let cappedHours = min(max(hours, 0.25), 24)
@@ -74,7 +74,7 @@ struct DayEventView: View {
                     .lineLimit(1)
             }
 
-            Text(event.startDate ..< event.endDate, format: .eventTimeBounds)
+            Text(event.displayStartDate ..< event.displayEndDate, format: .eventTimeBounds)
                 .font(.caption2)
         }
         .padding(.vertical, 4)

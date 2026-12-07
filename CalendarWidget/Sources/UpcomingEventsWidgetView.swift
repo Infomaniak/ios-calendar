@@ -41,7 +41,7 @@ private struct UpcomingEventCell: View {
                 .font(.caption2.weight(.emphasized))
 
             if !event.isAllDay {
-                Text(event.startDate ..< event.endDate, format: .eventTimeBounds)
+                Text(event.displayStartDate ..< event.displayEndDate, format: .eventTimeBounds)
                     .font(.caption2)
             }
 

@@ -45,7 +45,7 @@ struct EventPreviewCardView: View {
                 .lineLimit(2)
 
             if !event.isAllDay {
-                Text(event.startDate ..< event.endDate, format: .eventTimeBounds)
+                Text(event.displayStartDate ..< event.displayEndDate, format: .eventTimeBounds)
                     .font(style == .drag ? .caption2 : .caption)
             }
 
