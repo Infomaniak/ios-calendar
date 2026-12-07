@@ -128,7 +128,7 @@ private struct TimelineDropDelegate: EventDropDelegate {
 
     private func hover(atY y: CGFloat) -> Bool {
         let proposedStart = calendar.date(atY: y, in: date, pointsPerHour: pointsPerHour)
-        return interaction.hover(day: date, proposedStart: proposedStart, isTimeline: true, calendar: calendar)
+        return interaction.hover(day: date, proposedStart: proposedStart, area: .timeline, calendar: calendar)
     }
 }
 
