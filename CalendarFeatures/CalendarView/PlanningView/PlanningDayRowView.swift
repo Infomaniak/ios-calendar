@@ -67,7 +67,7 @@ struct PlanningDayRowView: View {
                                         .offset(y: IKPadding.mini / 2)
                                 }
                             }
-                            .eventQuickActions(.menu, event: event)
+                            .eventContextMenu(event)
                         }
                     }
                 }

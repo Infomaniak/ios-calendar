@@ -42,7 +42,7 @@ private struct MonthWeekInteractionsModifier: ViewModifier {
                     .allowsHitTesting(false)
             }
             .onDrop(
-                of: [.calendarEvent],
+                of: [.infomaniakCalendarEvent],
                 delegate: MonthDropDelegate(
                     interaction: interaction,
                     calendar: calendar,
@@ -53,15 +53,11 @@ private struct MonthWeekInteractionsModifier: ViewModifier {
     }
 }
 
-private struct MonthDropDelegate: DropDelegate {
+private struct MonthDropDelegate: EventDropDelegate {
     let interaction: EventInteractionModel
     let calendar: Foundation.Calendar
     let days: [Date]
     let columnWidth: CGFloat
-
-    func validateDrop(info: DropInfo) -> Bool {
-        return info.hasItemsConforming(to: [.calendarEvent])
-    }
 
     func dropEntered(info: DropInfo) {
         _ = hover(info)

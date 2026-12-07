@@ -32,7 +32,7 @@ struct AllDayEventButton: View {
                 .padding(.trailing, value: .mini)
                 .eventCellStyle(event: event)
         }
-        .eventQuickActions(.menu, event: event)
+        .eventQuickActions(event)
     }
 }
 
