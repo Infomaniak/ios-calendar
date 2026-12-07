@@ -77,6 +77,7 @@ struct MultipleDaysContentView: View {
                     }
                 }
             }
+            .creationPage(rows: [layout.visibleDays(for: selectedDate, calendar: calendar)])
             .overlay(alignment: .leading) {
                 MultipleDaysColumnView.Separator()
             }
@@ -146,4 +147,5 @@ struct MultipleDaysContentView: View {
         todayScrollRequest: nil,
         selectedDate: $selectedDate
     )
+    .environment(EventInteractionModel())
 }

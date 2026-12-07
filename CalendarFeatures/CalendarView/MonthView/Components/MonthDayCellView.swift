@@ -23,9 +23,8 @@ import ESDSFoundation
 import SwiftUI
 
 struct MonthDayCellView: View {
-    private static let creationPressDuration: TimeInterval = 0.3
-
     @Environment(\.calendar) private var calendar
+    @Environment(\.creationPage) private var creationPage
     @Environment(\.esdsTheme) private var theme
 
     @Environment(EventInteractionModel.self) private var interaction
@@ -43,21 +42,21 @@ struct MonthDayCellView: View {
     }
 
     var body: some View {
-        Text(day, format: .dateTime.day())
-            .font(.caption.weight(.semibold))
-            .padding(value: .micro)
-            .daySelectionStyle(isToday: isToday, isSelected: isSelected)
-            .opacity(isInMonth ? 1 : 0.45)
-            .padding(value: .mini)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(isToday ? theme.color.backgroundBrand.opacity(0.1) : .clear)
-            .contentShape(.rect)
-            .onTapGesture(perform: selectDay)
-            .onLongPressGesture(minimumDuration: Self.creationPressDuration, perform: createEvent)
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        Button(action: selectDay) {
+            Text(day, format: .dateTime.day())
+                .font(.caption.weight(.semibold))
+                .padding(value: .micro)
+                .daySelectionStyle(isToday: isToday, isSelected: isSelected)
+                .opacity(isInMonth ? 1 : 0.45)
+                .padding(value: .mini)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .background(isToday ? theme.color.backgroundBrand.opacity(0.1) : .clear)
+                .contentShape(.rect)
+                .creationGesture(action: handleCreationGesture)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func selectDay() {
@@ -65,8 +64,17 @@ struct MonthDayCellView: View {
         mainViewState.selectedDate = day
     }
 
-    private func createEvent() {
-        interaction.beginCreation(at: day, isAllDay: true, calendar: calendar)
-        interaction.endCreation()
+    private func handleCreationGesture(phase: CreationGesturePhase, location: CGPoint) {
+        switch phase {
+        case .began:
+            interaction.beginCreation(at: day, isAllDay: true, calendar: calendar)
+        case .changed:
+            interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
+        case .ended:
+            interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
+            interaction.endCreation()
+        case .cancelled:
+            interaction.cancelCreation()
+        }
     }
 }
