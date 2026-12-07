@@ -20,29 +20,36 @@ import CalendarCore
 import CalendarCoreUI
 import CalendarEventDetailsView
 import CalendarResources
+import DesignSystem
 import ESDSSymbols
 import SwiftUI
 
-struct EventQuickActions: OptionSet {
-    let rawValue: Int
-
-    static let menu = EventQuickActions(rawValue: 1 << 0)
-    static let drag = EventQuickActions(rawValue: 1 << 1)
-
-    static let all: EventQuickActions = [.menu, .drag]
-}
-
 extension View {
-    func eventQuickActions(_ actions: EventQuickActions, event: UIEventSummary) -> some View {
-        modifier(EventQuickActionsModifier(event: event, actions: actions))
+    func eventQuickActions(_ event: UIEventSummary) -> some View {
+        eventDraggable(event).eventContextMenu(event)
+    }
+
+    func eventDraggable(_ event: UIEventSummary) -> some View {
+        modifier(EventDragSourceModifier(event: event))
+    }
+
+    func eventContextMenu(_ event: UIEventSummary) -> some View {
+        modifier(EventContextMenuModifier(event: event))
     }
 }
 
-private struct EventQuickActionsModifier: ViewModifier {
+protocol EventDropDelegate: DropDelegate {}
+
+extension EventDropDelegate {
+    func validateDrop(info: DropInfo) -> Bool {
+        return info.hasItemsConforming(to: [.infomaniakCalendarEvent])
+    }
+}
+
+private struct EventDragSourceModifier: ViewModifier {
     @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
-    let actions: EventQuickActions
 
     private var isMovingEvent: Bool {
         return interaction.movingOccurrenceId == event.occurrenceId
@@ -51,44 +58,24 @@ private struct EventQuickActionsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(isMovingEvent ? 0.4 : 1)
-            .modifier(EventDragSourceModifier(event: event, isEnabled: actions.contains(.drag)))
-            .modifier(EventContextMenuModifier(event: event, isEnabled: actions.contains(.menu)))
-    }
-}
-
-private struct EventDragSourceModifier: ViewModifier {
-    let event: UIEventSummary
-    let isEnabled: Bool
-
-    func body(content: Content) -> some View {
-        if isEnabled {
-            content
-                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 8))
-                .draggable(EventDragTracker.begin(event)) {
-                    EventPreviewCardView(event: event, style: .drag)
-                        .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 8))
-                }
-        } else {
-            content
-        }
+            .draggable(EventDragTracker.begin(event)) {
+                EventPreviewCardView(event: event, style: .drag)
+                    .contentShape(.dragPreview, .rect(cornerRadius: IKRadius.medium))
+            }
     }
 }
 
 private struct EventContextMenuModifier: ViewModifier {
     let event: UIEventSummary
-    let isEnabled: Bool
 
     func body(content: Content) -> some View {
-        if isEnabled {
-            content
-                .contextMenu {
-                    EventQuickActionsMenu(event: event)
-                } preview: {
-                    EventPreviewCardView(event: event, style: .contextMenu)
-                }
-        } else {
-            content
-        }
+        content
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: IKRadius.medium))
+            .contextMenu {
+                EventQuickActionsMenu(event: event)
+            } preview: {
+                EventPreviewCardView(event: event, style: .contextMenu)
+            }
     }
 }
 

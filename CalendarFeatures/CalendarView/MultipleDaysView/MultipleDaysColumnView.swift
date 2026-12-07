@@ -67,7 +67,7 @@ struct MultipleDaysColumnView: View {
                         maxVisibleHeight: coveredTextHeights[index]
                     )
                 }
-                .eventQuickActions(.all, event: event)
+                .eventQuickActions(event)
                 .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
             }
         }

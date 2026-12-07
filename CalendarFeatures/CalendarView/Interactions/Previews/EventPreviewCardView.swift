@@ -39,7 +39,7 @@ struct EventPreviewCardView: View {
     let style: Style
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: IKPadding.micro) {
             Text(event.displayTitle)
                 .font(style == .drag ? .caption.bold() : .subheadline.bold())
                 .lineLimit(2)
