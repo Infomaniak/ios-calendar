@@ -30,7 +30,7 @@ struct EventPlaceholderView: View {
     var style = Style.timeline
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: IKPadding.micro) {
             Text(placeholder.title)
                 .font(.caption.bold())
                 .lineLimit(style == .compact ? 1 : 2)
@@ -43,14 +43,14 @@ struct EventPlaceholderView: View {
         }
         .padding(.vertical, style == .timeline ? IKPadding.mini : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style == .timeline ? .topLeading : .leading)
-        .eventCellStyle(event: placeholder, cornerRadius: style == .compact ? 4 : 8)
+        .eventCellStyle(event: placeholder, cornerRadius: style == .compact ? IKRadius.small : IKRadius.medium)
         .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
     }
 }
 
 #Preview {
     VStack {
-        EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now))
+        EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now, calendar: .current))
             .frame(height: 80)
 
         EventPlaceholderView(
@@ -63,7 +63,7 @@ struct EventPlaceholderView: View {
         )
         .frame(height: 80)
 
-        EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now), style: .compact)
+        EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now, calendar: .current), style: .compact)
             .frame(height: 20)
     }
     .frame(maxWidth: 200)

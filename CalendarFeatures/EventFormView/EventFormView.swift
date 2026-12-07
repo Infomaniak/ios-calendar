@@ -73,7 +73,10 @@ public struct EventFormView: View {
     @State private var hasFocusedKeyboardOnce = false
     @FocusState private var isTitleFocused: Bool
 
-    public init(editionMode: EditionMode) {
+    private let isSheetRoot: Bool
+
+    public init(editionMode: EditionMode, isSheetRoot: Bool = false) {
+        self.isSheetRoot = isSheetRoot
         _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode))
     }
 
@@ -242,7 +245,7 @@ public struct EventFormView: View {
         .navigationTitle(Text(viewModel.editionMode.navigationTitle))
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
-            if viewModel.editionMode.isCreation {
+            if isSheetRoot || viewModel.editionMode.isCreation {
                 CloseToolbarItem(action: dismiss.callAsFunction)
             }
 
