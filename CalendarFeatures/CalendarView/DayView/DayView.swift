@@ -85,7 +85,7 @@ struct DayContentView: View {
                         )
                     }
                     .eventQuickActions(.all, event: event)
-                    .eventuallyDateIntervalLayout(DateInterval(start: event.startDate, end: event.endDate))
+                    .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }
             .onAppear {

@@ -122,7 +122,7 @@ struct UpcomingEventsWidgetProvider: TimelineProvider {
                 let firstEntryDate = max(now, startOfDay)
                 let events = await calendarSDK.calendarManager.planningEvents(on: startOfDay, calendar: calendar)
                     .filterUpcomingAttending(at: firstEntryDate)
-                let refreshDates = Set(events.map(\.endDate).filter { $0 < endOfDay })
+                let refreshDates = Set(events.map(\.displayEndDate).filter { $0 < endOfDay })
 
                 entries.append(UpcomingEventsWidgetEntry(date: firstEntryDate, calendar: calendar, events: events))
                 entries += refreshDates.sorted().map { date in
