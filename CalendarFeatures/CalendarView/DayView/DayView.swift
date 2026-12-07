@@ -88,6 +88,7 @@ struct DayContentView: View {
                     .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }
+            .creationPage(rows: [[date]])
             .onAppear {
                 scrollToCorrectPosition(geometry)
             }
