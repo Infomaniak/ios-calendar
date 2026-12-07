@@ -35,12 +35,14 @@ struct EventFormViewModelTests {
         UserDefaults.shared.lastSelectedCalendarId = "saved"
 
         let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
+        #expect(!viewModel.canSave)
         let first = makeCalendar(id: "first")
         let saved = makeCalendar(id: "saved")
         await viewModel.updateCalendarSections([makeSection(isSavedCalendarAvailable ? [first, saved] : [first])])
 
         #expect(viewModel.draft.calendarId == (isSavedCalendarAvailable ? saved.id : first.id))
         #expect(viewModel.isEdited == false)
+        #expect(viewModel.canSave)
         #expect(UserDefaults.shared.lastSelectedCalendarId == "saved")
 
         viewModel.draft.calendarId = first.id
@@ -64,6 +66,10 @@ struct EventFormViewModelTests {
 
         #expect(viewModel.draft.calendarId == "event")
         #expect(viewModel.isEdited == false)
+        #expect(!viewModel.canSave)
+
+        viewModel.draft.title = "Updated title"
+        #expect(viewModel.canSave)
     }
 
     @Test
