@@ -419,10 +419,10 @@
 "signOutAccountAlertConfirm" = "Log ud af kontoen";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Denne konto og de tilknyttede kalendere vil blive afkoblet fra appen »Kalender«. De vil fortsat være tilgængelige på din Infomaniak-onlinekonto.";
+"signOutAccountAlertDescription" = "Denne konto bliver afbrudt fra Calendar-appen. Kontoens kalendere vil fortsat være tilgængelige online.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Log ud af kontoen »%@«";
+"signOutAccountAlertTitle" = "Afbryd forbindelsen til kontoen »%@«";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "Du er nu logget ud af kontoen";

@@ -419,10 +419,10 @@
 "signOutAccountAlertConfirm" = "Cerrar sesión en la cuenta";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Esta cuenta y los calendarios asociados a ella se desconectarán de la aplicación «Calendario». Seguirán estando disponibles en tu cuenta en línea de Infomaniak.";
+"signOutAccountAlertDescription" = "Esta cuenta se desconectará de la aplicación Calendar. Sus calendarios seguirán disponibles en línea.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Cerrar sesión en la cuenta «%@»";
+"signOutAccountAlertTitle" = "Desconectar la cuenta «%@»";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "Se ha cerrado la sesión de la cuenta correctamente";

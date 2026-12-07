@@ -420,10 +420,10 @@
 "signOutAccountAlertConfirm" = "Esci dall’account";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Questo account e i calendari ad esso associati verranno disconnessi dall’app “Calendario”. Rimarranno comunque disponibili nel tuo account online Infomaniak.";
+"signOutAccountAlertDescription" = "Questo account verrà disconnesso dall’app Calendar. I suoi calendari rimarranno disponibili online.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Esci dall’account “%@”";
+"signOutAccountAlertTitle" = "Disconnetti l’account “%@”";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "L’uscita dall’account è stata completata con successo";

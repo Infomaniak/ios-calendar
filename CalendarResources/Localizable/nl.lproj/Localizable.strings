@@ -419,10 +419,10 @@
 "signOutAccountAlertConfirm" = "Meld je af bij het account";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Dit account en de bijbehorende agenda’s worden losgekoppeld van de app ‘Agenda’. Ze blijven beschikbaar in uw online Infomaniak-account.";
+"signOutAccountAlertDescription" = "Dit account wordt losgekoppeld van de Calendar-app. De bijbehorende agenda’s blijven online beschikbaar.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Meld je af bij het account “%@”";
+"signOutAccountAlertTitle" = "Account ‘%@’ loskoppelen";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "U bent nu succesvol uitgelogd";
