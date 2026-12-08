@@ -29,14 +29,16 @@ struct EventTitleRow: View {
     let eventColor: Color
 
     var body: some View {
-        HStack {
+        HStack(alignment: .iconAndMultilineTextAlignment) {
             Circle()
                 .fill(eventColor)
                 .frame(width: IKIconSize.medium.rawValue, height: IKIconSize.medium.rawValue)
+                .verticalAlignmentGuideForIcon()
 
             Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(theme.color.contentPrimary)
+                .verticalAlignmentGuideForMultilineText()
         }
     }
 }
