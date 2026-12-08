@@ -61,7 +61,7 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         self.endDate = endDate
         self.isAllDay = isAllDay
         hasAttendees = event.hasAttendees
-        hasMeetRoom = false
+        hasMeetRoom = event.hasMeetRoom
         hasBookableRoom = event.isBookable
         if let status = event.myStatus {
             myStatus = UIParticipationStatus(participationStatus: status)

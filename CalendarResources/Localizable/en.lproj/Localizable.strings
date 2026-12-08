@@ -208,6 +208,12 @@
 /* loco:6a7dc6669b0d18a8380bb172 */
 "hideAccountToggle" = "Hide the account";
 
+/* loco:6b180673ebaf5ac46609e222 */
+"invalidLinkError" = "Invalid link, check the address";
+
+/* loco:6ab67eb683c1c9886c0a5d34 */
+"kMeetMeeting" = "Meeting on kMeet";
+
 /* loco:6a6312ad25e577a9830d55c2 */
 "locationOrRoomLabel" = "Location or room";
 
@@ -304,6 +310,9 @@
 
 /* loco:6a7c5a5bac18c7aa4e0a94a2 */
 "publicLabel" = "Public";
+
+/* loco:6b1806760dd4502d3b071ac6 */
+"removeKMeetLabel" = "Remove kMeet meeting";
 
 /* loco:6ae9872e2ae0ce93170dd772 */
 "removeLocationLabel" = "Remove location";

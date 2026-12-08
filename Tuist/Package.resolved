@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/multiplatform-calendar",
       "state" : {
-        "revision" : "c52553804cdfeafb98401ce733325ad848e0b9d2",
-        "version" : "4.1.0"
+        "revision" : "76490cdfc7c69b2db262aa96135ddf8663ec10e9",
+        "version" : "4.2.0"
       }
     },
     {

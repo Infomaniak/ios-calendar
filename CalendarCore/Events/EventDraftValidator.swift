@@ -27,6 +27,7 @@ public struct EventDraftValidator: Sendable {
         case tooManyAttendees
         case missingCalendar
         case invalidDates
+        case invalidMeetRoomUrl
 
         public var errorDescription: String {
             switch self {
@@ -38,6 +39,8 @@ public struct EventDraftValidator: Sendable {
                 return CalendarResourcesStrings.eventValidationMissingCalendar
             case .invalidDates:
                 return CalendarResourcesStrings.eventValidationInvalidDates
+            case .invalidMeetRoomUrl:
+                return CalendarResourcesStrings.invalidLinkError
             }
         }
     }
@@ -82,11 +85,20 @@ public struct EventDraftValidator: Sendable {
             errors.insert(.invalidDates)
         }
 
+        if let meetRoomError = validateMeetRoomUrl(draft.meetRoomUrl) {
+            errors.insert(meetRoomError)
+        }
+
         return errors
     }
 
     public func validateAttendees(_ attendees: [Attendee]) -> ValidationError? {
         guard attendees.count > Self.maximumAttendeeCount else { return nil }
         return .tooManyAttendees
+    }
+
+    public func validateMeetRoomUrl(_ meetRoomUrl: String?) -> ValidationError? {
+        guard let meetRoomUrl, !TemporaryMeetRoomValidator().isValidMeetRoomUrl(meetRoomUrl) else { return nil }
+        return .invalidMeetRoomUrl
     }
 }

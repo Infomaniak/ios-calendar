@@ -40,10 +40,11 @@ public struct UpdateEventUseCase: Sendable {
             throw CalendarError.eventOccurrenceNotFound
         }
 
+        let meetRoom = try await calendarSDK.calendarManager.meetRoom(for: draft)
         let target = occurrence.targetFor(scope: scope)
         try await calendarSDK.calendarManager.updateEvent(
             target: target,
-            data: draft.toEventEditData(preserving: originalData)
+            data: draft.toEventEditData(preserving: originalData, meetRoom: meetRoom)
         )
 
         WidgetCenter.shared.reloadAllTimelines()
