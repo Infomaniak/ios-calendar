@@ -26,6 +26,8 @@ public struct EventDraft: Hashable, Equatable, Sendable {
     public var description: String
     public var location: EventLocation?
 
+    public var meetRoomUrl: String?
+
     public var allDay: Bool
     public var startDate: Date
     public var startTimeZone: TimeZone?
@@ -51,6 +53,7 @@ public struct EventDraft: Hashable, Equatable, Sendable {
         title: String = "",
         description: String = "",
         location: EventLocation? = nil,
+        meetRoomUrl: String? = nil,
         allDay: Bool = false,
         startDate: Date,
         startTimeZone: TimeZone? = .current,
@@ -69,6 +72,7 @@ public struct EventDraft: Hashable, Equatable, Sendable {
         self.title = title
         self.description = description
         self.location = location
+        self.meetRoomUrl = meetRoomUrl
         self.allDay = allDay
         self.startDate = startDate
         self.startTimeZone = startTimeZone
@@ -92,6 +96,7 @@ public extension EventDraft {
             title: editData.title,
             description: editData.description_ ?? "",
             location: EventLocation(location: editData.location),
+            meetRoomUrl: editData.meetRoom?.url,
             allDay: editData.timing.isAllDay,
             startDate: editData.timing.startInstantLocal().toNSDate(),
             startTimeZone: editData.timing.startTimeZone,
@@ -144,7 +149,7 @@ public extension EventDraft {
         )
     }
 
-    func toEventEditData(preserving originalData: EventEditData? = nil) throws -> EventEditData {
+    func toEventEditData(preserving originalData: EventEditData? = nil, meetRoom: MeetRoom? = nil) throws -> EventEditData {
         guard let calendarId, !calendarId.isEmpty else {
             throw EventDraftValidator.ValidationError.missingCalendar
         }
@@ -165,7 +170,7 @@ public extension EventDraft {
                 AttendeeEdit(email: $0.email, displayName: $0.displayName, type: $0.type, role: $0.role)
             },
             organizer: organizer ?? originalData?.organizer,
-            meetRoom: originalData?.meetRoom
+            meetRoom: meetRoom
         )
     }
 
@@ -233,5 +238,12 @@ public extension EventDraft {
             second: 0,
             nanosecond: 0
         )
+    }
+}
+
+extension CalendarManager {
+    func meetRoom(for draft: EventDraft) async throws -> MeetRoom? {
+        guard let url = draft.meetRoomUrl, !url.isEmpty else { return nil }
+        return try await meetRoomOf(url: url)
     }
 }
