@@ -96,21 +96,18 @@ public final class EventAlarmNotificationsService: Sendable {
     private let calendar: Foundation.Calendar
     private let eventsProvider: EventAlarmEventsProviding
     private let notificationCenter: EventAlarmNotificationCenter
-    private let isEnabledProvider: @Sendable () -> Bool
     private let refreshActor = RefreshActor()
 
     public init(
         windowSize: TimeInterval = EventAlarmNotificationsService.defaultWindowSize,
         calendar: Foundation.Calendar = .current,
         eventsProvider: EventAlarmEventsProviding = EventAlarmEventsProvider(),
-        notificationCenter: EventAlarmNotificationCenter = UNUserNotificationCenter.current(),
-        isEnabledProvider: @escaping @Sendable () -> Bool = { UserDefaults.shared.areNotificationsEnabled }
+        notificationCenter: EventAlarmNotificationCenter = UNUserNotificationCenter.current()
     ) {
         self.windowSize = windowSize
         self.calendar = calendar
         self.eventsProvider = eventsProvider
         self.notificationCenter = notificationCenter
-        self.isEnabledProvider = isEnabledProvider
     }
 
     public func scheduleNotificationsForEventAlarms() async {
@@ -122,7 +119,7 @@ public final class EventAlarmNotificationsService: Sendable {
     private func scheduleAlarms() async {
         let rangeOfEvents = Date.now ..< Date.now.addingTimeInterval(windowSize)
         let upcomingAlarms: [UpcomingAlarm]
-        if isEnabledProvider() {
+        if UserDefaults.shared.areNotificationsEnabled {
             guard let fetchedAlarms = await self.upcomingAlarms(
                 range: rangeOfEvents,
                 limit: Self.maximumNotificationsToSchedule
