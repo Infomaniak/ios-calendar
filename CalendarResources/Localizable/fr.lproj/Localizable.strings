@@ -75,6 +75,9 @@
 /* loco:6a4deaee7855b4f804068862 */
 "buttonNavigate" = "Itinéraire";
 
+/* loco:6b17f28ca458a79af70ea9e2 */
+"buttonOpenSystemSettings" = "Ouvrir les réglages système";
+
 /* loco:6a4deb24e064eb69fa065712 */
 "buttonShow" = "Afficher";
 
@@ -86,6 +89,15 @@
 
 /* loco:6ad217df3b24e434ea055745 */
 "buttonThisEvent" = "Cet évènement";
+
+/* loco:6b17f28ff0a045b32c0b11c6 */
+"calendarNotificationSettingsDescription" = "Uniquement pour ce calendrier";
+
+/* loco:6b17f292b4bff75c700e3014 */
+"calendarNotificationSettingsEnableLabel" = "Activer les notifications";
+
+/* loco:6b17f295c434a70e8a00c3eb */
+"calendarNotificationSettingsTitle" = "Notifications du calendrier";
 
 /* loco:6a742d5283e910cbff0a9742 */
 "calendarsMenuSectionTitle" = "Calendriers";
@@ -178,6 +190,9 @@
  * %d is the maximum number of guests (currently 100). Preserve the integer placeholder. */
 "eventValidationTooManyAttendees" = "Vous ne pouvez pas avoir plus de %d invités";
 
+/* loco:6aec774f360da7cf4408e271 */
+"generalSettingsAuthorizationsLabel" = "Autorisations";
+
 /* loco:6af482860ce6a9c3f80b1a53 */
 "generalSettingsContactSupportLabel" = "Contacter le support";
 
@@ -189,6 +204,9 @@
 
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Aide & Confidentialité";
+
+/* loco:6aec77ac0d9a835a200c5177 */
+"generalSettingsNotificationsLabel" = "Notifications";
 
 /* loco:6b1961f150d64f77520dd055 */
 "generalSettingsSendFeedbackLabel" = "Donner son avis";
@@ -214,6 +232,21 @@
 /* loco:6aacf3b9af2c4cbae503a652
  * Keep this label concise. */
 "noAttendeesLabel" = "Aucun";
+
+/* loco:6b17f2979a11ff694c098927 */
+"notificationSettingsAllowNotificationsLabel" = "Autoriser les notifications";
+
+/* loco:6b17f29af0a045b32c0b11cc */
+"notificationSettingsDisabledLabel" = "Désactivé";
+
+/* loco:6b17f29da458a79af70ea9ec */
+"notificationSettingsEnabledLabel" = "Activé";
+
+/* loco:6b17f2a0fb0504df4a06bc08 */
+"notificationSettingsPermissionDeniedDescription" = "Autorisez les notifications dans les réglages de votre appareil.";
+
+/* loco:6b17f2a39a11ff694c09892c */
+"notificationSettingsSystemSectionTitle" = "Système";
 
 /* loco:6a8db088bdcf38c11d0c8a94 */
 "notificationDefaultDescription" = "Rappel d’évènement";
