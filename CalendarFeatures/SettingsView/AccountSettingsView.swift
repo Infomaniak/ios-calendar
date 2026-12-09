@@ -34,7 +34,6 @@ public struct AccountSettingsView: View {
     @InjectService private var accountManager: AccountManager
     @InjectService private var tokenStore: TokenStore
 
-    @State private var isAccountVisible = false
     @State private var isShowingLogOutAlert = false
     @State private var delegate: AccountSettingsViewDelegate
     @State private var presentedAccountDeletionToken: ApiToken?
@@ -43,9 +42,7 @@ public struct AccountSettingsView: View {
 
     private let iconSize: CGFloat = 48
 
-    public init(
-        user: UserProfile
-    ) {
+    public init(user: UserProfile) {
         self.user = user
         _delegate = State(wrappedValue: AccountSettingsViewDelegate(userId: user.id))
     }
@@ -53,8 +50,6 @@ public struct AccountSettingsView: View {
     public var body: some View {
         List {
             Section {
-                Toggle(CalendarResourcesStrings.hideAccountToggle, isOn: $isAccountVisible)
-                    .toggleStyle(SwitchToggleStyle())
                 Button(CalendarResourcesStrings.buttonDeleteAccount) {
                     presentedAccountDeletionToken = tokenStore.tokenFor(userId: user.id)?.apiToken
                 }
@@ -102,9 +97,7 @@ public struct AccountSettingsView: View {
                     }
                 },
                 message: {
-                    Text(
-                        CalendarResourcesStrings.signOutAccountAlertDescription
-                    )
+                    Text(CalendarResourcesStrings.signOutAccountAlertDescription)
                 }
             )
             .sheet(item: $presentedAccountDeletionToken) { userToken in
