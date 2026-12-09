@@ -18,10 +18,13 @@
 
 import CalendarCore
 import CalendarCoreUI
+import CalendarResources
 import DesignSystem
 import ESDSSymbols
+import InfomaniakCoreUIResources
 import MapKit
 import SwiftUI
+import UIKit
 
 public struct LocationRow: View {
     @Environment(\.openURL) private var openURL
@@ -64,6 +67,16 @@ public struct LocationRow: View {
                     .mapPreviewClipShape()
                     .allowsHitTesting(false)
                 }
+            }
+        }
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = address
+            } label: {
+                Label(CoreUILocalizable.buttonCopy, symbol: .clipboardArrowLeft)
+            }
+            ShareLink(item: address) {
+                Label(CalendarResourcesStrings.openInLabel, symbol: .squareArrowOutUpRight)
             }
         }
         .task {

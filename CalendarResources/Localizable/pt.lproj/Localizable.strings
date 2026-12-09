@@ -256,6 +256,10 @@
 /* loco:6a3e37f5bc0f8ca5930a08d3 */
 "openCalendarListTitle" = "Abrir a lista de calendários";
 
+/* loco:6b17c21538e7a8d3dc0ffdc3
+ * Use a concise action in the infinitive where natural. Retain the trailing ellipsis. */
+"openInLabel" = "Abrir em…";
+
 /* loco:6a858ecb52e69982a407cb02 */
 "openTitle" = "Abrir";
 
