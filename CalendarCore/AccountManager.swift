@@ -60,6 +60,7 @@ public actor AccountManager {
             }
         }
         calendarAccountsStreamContinuation.yield(Array(calendarAccounts.values))
+        updatePrimaryCrashReportAccount()
     }
 
     public func createAndSetCurrentAccount(code: String, codeVerifier: String) async throws {
@@ -81,6 +82,7 @@ public actor AccountManager {
         deviceManager.forgetLocalDeviceHash(forUserId: userId)
 
         calendarAccountsStreamContinuation.yield(Array(calendarAccounts.values))
+        updatePrimaryCrashReportAccount()
 
         @InjectService var eventAlarmNotification: EventAlarmNotificationsService
         await eventAlarmNotification.scheduleNotificationsForEventAlarms()
@@ -139,5 +141,10 @@ public actor AccountManager {
         tokenStore.addToken(newToken: token, associatedDeviceId: deviceId)
 
         calendarAccountsStreamContinuation.yield(Array(calendarAccounts.values))
+        updatePrimaryCrashReportAccount()
+    }
+
+    private func updatePrimaryCrashReportAccount() {
+        CrashReportService.shared.setUser(accountIds: Array(calendarAccounts.keys))
     }
 }
