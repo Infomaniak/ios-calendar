@@ -68,6 +68,20 @@ public final class CrashReportService: CrashReport, Sendable {
         }
     }
 
+    public func setUser(accountIds: [Int]) {
+        let primaryUserId = accountIds.first
+
+        guard let primaryUserId else {
+            SentrySDK.setUser(nil)
+            return
+        }
+
+        let user = User(userId: "\(primaryUserId)")
+        user.data = ["user_account_ids": accountIds.map { "\($0)" }.joined(separator: ",")]
+
+        SentrySDK.setUser(user)
+    }
+
     public func addBreadcrumb(
         message: String,
         category: String,
