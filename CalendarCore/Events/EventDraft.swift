@@ -157,6 +157,7 @@ public extension EventDraft {
             timeBlocking: originalData.map {
                 isOccupied == ($0.timeBlocking != .doesNotBlock) ? $0.timeBlocking : (isOccupied ? .blocks : .doesNotBlock)
             } ?? (isOccupied ? .blocks : .doesNotBlock),
+            classification: isPrivate ? .private : .public,
             calendarId: calendarId,
             eventColor: colorArgb,
             alarms: AlarmListEditReplace(alarms: alarms.map { $0.sdkValue }),
