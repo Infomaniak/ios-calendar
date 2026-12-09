@@ -423,7 +423,7 @@
 "signOutAccountAlertConfirm" = "Kirjaudu ulos tililtä";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Tämä tili ja siihen liittyvät kalenterit irrotetaan ”Kalenteri”-sovelluksesta. Ne ovat edelleen käytettävissä Infomaniak-verkkotililläsi.";
+"signOutAccountAlertDescription" = "Kalenterit ovat edelleen käytettävissä verkossa.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Kirjaudu ulos tililtä ”%@”";

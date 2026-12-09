@@ -423,7 +423,7 @@
 "signOutAccountAlertConfirm" = "Logga ut från kontot";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Detta konto och de tillhörande kalendrarna kommer att kopplas bort från appen ”Kalender”. De kommer fortfarande att vara tillgängliga i ditt Infomaniak-onlinekonto.";
+"signOutAccountAlertDescription" = "Kalendrarna kommer fortfarande att vara tillgängliga online.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Logga ut från kontot ”%@”";

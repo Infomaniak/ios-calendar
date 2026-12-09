@@ -423,7 +423,7 @@
 "signOutAccountAlertConfirm" = "Sich aus dem Konto abmelden";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Dieses Konto und die dazugehörigen Kalender werden von der App „Kalender“ getrennt. Sie bleiben in Ihrem Infomaniak-Online-Konto weiterhin verfügbar.";
+"signOutAccountAlertDescription" = "Die Kalender bleiben online verfügbar.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Sich vom Konto „%@“ abmelden";

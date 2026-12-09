@@ -425,7 +425,7 @@
 "signOutAccountAlertConfirm" = "Déconnecter le compte";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Ce compte et les calendriers qui y sont associés seront désactivés dans l’application « Calendrier ». Ils resteront toutefois accessibles depuis votre compte en ligne Infomaniak.";
+"signOutAccountAlertDescription" = "Les calendriers resteront disponibles en ligne.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Se déconnecter du compte « %@ »";

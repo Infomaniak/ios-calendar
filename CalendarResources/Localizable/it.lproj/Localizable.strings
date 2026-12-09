@@ -424,7 +424,7 @@
 "signOutAccountAlertConfirm" = "Esci dall’account";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Questo account e i calendari ad esso associati verranno disconnessi dall’app “Calendario”. Rimarranno comunque disponibili nel tuo account online Infomaniak.";
+"signOutAccountAlertDescription" = "I calendari rimarranno disponibili online.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Esci dall’account “%@”";

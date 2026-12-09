@@ -428,7 +428,7 @@
 "signOutAccountAlertConfirm" = "Sign out of the account";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "This account and its associated calendars will be disconnected from the “Calendar” app. They will remain available in your Infomaniak online account.";
+"signOutAccountAlertDescription" = "Calendars will remain available online.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Sign out of the account “%@”";

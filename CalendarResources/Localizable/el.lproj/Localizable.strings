@@ -423,7 +423,7 @@
 "signOutAccountAlertConfirm" = "Αποσύνδεση από τον λογαριασμό";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Αυτός ο λογαριασμός και τα σχετικά ημερολόγια θα αποσυνδεθούν από την εφαρμογή «Ημερολόγιο». Θα παραμείνουν διαθέσιμα στον διαδικτυακό λογαριασμό σας στην Infomaniak.";
+"signOutAccountAlertDescription" = "Τα ημερολόγια θα παραμείνουν διαθέσιμα διαδικτυακά.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
 "signOutAccountAlertTitle" = "Αποσύνδεση από τον λογαριασμό «%@»";

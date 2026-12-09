@@ -35,7 +35,7 @@ let package = Package(
         .package(url: "https://github.com/Infomaniak/Eventually.git", branch: "main"),
         .package(url: "https://github.com/Infomaniak/ios-core", .upToNextMajor(from: "22.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-core-uikit", .upToNextMajor(from: "6.0.0")),
-        .package(url: "https://github.com/Infomaniak/ios-core-ui", .upToNextMajor(from: "30.1.0")),
+        .package(url: "https://github.com/Infomaniak/ios-core-ui", .upToNextMajor(from: "30.2.0")),
         .package(url: "https://github.com/Infomaniak/ios-create-account", .upToNextMajor(from: "29.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-dependency-injection", .upToNextMajor(from: "2.0.6")),
         .package(url: "https://github.com/Infomaniak/ios-design-system.git", .upToNextMinor(from: "0.6.0")),

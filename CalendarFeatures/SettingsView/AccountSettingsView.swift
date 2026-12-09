@@ -22,6 +22,7 @@ import CalendarResources
 import DesignSystem
 import ESDSFoundation
 import InfomaniakCore
+import InfomaniakCoreSwiftUI
 import InfomaniakDI
 import InfomaniakLogin
 import OSLog
@@ -83,28 +84,19 @@ public struct AccountSettingsView: View {
                 }
                 .padding(.vertical, value: .small)
             }
-            .alert(
-                CalendarResourcesStrings.signOutAccountAlertTitle(user.displayName),
-                isPresented: $isShowingLogOutAlert,
-                actions: {
-                    Button(role: .destructive) {
-                        Task {
-                            await accountManager.removeAccountFor(userId: user.id)
-                            dismiss()
-                        }
-                    } label: {
-                        Text(CalendarResourcesStrings.signOutAccountAlertConfirm)
-                    }
-                },
-                message: {
-                    Text(CalendarResourcesStrings.signOutAccountAlertDescription)
-                }
-            )
             .sheet(item: $presentedAccountDeletionToken) { userToken in
                 DeleteAccountView(token: userToken, delegate: delegate)
             }
             .navigationTitle(user.displayName)
             .navigationBarTitleDisplayMode(.inline)
+        }
+        .logoutAlert(
+            isPresented: $isShowingLogOutAlert,
+            email: user.email,
+            message: CalendarResourcesStrings.signOutAccountAlertDescription
+        ) {
+            await accountManager.removeAccountFor(userId: user.id)
+            dismiss()
         }
     }
 }
