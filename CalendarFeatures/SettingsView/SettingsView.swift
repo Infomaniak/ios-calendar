@@ -29,10 +29,11 @@ import InfomaniakPrivacyManagement
 import SwiftUI
 
 public struct SettingsView: View {
+    private static let userReportURL = URL(string: CalendarResourcesStrings.urlUserReport)!
+
     @LazyInjectService private var matomo: MatomoUtils
 
     @Environment(\.calendar) private var calendar
-    @Environment(\.esdsTheme) private var theme
 
     @AppStorage(UserDefaults.shared.key(.theme), store: .shared)
     private var appTheme = DefaultPreferences.theme
@@ -159,25 +160,48 @@ public struct SettingsView: View {
                     Label(PrivacyManagementView.title, symbol: ESDSSymbols.boxLid)
                 }
 
-                Link(destination: URLConstants.helpAndSupportURL) {
-                    HStack {
-                        Label {
-                            Text(CalendarResourcesStrings.generalSettingsContactSupportLabel)
-                                .foregroundStyle(theme.color.contentPrimary)
-                        } icon: {
-                            ESDSSymbols.headset.image
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                SettingsExternalLink(
+                    title: CalendarResourcesStrings.generalSettingsSendFeedbackLabel,
+                    symbol: ESDSSymbols.bubbleLeftText,
+                    destination: Self.userReportURL
+                )
 
-                        ESDSSymbols.squareArrowOutUpRight.image
-                    }
-                }
+                SettingsExternalLink(
+                    title: CalendarResourcesStrings.generalSettingsContactSupportLabel,
+                    symbol: ESDSSymbols.headset,
+                    destination: URLConstants.helpAndSupportURL
+                )
             } header: {
                 Text(CalendarResourcesStrings.generalSettingsHelpAndPrivacyLabel)
             }
         }
         .navigationTitle(CalendarResourcesStrings.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct SettingsExternalLink: View {
+    @Environment(\.esdsTheme) private var theme
+
+    let title: String
+    let symbol: ESDSSymbols
+    let destination: URL
+
+    var body: some View {
+        Link(destination: destination) {
+            HStack {
+                Label {
+                    Text(title)
+                        .foregroundStyle(theme.color.contentPrimary)
+                } icon: {
+                    symbol.image
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                ESDSSymbols.squareArrowOutUpRight.image
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 

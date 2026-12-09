@@ -188,6 +188,9 @@
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Hilfe & Datenschutz";
 
+/* loco:6b1961f150d64f77520dd055 */
+"generalSettingsSendFeedbackLabel" = "Feedback geben";
+
 /* loco:6adb5844fc0bad425c0b1494 */
 "generalSettingsShowWeekNumbersLabel" = "Kalenderwochen anzeigen";
 
@@ -466,6 +469,9 @@
 
 /* loco:6b06dcdeec1b62b6000dd312 */
 "upcomingEventsWidgetTitle" = "Bevorstehende Anlässe";
+
+/* loco:6b1961effe196391f804ad67 */
+"urlUserReport" = "https://feedback.userreport.com/42299a7e-4220-48f8-93ba-05f34b0f9683/";
 
 /* loco:6ae9872fc89295dc4b0ca172 */
 "useRawLocationLabel" = "\"%@\" verwenden";
