@@ -188,6 +188,9 @@
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Hulp & Privacy";
 
+/* loco:6b1961f150d64f77520dd055 */
+"generalSettingsSendFeedbackLabel" = "Feedback geven";
+
 /* loco:6adb5844fc0bad425c0b1494 */
 "generalSettingsShowWeekNumbersLabel" = "Weeknummers weergeven";
 
@@ -466,6 +469,9 @@
 
 /* loco:6b06dcdeec1b62b6000dd312 */
 "upcomingEventsWidgetTitle" = "Komende evenementen";
+
+/* loco:6b1961effe196391f804ad67 */
+"urlUserReport" = "https://feedback.userreport.com/9852f8a6-8214-4d2f-8d75-6adb49fe68c2/";
 
 /* loco:6ae9872fc89295dc4b0ca172 */
 "useRawLocationLabel" = "\"%@\" gebruiken";
