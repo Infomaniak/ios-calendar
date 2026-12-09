@@ -39,7 +39,7 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
     @State private var currentMagnification: CGFloat = 1.0
     @State private var pointsPerHour = TimelineViewConstants.PointsPerHour.default
     @State private var visibleHeight = CGFloat.zero
-    @State private var autoScroller = TimelineAutoScroller()
+    @State private var autoScroller: TimelineAutoScroller?
 
     @Binding var scrollPosition: ScrollPosition
     @Binding var scrollOffset: CGFloat
@@ -105,22 +105,32 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
             max(proxy.size.height - IKPadding.small * 2, 0)
         } action: { newHeight in
             visibleHeight = newHeight
-            autoScroller.visibleHeight = newHeight
+            autoScroller?.visibleHeight = newHeight
         }
-        .onChange(of: contentHeight, initial: true) { _, newContentHeight in
-            autoScroller.contentHeight = newContentHeight
+        .onChange(of: contentHeight) { _, newContentHeight in
+            autoScroller?.contentHeight = newContentHeight
         }
         .onAppear {
-            autoScroller.scrollTo = { offset in
-                scrollPosition.scrollTo(y: offset)
+            let autoScroller = TimelineAutoScroller()
+            autoScroller.visibleHeight = visibleHeight
+            autoScroller.contentHeight = contentHeight
+            autoScroller.scrollOffset = scrollOffset
+            autoScroller.scrollTo = { [scrollPosition = $scrollPosition] offset in
+                scrollPosition.wrappedValue.scrollTo(y: offset)
             }
+            self.autoScroller = autoScroller
+        }
+        .onDisappear {
+            autoScroller?.stop()
+            autoScroller?.scrollTo = nil
+            autoScroller = nil
         }
         .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: CGFloat.self) { scrollProxy in
             scrollProxy.contentOffset.y + scrollProxy.contentInsets.top
         } action: { _, offset in
             scrollOffset = offset
-            autoScroller.scrollOffset = offset
+            autoScroller?.scrollOffset = offset
         }
         .timelineZoom(
             pointsPerHour: $pointsPerHour,

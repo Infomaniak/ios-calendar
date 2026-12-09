@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import DesignSystem
 import ESDSFoundation
 import SwiftUI
 
@@ -36,7 +37,12 @@ struct MonthPlaceholderLayerView: View {
                         theme.color.borderDatavizGrayDim1
                             .opacity(0.1)
 
-                        EventPlaceholderView(placeholder: placeholder, style: .compact)
+                        EventPlaceholderView(placeholder: placeholder)
+                            .background(.background, in: .rect(cornerRadius: IKRadius.small))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: IKRadius.small)
+                                    .strokeBorder(placeholder.colors.sourceColor, lineWidth: 1.5)
+                            }
                             .frame(height: metrics.laneHeight)
                             .padding(.top, metrics.totalDayNumberHeight)
                             .padding(.horizontal, value: .micro)

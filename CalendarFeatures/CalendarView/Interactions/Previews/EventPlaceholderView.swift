@@ -21,51 +21,31 @@ import DesignSystem
 import SwiftUI
 
 struct EventPlaceholderView: View {
-    enum Style {
-        case timeline
-        case compact
-    }
-
     let placeholder: EventPlaceholder
-    var style = Style.timeline
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IKPadding.micro) {
-            Text(placeholder.title)
-                .font(.caption.bold())
-                .lineLimit(style == .compact ? 1 : 2)
-
-            if style == .timeline && !placeholder.isAllDay {
-                Text(placeholder.start ..< placeholder.end, format: .eventTimeBounds)
-                    .font(.caption2)
-                    .monospacedDigit()
-            }
-        }
-        .padding(.vertical, style == .timeline ? IKPadding.mini : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style == .timeline ? .topLeading : .leading)
-        .eventCellStyle(event: placeholder, cornerRadius: style == .compact ? IKRadius.small : IKRadius.medium)
-        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+        Text(placeholder.title)
+            .font(.caption.bold())
+            .lineLimit(1)
+            .frame(maxHeight: .infinity)
+            .eventCellStyle(event: placeholder, cornerRadius: IKRadius.small)
+            .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
     }
 }
 
 #Preview {
     VStack {
         EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now, calendar: .current))
-            .frame(height: 80)
 
         EventPlaceholderView(
             placeholder: EventPlaceholder(
                 creationWithColors: .preview,
-                isAllDay: false,
+                isAllDay: true,
                 start: .now,
                 end: .now.addingTimeInterval(3600)
             )
         )
-        .frame(height: 80)
-
-        EventPlaceholderView(placeholder: EventPlaceholder(moving: .preview, to: .now, calendar: .current), style: .compact)
-            .frame(height: 20)
     }
-    .frame(maxWidth: 200)
+    .frame(maxWidth: 200, maxHeight: 50)
     .padding()
 }

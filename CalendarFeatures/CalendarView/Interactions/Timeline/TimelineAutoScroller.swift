@@ -45,7 +45,7 @@ final class TimelineAutoScroller {
     ///   - eventLayerY: Location of the finger in the events layer.
     ///   - onScroll: Called with the location now under the motionless finger after each auto-scroll step.
     func update(eventLayerY: CGFloat, onScroll: @escaping (CGFloat) -> Void) {
-        guard visibleHeight > 0 else { return }
+        guard visibleHeight > 0, scrollTo != nil else { return }
 
         trackedEventLayerY = eventLayerY
         self.onScroll = onScroll

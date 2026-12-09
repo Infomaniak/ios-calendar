@@ -30,6 +30,10 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     let kind: Kind
 
     let title: String
+    let location: String?
+    let hasAttendees: Bool
+    let hasMeetRoom: Bool
+    let hasBookableRoom: Bool
     let colors: UIEventColor
     let status: EventStatus?
     let myStatus: UIParticipationStatus?
@@ -40,6 +44,10 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     init(creationWithColors colors: UIEventColor, isAllDay: Bool, start: Date, end: Date) {
         kind = .creation
         title = CalendarResourcesStrings.newEventTitle
+        location = nil
+        hasAttendees = false
+        hasMeetRoom = false
+        hasBookableRoom = false
         self.colors = colors
         self.isAllDay = isAllDay
         self.start = start
@@ -66,6 +74,10 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     init(moving event: UIEventSummary, isAllDay: Bool, start: Date, end: Date) {
         kind = .move
         title = event.title
+        location = event.location
+        hasAttendees = event.hasAttendees
+        hasMeetRoom = event.hasMeetRoom
+        hasBookableRoom = event.hasBookableRoom
         colors = event.colors
         status = event.status
         myStatus = event.myStatus

@@ -46,16 +46,18 @@ struct TimelinePlaceholderLayerView: View {
             if let placeholder, let day {
                 let start = max(placeholder.start, day.start)
                 let end = min(placeholder.end, day.end)
-                let height = CGFloat(end.timeIntervalSince(start) / 3600) * pointsPerHour
-                let minimumHeight = CGFloat(EventInteractionModel.snapInterval / 3600) * pointsPerHour
 
-                EventPlaceholderView(placeholder: placeholder)
-                    .frame(height: max(height, minimumHeight) - 2 * DayContentView.Constants.layoutVerticalSpacing)
-                    .offset(
-                        y: CGFloat(start.timeIntervalSince(day.start) / 3600) * pointsPerHour
-                            + DayContentView.Constants.layoutVerticalSpacing
-                    )
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                DayEventView(
+                    placeholder: placeholder,
+                    visibleDuration: max(end.timeIntervalSince(start), EventInteractionModel.snapInterval),
+                    pointsPerHour: pointsPerHour
+                )
+                .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                .offset(
+                    y: CGFloat(start.timeIntervalSince(day.start) / 3600) * pointsPerHour
+                        + DayContentView.Constants.layoutVerticalSpacing
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
