@@ -75,6 +75,9 @@
 /* loco:6a4deaee7855b4f804068862 */
 "buttonNavigate" = "Itinerario";
 
+/* loco:6b17f28ca458a79af70ea9e2 */
+"buttonOpenSystemSettings" = "Apri le impostazioni di sistema";
+
 /* loco:6a4deb24e064eb69fa065712 */
 "buttonShow" = "Mostra";
 
@@ -85,6 +88,15 @@
 "buttonThisAndFollowingEvents" = "Questo evento e i successivi";
 /* loco:6ad217df3b24e434ea055745 */
 "buttonThisEvent" = "Questo evento";
+
+/* loco:6b17f28ff0a045b32c0b11c6 */
+"calendarNotificationSettingsDescription" = "Solo per questo calendario";
+
+/* loco:6b17f292b4bff75c700e3014 */
+"calendarNotificationSettingsEnableLabel" = "Attiva le notifiche";
+
+/* loco:6b17f295c434a70e8a00c3eb */
+"calendarNotificationSettingsTitle" = "Notifiche del calendario";
 
 /* loco:6a742d5283e910cbff0a9742 */
 "calendarsMenuSectionTitle" = "Calendari";
@@ -176,6 +188,9 @@
  * %d is the maximum number of guests (currently 100). Preserve the integer placeholder. */
 "eventValidationTooManyAttendees" = "Non puoi avere più di %d invitati";
 
+/* loco:6aec774f360da7cf4408e271 */
+"generalSettingsAuthorizationsLabel" = "Autorizzazioni";
+
 /* loco:6af482860ce6a9c3f80b1a53 */
 "generalSettingsContactSupportLabel" = "Contatta l’assistenza";
 
@@ -187,6 +202,9 @@
 
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Aiuto e Privacy";
+
+/* loco:6aec77ac0d9a835a200c5177 */
+"generalSettingsNotificationsLabel" = "Notifiche";
 
 /* loco:6b1961f150d64f77520dd055 */
 "generalSettingsSendFeedbackLabel" = "Invia un feedback";
@@ -212,6 +230,21 @@
 /* loco:6aacf3b9af2c4cbae503a652
  * Keep this label concise. */
 "noAttendeesLabel" = "Nessuno";
+
+/* loco:6b17f2979a11ff694c098927 */
+"notificationSettingsAllowNotificationsLabel" = "Consenti le notifiche";
+
+/* loco:6b17f29af0a045b32c0b11cc */
+"notificationSettingsDisabledLabel" = "Disattivato";
+
+/* loco:6b17f29da458a79af70ea9ec */
+"notificationSettingsEnabledLabel" = "Attivato";
+
+/* loco:6b17f2a0fb0504df4a06bc08 */
+"notificationSettingsPermissionDeniedDescription" = "Consenti le notifiche nelle impostazioni del tuo dispositivo.";
+
+/* loco:6b17f2a39a11ff694c09892c */
+"notificationSettingsSystemSectionTitle" = "Sistema";
 
 /* loco:6a8db088bdcf38c11d0c8a94 */
 "notificationDefaultDescription" = "Promemoria evento";
