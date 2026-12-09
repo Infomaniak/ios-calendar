@@ -93,7 +93,7 @@ public struct AccountSettingsView: View {
         .logoutAlert(
             isPresented: $isShowingLogOutAlert,
             email: user.email,
-            message: CalendarResourcesStrings.signOutAccountAlertDescription
+            message: nil
         ) {
             await accountManager.removeAccountFor(userId: user.id)
             dismiss()
