@@ -40,7 +40,7 @@ public struct EventCellStyle: ViewModifier {
     let colors: UIEventColor
     let cornerRadius: CGFloat
 
-    public init(event: some EventCellStylable, cornerRadius: CGFloat) {
+    public init(event: some EventCellStylable, cornerRadius: CGFloat = 8) {
         colors = event.colors
         mode = Self.computeMode(for: event)
         self.cornerRadius = cornerRadius

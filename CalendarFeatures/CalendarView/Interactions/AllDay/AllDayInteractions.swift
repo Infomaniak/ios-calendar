@@ -53,7 +53,7 @@ private struct AllDayInteractionsModifier: ViewModifier {
                         theme.color.borderDatavizGrayDim1
                             .opacity(0.1)
 
-                        EventPlaceholderView(placeholder: placeholder, style: .compact)
+                        EventPlaceholderView(placeholder: placeholder)
                             .frame(height: placeholderHeight)
                             .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     }

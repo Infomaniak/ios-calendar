@@ -70,12 +70,7 @@ final class EventFormViewModel {
     var canSave: Bool {
         guard validationErrors.isEmpty else { return false }
 
-        switch editionMode {
-        case .new:
-            return true
-        case .editDraft:
-            return isEdited
-        }
+        return editionMode.isCreation || isEdited
     }
 
     var selectedCalendar: UICalendar? {
