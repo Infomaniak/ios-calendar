@@ -1,5 +1,5 @@
 {
-  "originHash" : "855d51ee78e29eb08bafcca41c8a05c66923db97ecec0b97ebab3596e96cb10b",
+  "originHash" : "cbcfdf1529e9d281eae041195233c19b41a9f95f8f2b0c0e1cd82e9da5d034d1",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/ios-core-ui",
       "state" : {
-        "revision" : "e16554ae7c9af536b580cd22e71518d483dac314",
-        "version" : "30.1.0"
+        "revision" : "e10a67825722156f6453e67859f572dfe7bac445",
+        "version" : "30.2.0"
       }
     },
     {
