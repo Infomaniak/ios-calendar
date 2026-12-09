@@ -20,7 +20,6 @@ import Foundation
 
 struct MonthGrid: Hashable {
     let monthInterval: DateInterval
-    let interval: DateInterval
     let weeks: [[Date]]
 
     init?(month: Date, calendar: Calendar) {
@@ -38,12 +37,7 @@ struct MonthGrid: Hashable {
         }
 
         self.monthInterval = monthInterval
-        interval = DateInterval(start: gridStart, end: gridEnd)
         self.weeks = weeks
-    }
-
-    func isInMonth(_ day: Date) -> Bool {
-        return day >= monthInterval.start && day < monthInterval.end
     }
 }
 

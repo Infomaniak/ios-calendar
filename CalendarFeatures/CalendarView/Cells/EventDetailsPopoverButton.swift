@@ -23,16 +23,19 @@ import SwiftUI
 struct EventDetailsPopoverButton<Label: View>: View {
     @Environment(MainViewState.self) private var mainViewState
 
+    @State private var isPresenting = false
+
     let event: UIEventSummary
     @ViewBuilder let label: Label
 
     private var presentedEvent: Binding<UIEventSummary?> {
         return Binding(
             get: {
-                mainViewState.presentedEvent?.id == event.id ? event : nil
+                isPresenting && mainViewState.presentedEvent?.id == event.id ? event : nil
             },
             set: { newValue in
                 if newValue == nil {
+                    isPresenting = false
                     mainViewState.presentedEvent = nil
                 }
             }
@@ -40,11 +43,21 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     var body: some View {
-        Button { mainViewState.presentedEvent = event } label: { label }
-            .buttonStyle(.plain)
-            .popover(item: presentedEvent) { event in
-                OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
-                    .selfSizingPopover(idealWidth: 400)
+        Button {
+            isPresenting = true
+            mainViewState.presentedEvent = event
+        } label: {
+            label
+        }
+        .buttonStyle(.plain)
+        .popover(item: presentedEvent) { event in
+            OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
+                .selfSizingPopover(idealWidth: 400)
+        }
+        .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
+            if newId != event.id {
+                isPresenting = false
             }
+        }
     }
 }

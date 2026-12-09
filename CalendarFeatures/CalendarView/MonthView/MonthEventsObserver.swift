@@ -23,7 +23,6 @@ import Foundation
 import InfomaniakDI
 import MultiplatformCalendar
 
-// FIXME: This logic should move KMP later
 enum MonthEventsObserver {
     @concurrent
     static func observe(
@@ -31,30 +30,66 @@ enum MonthEventsObserver {
         calendar: Foundation.Calendar,
         onUpdate: @escaping @MainActor @Sendable ([MonthGrid: [MonthWeekLayout]]) -> Void
     ) async {
-        guard let start = grids.map(\.interval.start).min(),
-              let end = grids.map(\.interval.end).max() else { return }
+        let monthsByGrid = grids.reduce(into: [MonthGrid: CalendarCore.YearMonth]()) { result, grid in
+            result[grid] = CalendarCore.YearMonth.fromDate(date: grid.monthInterval.start, calendar: calendar)
+        }
+
+        let months = monthsByGrid.values.sorted { ($0.year, $0.month) < ($1.year, $1.month) }
+        guard let startMonth = months.first, let endMonth = months.last else {
+            return
+        }
 
         @InjectService var calendarSDK: CalendarCoreGraph
-        for await daySlices in calendarSDK.calendarManager.observeDaySlices(
-            start: start.instant,
-            end: end.instant
+        for await monthEvents in calendarSDK.calendarManager.observeMonthEvents(
+            startMonth: startMonth,
+            endMonth: endMonth,
+            calendar: calendar
         )._throttle(for: .milliseconds(500)) {
             guard !Task.isCancelled else { return }
 
-            var eventsByDay = [Date: [UIEventSummary]]()
-            for eventDaySlices in daySlices.values {
-                guard let firstSlice = eventDaySlices.first else { continue }
-                let day = UIEventSummary(eventDaySlice: firstSlice).startDate.startOfDay(calendar)
-                eventsByDay[day] = eventDaySlices.map { UIEventSummary(eventDaySlice: $0) }
-            }
-
             var layouts = [MonthGrid: [MonthWeekLayout]]()
-            for grid in grids {
-                layouts[grid] = MonthWeekLayout.layouts(for: grid, eventsByDay: eventsByDay)
+            for (grid, month) in monthsByGrid {
+                guard let events = monthEvents[month.toKotlinYearMonth()] else { continue }
+                layouts[grid] = events.weeks.map { MonthWeekLayout(weekEvents: $0) }
             }
 
             guard !Task.isCancelled else { return }
             await onUpdate(layouts)
+        }
+    }
+}
+
+extension CalendarManager {
+    func observeMonthEvents(
+        startMonth: CalendarCore.YearMonth,
+        endMonth: CalendarCore.YearMonth,
+        calendar: Foundation.Calendar
+    ) -> SkieSwiftFlow<[MultiplatformCalendar.YearMonth: MonthEvents]> {
+        observeMonthEvents(
+            startMonth: startMonth.toKotlinYearMonth(),
+            endMonth: endMonth.toKotlinYearMonth(),
+            weekStart: calendar.kotlinFirstWeekday
+        )
+    }
+}
+
+private extension Foundation.Calendar {
+    var kotlinFirstWeekday: DayOfWeek {
+        switch firstWeekday {
+        case 1:
+            return .sunday
+        case 3:
+            return .tuesday
+        case 4:
+            return .wednesday
+        case 5:
+            return .thursday
+        case 6:
+            return .friday
+        case 7:
+            return .saturday
+        default:
+            return .monday
         }
     }
 }
