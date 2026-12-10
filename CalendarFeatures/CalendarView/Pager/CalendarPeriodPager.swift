@@ -33,7 +33,6 @@ struct CalendarPeriodPager<Content: View>: View {
     @State private var scrollPhase = ScrollPhase.idle
 
     let component: Calendar.Component
-    let periodOffsets: Range<Int>
     var viewCount = 1
     var scrollBehavior = AnyScrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
     var revealsNeighborsInSafeArea = false
@@ -72,6 +71,7 @@ struct CalendarPeriodPager<Content: View>: View {
                     scrollPhase = phase
                     guard previousPhase.isScrolling, phase == .idle else { return }
                     updateDate()
+                    recenterPeriodsIfNeeded()
                 }
                 .id(periods.origin)
                 .id(component)
@@ -95,6 +95,10 @@ struct CalendarPeriodPager<Content: View>: View {
                     self.date = periodDate
                 }
                 guard visiblePeriod != index else { return }
+                guard index + viewCount <= periods.endIndex else {
+                    resetPeriods(around: periodDate)
+                    return
+                }
 
                 var transaction = Transaction(animation: .default)
                 transaction.disablesAnimations = visiblePeriod.map { abs(index - $0) > 1 } ?? true
@@ -107,12 +111,12 @@ struct CalendarPeriodPager<Content: View>: View {
         }
     }
 
-    private func resetPeriods() {
+    private func resetPeriods(around origin: Date? = nil) {
         let periods = CalendarPeriodCollection(
             calendar: calendar,
             component: component,
-            origin: date,
-            indices: periodOffsets
+            origin: origin ?? date,
+            indices: CalendarPeriodOffsets.pager
         )
         var transaction = Transaction()
         transaction.disablesAnimations = true
@@ -133,6 +137,14 @@ struct CalendarPeriodPager<Content: View>: View {
         let date = periods[index].date
         guard self.date != date else { return }
         self.date = date
+    }
+
+    private func recenterPeriodsIfNeeded() {
+        guard let index = visiblePeriod,
+              let periods,
+              periods.isNearEdge(index, margin: CalendarPeriodOffsets.pagerRecenterMargin) else { return }
+
+        resetPeriods(around: periods[index].date)
     }
 }
 

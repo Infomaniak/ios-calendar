@@ -58,7 +58,6 @@ struct MultipleDaysContentView: View {
         ) { geometry in
             CalendarPeriodPager(
                 component: layout.pagerComponent,
-                periodOffsets: layout.pagerOffsets,
                 viewCount: layout.pagerViewCount,
                 scrollBehavior: layout.pagerScrollBehavior,
                 revealsNeighborsInSafeArea: layout.revealsNeighborsInSafeArea,
