@@ -34,6 +34,7 @@ struct CalendarPeriodPagerMirror<Content: View>: View {
                 revealsNeighborsInSafeArea: revealsNeighborsInSafeArea,
                 content: content
             )
+            .id(periods.origin)
         }
     }
 }
