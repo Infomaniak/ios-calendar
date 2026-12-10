@@ -59,6 +59,26 @@ public struct EventFormView: View {
     @State private var hasFocusedKeyboardOnce = false
     @FocusState private var isTitleFocused: Bool
 
+    private var allDayBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.draft.allDay },
+            set: { viewModel.setAllDay($0) }
+        )
+    }
+
+    private var recurrenceBinding: Binding<EventRecurrence> {
+        Binding(
+            get: { viewModel.draft.recurrence },
+            set: { recurrence in
+                if recurrence == .custom {
+                    isShowingCustomRecurrence = true
+                } else {
+                    viewModel.setRecurrence(recurrence)
+                }
+            }
+        )
+    }
+
     public init(editionMode: EditionMode) {
         _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode))
     }
@@ -83,7 +103,7 @@ public struct EventFormView: View {
             }
 
             Section {
-                Toggle(CalendarResourcesStrings.allDayLabel, isOn: $viewModel.draft.allDay)
+                Toggle(CalendarResourcesStrings.allDayLabel, isOn: allDayBinding)
 
                 ExpandableDatePicker(
                     date: dateBinding(for: .start),
@@ -221,8 +241,8 @@ public struct EventFormView: View {
         .task {
             await viewModel.observeCalendars()
         }
-        .onChange(of: viewModel.draft.calendarId, initial: true) {
-            viewModel.updateOrganizerForSelectedCalendar(calendarAccounts: calendarAccounts)
+        .task(id: viewModel.draft.calendarId) {
+            await viewModel.didChangeCalendar(calendarAccounts: calendarAccounts)
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(Text(viewModel.editionMode.navigationTitle))
@@ -267,19 +287,6 @@ public struct EventFormView: View {
         }
         .alert(error: $saveErrorMessage) {}
         .interactiveDismissDisabled(viewModel.isEdited)
-    }
-
-    private var recurrenceBinding: Binding<EventRecurrence> {
-        Binding(
-            get: { viewModel.draft.recurrence },
-            set: { recurrence in
-                if recurrence == .custom {
-                    isShowingCustomRecurrence = true
-                } else {
-                    viewModel.setRecurrence(recurrence)
-                }
-            }
-        )
     }
 
     private func dateBinding(for pickerId: EventFormViewModel.DatePickerId) -> Binding<Date> {
