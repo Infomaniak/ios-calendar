@@ -17,9 +17,7 @@
  */
 
 import CalendarCore
-import CalendarCoreUI
 import CalendarResources
-import DesignSystem
 import ESDSFoundation
 import SwiftUI
 
@@ -31,6 +29,7 @@ struct EventAlarmRowView: View {
     @Binding var alarm: EventAlarmDraft?
 
     let action: UIAlarmAction
+    let isAllDay: Bool
 
     private var noneLabel: String {
         action == .display
@@ -38,8 +37,21 @@ struct EventAlarmRowView: View {
             : CalendarResourcesStrings.alarmOffsetNone
     }
 
+    private var presets: [AlarmPreset] {
+        if isAllDay {
+            return AllDayAlarmOffset.allCases.map { AlarmPreset(trigger: $0.trigger, label: $0.label) }
+        } else {
+            return AlarmOffset.allCases.map { AlarmPreset(trigger: $0.trigger, label: $0.label) }
+        }
+    }
+
+    private var defaultCustomTrigger: UIAlarmTrigger {
+        isAllDay ? AllDayAlarmOffset.sameDay.trigger : AlarmOffset.fiveMinutesBefore.trigger
+    }
+
     private var selection: AlarmRowSelection {
-        AlarmRowSelection(alarm: alarm)
+        guard let alarm else { return .none }
+        return presets.contains { $0.trigger == alarm.trigger } ? .preset(alarm.trigger) : .currentCustom
     }
 
     private var selectionBinding: Binding<AlarmRowSelection> {
@@ -49,11 +61,11 @@ struct EventAlarmRowView: View {
                 switch newSelection {
                 case .none:
                     alarm = nil
-                case .preset(let preset):
+                case .preset(let trigger):
                     if let alarm {
-                        self.alarm = alarm.newWith(offset: preset)
+                        self.alarm = EventAlarmDraft(id: alarm.id, action: alarm.action, trigger: trigger)
                     } else {
-                        alarm = EventAlarmDraft(action: action, offset: preset)
+                        alarm = EventAlarmDraft(action: action, trigger: trigger)
                     }
                 case .currentCustom:
                     break
@@ -70,13 +82,13 @@ struct EventAlarmRowView: View {
                 Section {
                     Text(noneLabel)
                         .tag(AlarmRowSelection.none)
-                    ForEach(AlarmOffset.allCases) { preset in
+                    ForEach(presets, id: \.trigger) { preset in
                         Text(preset.label)
-                            .tag(AlarmRowSelection.preset(preset))
+                            .tag(AlarmRowSelection.preset(preset.trigger))
                     }
                 }
                 if selection == .currentCustom, let alarm {
-                    Text(alarm.label)
+                    Text(alarm.label(isAllDay: isAllDay))
                         .tag(AlarmRowSelection.currentCustom)
                 }
                 Text(CalendarResourcesStrings.customAlarmLabel)
@@ -88,35 +100,30 @@ struct EventAlarmRowView: View {
             .pickerStyle(.menu)
             .sheet(isPresented: $isShowingAddAlarmView) {
                 NavigationStack {
-                    AddAlarmView(alarm: alarm ?? EventAlarmDraft(action: action, offset: .fiveMinutesBefore)) { updatedAlarm in
+                    AddAlarmView(
+                        alarm: alarm ?? EventAlarmDraft(action: action, trigger: defaultCustomTrigger),
+                        isAllDay: isAllDay
+                    ) { updatedAlarm in
                         alarm = updatedAlarm
                     }
                 }
             }
         } else if let alarm {
-            AlarmRowView(alarmDraft: alarm)
+            AlarmRowView(alarmDraft: alarm, isAllDay: isAllDay)
         }
     }
 }
 
+private struct AlarmPreset {
+    let trigger: UIAlarmTrigger
+    let label: String
+}
+
 private enum AlarmRowSelection: Hashable {
     case none
-    case preset(AlarmOffset)
+    case preset(UIAlarmTrigger)
     case currentCustom
     case custom
-
-    init(alarm: EventAlarmDraft?) {
-        guard let alarm else {
-            self = .none
-            return
-        }
-
-        if let preset = AlarmOffset(trigger: alarm.trigger) {
-            self = .preset(preset)
-        } else {
-            self = .currentCustom
-        }
-    }
 }
 
 #Preview {
@@ -124,7 +131,8 @@ private enum AlarmRowSelection: Hashable {
 
     Form {
         Section {
-            EventAlarmRowView(alarm: $alarm, action: .display)
+            EventAlarmRowView(alarm: $alarm, action: .display, isAllDay: false)
+            EventAlarmRowView(alarm: .constant(nil), action: .email, isAllDay: true)
         }
     }
 }

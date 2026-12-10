@@ -17,7 +17,7 @@
  */
 
 @testable import CalendarCore
-import CalendarCoreUI
+@testable import CalendarCoreUI
 @testable import CalendarEventFormView
 import Foundation
 import MultiplatformCalendar
@@ -430,6 +430,17 @@ struct EventFormViewModelTests {
         #expect(viewModel.isEdited == false)
     }
 
+    @Test(arguments: [
+        (AllDayAlarmOffset.sameDay.trigger, AllDayAlarmTime(daysBefore: 0, secondsFromMidnight: 9 * 3600)),
+        (AllDayAlarmOffset.oneWeekBefore.trigger, AllDayAlarmTime(daysBefore: 7, secondsFromMidnight: 9 * 3600)),
+        (UIAlarmTrigger.relative(offset: -86400, relatedTo: .start), AllDayAlarmTime(daysBefore: 1, secondsFromMidnight: 0))
+    ])
+    func allDayTriggerRoundTripsDaysBeforeAndTimeOfDay(trigger: UIAlarmTrigger, expected: AllDayAlarmTime) {
+        #expect(trigger.allDayTime == expected)
+        #expect(UIAlarmTrigger
+            .allDay(daysBefore: expected.daysBefore, secondsFromMidnight: expected.secondsFromMidnight) == trigger)
+    }
+
     private func makeEvent(editData: EventEditData, alarms: [EventAlarm] = []) -> MultiplatformCalendar.Event {
         let themedColor = ThemedColor(light: 0, dark: 0)
         return MultiplatformCalendar.Event(
@@ -468,6 +479,7 @@ struct EventFormViewModelTests {
         EventAlarmTypeRowsView(
             alarms: Binding(get: { viewModel.draft.alarms }, set: { viewModel.draft.alarms = $0 }),
             action: .email,
+            isAllDay: false,
             canAddAlarm: true
         )
     }

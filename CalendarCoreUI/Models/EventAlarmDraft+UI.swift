@@ -25,9 +25,18 @@ public extension EventAlarmDraft {
     var label: String {
         return trigger.label
     }
+
+    func label(isAllDay: Bool) -> String {
+        return trigger.label(isAllDay: isAllDay)
+    }
 }
 
 public extension UIAlarmTrigger {
+    func label(isAllDay: Bool) -> String {
+        guard isAllDay, let allDayTime else { return label }
+        return allDayTime.label
+    }
+
     var label: String {
         switch self {
         case .relative(offset: 0, relatedTo: .start):
@@ -71,5 +80,30 @@ public extension UIAlarmAction {
 public extension AlarmOffset {
     var label: String {
         return trigger.label
+    }
+}
+
+public extension AllDayAlarmOffset {
+    var label: String {
+        return trigger.label(isAllDay: true)
+    }
+}
+
+public extension AllDayAlarmTime {
+    var label: String {
+        let time = timeOfDay.formatted(date: .omitted, time: .shortened)
+        guard daysBefore > 0 else {
+            return CalendarResourcesStrings.notificationOnTheDayAt(time)
+        }
+
+        let unit: Duration.UnitsFormatStyle.Unit = daysBefore.isMultiple(of: 7) ? .weeks : .days
+        let duration = Duration.seconds(Double(daysBefore) * 86400).formatted(.units(allowed: [unit], width: .wide))
+        return CalendarResourcesStrings.notificationBeforeAt(duration, time)
+    }
+
+    var timeOfDay: Date {
+        let calendar = Calendar.current
+        let minutes = Int(secondsFromMidnight / 60)
+        return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
     }
 }

@@ -17,13 +17,14 @@
  */
 
 import CalendarCore
-import CalendarCoreUI
 import SwiftUI
 
-struct EditableAlarmsView: View {
-    static let maximumAlarmsCount = 5
+public struct EditableAlarmsView: View {
+    public static let maximumAlarmsCount = 5
 
     @Binding var alarms: [EventAlarmDraft]
+
+    let isAllDay: Bool
 
     private var otherAlarms: [EventAlarmDraft] {
         alarms.filter { !$0.action.isEditable }.sorted()
@@ -33,13 +34,18 @@ struct EditableAlarmsView: View {
         return alarms.count < Self.maximumAlarmsCount
     }
 
-    var body: some View {
+    public init(alarms: Binding<[EventAlarmDraft]>, isAllDay: Bool) {
+        _alarms = alarms
+        self.isAllDay = isAllDay
+    }
+
+    public var body: some View {
         ForEach([UIAlarmAction.display, UIAlarmAction.email]) { action in
-            EventAlarmTypeRowsView(alarms: $alarms, action: action, canAddAlarm: canAddAlarm)
+            EventAlarmTypeRowsView(alarms: $alarms, action: action, isAllDay: isAllDay, canAddAlarm: canAddAlarm)
         }
 
         ForEach(otherAlarms) { alarm in
-            AlarmRowView(alarmDraft: alarm)
+            AlarmRowView(alarmDraft: alarm, isAllDay: isAllDay)
         }
     }
 }
@@ -48,6 +54,7 @@ struct EventAlarmTypeRowsView: View {
     @Binding var alarms: [EventAlarmDraft]
 
     let action: UIAlarmAction
+    let isAllDay: Bool
     let canAddAlarm: Bool
 
     private var sortedAlarms: [EventAlarmDraft] {
@@ -67,11 +74,11 @@ struct EventAlarmTypeRowsView: View {
 
     var body: some View {
         ForEach(sortedAlarms) { alarm in
-            EventAlarmRowView(alarm: alarmBinding(for: alarm), action: action)
+            EventAlarmRowView(alarm: alarmBinding(for: alarm), action: action, isAllDay: isAllDay)
         }
 
         if canAddAlarm {
-            EventAlarmRowView(alarm: newAlarmBinding, action: action)
+            EventAlarmRowView(alarm: newAlarmBinding, action: action, isAllDay: isAllDay)
         }
     }
 
@@ -94,7 +101,7 @@ struct EventAlarmTypeRowsView: View {
 
     Form {
         Section {
-            EditableAlarmsView(alarms: $alarms)
+            EditableAlarmsView(alarms: $alarms, isAllDay: false)
         }
     }
 }
