@@ -202,8 +202,7 @@ final class EventFormViewModel {
     func customRecurrenceDescription(for customRecurrence: CustomRecurrence) async -> String? {
         if customRecurrence == originalDraft.customRecurrence,
            case .editDraft(_, let editingEvent) = editionMode,
-           editingEvent.isOccurrence
-        {
+           editingEvent.isOccurrence {
             @InjectService var calendarSDK: CalendarCoreGraph
             let id = OccurrenceId.companion.parse(value: editingEvent.occurrenceId)
             if let occurrence = try? await calendarSDK.calendarManager.getOccurrence(occurrenceId: id) {
@@ -327,8 +326,7 @@ final class EventFormViewModel {
         }
 
         if let currentUser = currentUser(in: calendarAccounts), let organizer = draft.organizer,
-           organizer.email != currentUser.email.lowercased()
-        {
+           organizer.email != currentUser.email.lowercased() {
             replaceOrganizer(with: Organizer(user: currentUser))
         }
     }
@@ -344,8 +342,7 @@ final class EventFormViewModel {
         draft.organizer = newOrganizer
 
         if !draft.attendees.contains(where: { $0.email.lowercased() == newEmail }),
-           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail })
-        {
+           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail }) {
             draft.attendees[organizerIndex] = Attendee(organizer: newOrganizer)
         }
     }
