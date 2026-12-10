@@ -57,8 +57,6 @@ final class EventFormViewModel {
     var draft: EventDraft
     private var originalDraft: EventDraft
 
-    private(set) var isGeneratingMeetRoom = false
-
     let editionMode: EditionMode
 
     var validationErrors: Set<EventDraftValidator.ValidationError> {
@@ -127,14 +125,9 @@ final class EventFormViewModel {
         UserDefaults.shared.lastSelectedCalendarId = draft.calendarId
     }
 
-    func generateMeetRoom() async throws {
-        guard let calendarId = draft.calendarId, !isGeneratingMeetRoom else { return }
-
-        isGeneratingMeetRoom = true
-        defer { isGeneratingMeetRoom = false }
-
+    func generateMeetRoomUrl(calendarId: String) async throws -> String {
         @InjectService var calendarSDK: CalendarCoreGraph
-        draft.meetRoomUrl = try await calendarSDK.calendarManager.generateMeetRoom(calendarId: calendarId).url
+        return try await calendarSDK.calendarManager.generateMeetRoom(calendarId: calendarId).url
     }
 
     func removeMeetRoom() {
