@@ -22,6 +22,8 @@ enum CalendarPeriodOffsets {
     static let pager = -30 ..< 31
     static let pagerRecenterMargin = 10
 
-    static let days = -36525 ..< 36526
+    static let planningDays = -60 ..< 61
+    static let planningRecenterMargin = 15
+
     static let months = -1200 ..< 1201
 }
