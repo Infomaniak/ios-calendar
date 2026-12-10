@@ -45,36 +45,41 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
             if #available(iOS 26.0, *) {
                 content
                     .safeAreaBar(edge: .top, spacing: 0) {
+                        Text("X")
+                            .foregroundStyle(.clear)
+                            .frame(height: miniCalendarHeight + barItemsHeight)
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
+                    }
+                    .overlay(alignment: .top) {
                         VStack(spacing: 0) {
                             MiniCalendarHeaderContentView(
                                 selectedDate: $selectedDate,
                                 content: headerContent,
                                 pagerScrollSync: pagerScrollSync
                             )
-                            .scrollEdgeEffectHidden()
+                            .onGeometryChange(for: HeaderLayout.self) { [isExpanded] proxy in
+                                HeaderLayout(isExpanded: isExpanded, height: proxy.size.height)
+                            } action: { oldLayout, newLayout in
+                                withAnimation(oldLayout.isExpanded != newLayout.isExpanded ? .default : nil) {
+                                    miniCalendarHeight = newLayout.height
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .mask {
+                                Rectangle()
+                                    .ignoresSafeArea(edges: .horizontal)
+                            }
+
+                            VStack(spacing: 0) {
+                                barItemsView
+                            }
                             .onGeometryChange(for: CGFloat.self) { proxy in
                                 proxy.size.height
                             } action: { newHeight in
-                                miniCalendarHeight = newHeight
+                                barItemsHeight = newHeight
                             }
-
-                            // Bar items are drawn in an overlay: scrollable content inside the bar
-                            // inflates the scroll edge effect and glitches when it bounces.
-                            Color.clear
-                                .frame(height: barItemsHeight)
-                                .allowsHitTesting(false)
                         }
-                    }
-                    .overlay(alignment: .top) {
-                        VStack(spacing: 0) {
-                            barItemsView
-                        }
-                        .onGeometryChange(for: CGFloat.self) { proxy in
-                            proxy.size.height
-                        } action: { newHeight in
-                            barItemsHeight = newHeight
-                        }
-                        .padding(.top, miniCalendarHeight)
                     }
             } else {
                 content
@@ -85,6 +90,10 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                                 content: headerContent,
                                 pagerScrollSync: pagerScrollSync
                             )
+                            .mask {
+                                Rectangle()
+                                    .ignoresSafeArea(edges: .horizontal)
+                            }
 
                             barItemsView
                         }
@@ -147,6 +156,11 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
             isExpanded.toggle()
         }
     }
+}
+
+private struct HeaderLayout: Equatable {
+    let isExpanded: Bool
+    let height: CGFloat
 }
 
 private extension View {
