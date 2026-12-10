@@ -53,6 +53,8 @@ final class EventFormViewModel {
 
     private(set) var calendarSections = [UICalendarSection]()
     private var calendarsById = [String: UICalendar]()
+    private var defaultAlarms: DefaultAlarms?
+    private var defaultAlarmsAccountId: CalendarAccount.ID?
 
     var draft: EventDraft
     private var originalDraft: EventDraft
@@ -134,6 +136,46 @@ final class EventFormViewModel {
         draft.meetRoomUrl = nil
     }
 
+    func setAllDay(_ allDay: Bool) {
+        guard draft.allDay != allDay else {
+            return
+        }
+
+        draft.allDay = allDay
+        draft.alarms = defaultAlarms?.alarms(allDay: allDay) ?? []
+    }
+
+    func didChangeCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) async {
+        updateOrganizerForSelectedCalendar(calendarAccounts: calendarAccounts)
+        await updateDefaultAlarmsForSelectedCalendar()
+    }
+
+    private func updateDefaultAlarmsForSelectedCalendar() async {
+        guard let accountId = selectedCalendar?.accountId, accountId != defaultAlarmsAccountId else { return }
+
+        let accountDefaultAlarms = await TemporaryDefaultAlarmsManager().defaultAlarms(accountId: accountId)
+
+        guard !Task.isCancelled, selectedCalendar?.accountId == accountId else { return }
+
+        let previousAlarms = defaultAlarms?.alarms(allDay: draft.allDay) ?? []
+        let newAlarms = accountDefaultAlarms.alarms(allDay: draft.allDay)
+        defaultAlarms = accountDefaultAlarms
+        defaultAlarmsAccountId = accountId
+
+        guard case .new = editionMode, !Self.haveSameSettings(previousAlarms, newAlarms) else { return }
+
+        if originalDraft.alarms == draft.alarms {
+            originalDraft.alarms = newAlarms
+        }
+        draft.alarms = newAlarms
+    }
+
+    private static func haveSameSettings(_ lhs: [EventAlarmDraft], _ rhs: [EventAlarmDraft]) -> Bool {
+        lhs.count == rhs.count && zip(lhs.sorted(), rhs.sorted()).allSatisfy {
+            $0.action == $1.action && $0.trigger == $1.trigger
+        }
+    }
+
     func setRecurrence(_ recurrence: EventRecurrence) {
         if recurrence != .custom {
             draft.customRecurrence = originalDraft.customRecurrence
@@ -169,7 +211,8 @@ final class EventFormViewModel {
     func customRecurrenceDescription(for customRecurrence: CustomRecurrence) async -> String? {
         if customRecurrence == originalDraft.customRecurrence,
            case .editDraft(_, let editingEvent) = editionMode,
-           editingEvent.isOccurrence {
+           editingEvent.isOccurrence
+        {
             @InjectService var calendarSDK: CalendarCoreGraph
             let id = OccurrenceId.companion.parse(value: editingEvent.occurrenceId)
             if let occurrence = try? await calendarSDK.calendarManager.getOccurrence(occurrenceId: id) {
@@ -287,13 +330,14 @@ final class EventFormViewModel {
         return calendarAccounts[calendar.accountId]?.user
     }
 
-    func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
+    private func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
         guard case .new = editionMode else {
             return
         }
 
         if let currentUser = currentUser(in: calendarAccounts), let organizer = draft.organizer,
-           organizer.email != currentUser.email.lowercased() {
+           organizer.email != currentUser.email.lowercased()
+        {
             replaceOrganizer(with: Organizer(user: currentUser))
         }
     }
@@ -309,7 +353,8 @@ final class EventFormViewModel {
         draft.organizer = newOrganizer
 
         if !draft.attendees.contains(where: { $0.email.lowercased() == newEmail }),
-           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail }) {
+           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail })
+        {
             draft.attendees[organizerIndex] = Attendee(organizer: newOrganizer)
         }
     }
