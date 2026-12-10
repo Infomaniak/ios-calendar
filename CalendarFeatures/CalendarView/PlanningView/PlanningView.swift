@@ -59,6 +59,7 @@ struct PlanningView: View {
                             restoreAnchoredDay(with: proxy)
                         } else {
                             updateSelectedDate()
+                            recenterPeriodsIfNeeded()
                         }
                     }
                     .onScrollGeometryChange(for: CGFloat.self) { geometry in
@@ -98,12 +99,12 @@ struct PlanningView: View {
         .id(calendarAccounts)
     }
 
-    private func resetPeriods() {
+    private func resetPeriods(around origin: Date? = nil) {
         let periods = CalendarPeriodCollection(
             calendar: calendar,
             component: .day,
-            origin: mainViewState.selectedDate,
-            indices: CalendarPeriodOffsets.days
+            origin: origin ?? mainViewState.selectedDate,
+            indices: CalendarPeriodOffsets.planningDays
         )
         var transaction = Transaction()
         transaction.disablesAnimations = true
@@ -128,6 +129,10 @@ struct PlanningView: View {
             mainViewState.selectedDate = dayDate
         }
         guard visibleDay != index, anchoredDay != index else { return }
+        guard !periods.isNearEdge(index, margin: CalendarPeriodOffsets.planningRecenterMargin) else {
+            resetPeriods(around: dayDate)
+            return
+        }
 
         anchoredDay = index
         var transaction = Transaction(animation: .default)
@@ -155,6 +160,14 @@ struct PlanningView: View {
         let date = periods[index].date
         guard mainViewState.selectedDate != date else { return }
         mainViewState.selectedDate = date
+    }
+
+    private func recenterPeriodsIfNeeded() {
+        guard let index = visibleDay,
+              let periods,
+              periods.isNearEdge(index, margin: CalendarPeriodOffsets.planningRecenterMargin) else { return }
+
+        resetPeriods(around: periods[index].date)
     }
 
     private func refreshObserveCenterIfNeeded(around date: Date) {
