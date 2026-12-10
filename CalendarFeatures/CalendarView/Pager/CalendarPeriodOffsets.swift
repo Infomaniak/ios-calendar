@@ -25,5 +25,6 @@ enum CalendarPeriodOffsets {
     static let planningDays = -60 ..< 61
     static let planningRecenterMargin = 15
 
-    static let months = -1200 ..< 1201
+    static let pickerMonths = -60 ..< 61
+    static let pickerRecenterMargin = 12
 }
