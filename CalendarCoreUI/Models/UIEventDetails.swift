@@ -124,7 +124,7 @@ public extension UIEventDetails {
         isAllDay = event.timing.isAllDay
         timing = UITiming(eventTiming: event.timing)
 
-        alarms = event.alarms.map { UIEventAlarm(eventAlarm: $0) }
+        alarms = event.alarms.map { UIEventAlarm(eventAlarm: $0, isAllDay: event.timing.isAllDay) }
         attachments = event.attachments.map { UIEventAttachment(attachment: $0) }
 
         var user: UIAttendee?

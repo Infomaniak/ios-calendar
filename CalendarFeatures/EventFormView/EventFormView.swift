@@ -197,7 +197,7 @@ public struct EventFormView: View {
             }
 
             Section {
-                EditableAlarmsView(alarms: $viewModel.draft.alarms)
+                EditableAlarmsView(alarms: $viewModel.draft.alarms, isAllDay: viewModel.draft.allDay)
             }
 
             if !viewModel.calendarSections.isEmpty {
