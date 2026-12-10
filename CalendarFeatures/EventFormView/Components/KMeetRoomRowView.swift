@@ -25,89 +25,128 @@ import ESDSSymbols
 import SwiftUI
 
 struct KMeetRoomRowView: View {
+    private static let animation = Animation.smooth(duration: 0.4)
+
     @Environment(\.esdsTheme) private var theme
 
     @State private var generationError: CalendarError?
+    @State private var isGeneratingMeetRoom = false
 
     @Bindable var viewModel: EventFormViewModel
 
-    private var isValid: Bool {
-        EventDraftValidator().validateMeetRoomUrl(viewModel.draft.meetRoomUrl) == nil
-    }
-
-    private var textBinding: Binding<String> {
+    private var text: Binding<String> {
         Binding(
             get: { viewModel.draft.meetRoomUrl ?? "" },
             set: { viewModel.draft.meetRoomUrl = $0 }
         )
     }
 
+    private var hasMeetRoom: Bool {
+        viewModel.draft.meetRoomUrl != nil
+    }
+
+    private var isValid: Bool {
+        EventDraftValidator().validateMeetRoomUrl(viewModel.draft.meetRoomUrl) == nil
+    }
+
     var body: some View {
-        Group {
-            if viewModel.draft.meetRoomUrl != nil {
-                VStack(alignment: .leading, spacing: IKPadding.small) {
-                    HStack(spacing: IKPadding.mini) {
-                        ESDSSymbols.productKmeet.image
-                            .font(.system(size: IKIconSize.large.rawValue))
-                            .foregroundStyle(theme.color.contentSecondary)
-                            .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: IKPadding.small) {
+            HStack(spacing: IKPadding.mini) {
+                ESDSSymbols.productKmeet.image
+                    .font(.system(size: IKIconSize.large.rawValue))
+                    .foregroundStyle(theme.color.contentSecondary)
+                    .accessibilityHidden(true)
 
-                        VStack(alignment: .leading, spacing: IKPadding.micro) {
-                            Text(CalendarResourcesStrings.kMeetMeeting)
-                                .foregroundStyle(theme.color.contentPrimary)
+                VStack(alignment: .leading, spacing: IKPadding.micro) {
+                    Text(CalendarResourcesStrings.kMeetMeeting)
+                        .foregroundStyle(theme.color.contentPrimary)
 
-                            TextField(CalendarResourcesStrings.kMeetMeeting, text: textBinding, axis: .vertical)
-                                .keyboardType(.URL)
-                                .textContentType(.URL)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .foregroundStyle(theme.color.contentSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Button(action: viewModel.removeMeetRoom) {
-                            ESDSSymbols.circleCrossFilled.image
-                                .font(.system(size: IKIconSize.large.rawValue))
-                                .foregroundStyle(theme.color.contentSecondary)
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel(CalendarResourcesStrings.removeKMeetLabel)
-                    }
-
-                    if !isValid {
-                        Text(CalendarResourcesStrings.invalidLinkError)
-                            .font(.caption)
-                            .foregroundStyle(theme.color.contentFeedbackError)
+                    if viewModel.draft.meetRoomUrl != nil {
+                        meetRoomURLField
+                            .transition(.blurReplace)
                     }
                 }
-            } else {
-                Button(action: generateMeetRoom) {
-                    HStack {
-                        Label {
-                            Text(CalendarResourcesStrings.kMeetMeeting)
-                        } icon: {
-                            ESDSSymbols.productKmeet.image
-                        }
-                        .labelStyle(.formLabel)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                        if viewModel.isGeneratingMeetRoom {
-                            ProgressView()
-                        }
+                ZStack {
+                    if isGeneratingMeetRoom {
+                        ProgressView()
+                            .transition(.blurReplace)
+                    } else if hasMeetRoom {
+                        removeButton
+                            .transition(.blurReplace)
                     }
                 }
-                .disabled(viewModel.isGeneratingMeetRoom || viewModel.draft.calendarId == nil)
+            }
+            .accessibilityHidden(!hasMeetRoom)
+
+            if !isValid {
+                Text(CalendarResourcesStrings.invalidLinkError)
+                    .font(.caption)
+                    .foregroundStyle(theme.color.contentFeedbackError)
             }
         }
-        .animation(.default, value: viewModel.draft.meetRoomUrl == nil)
+        .background {
+            if !hasMeetRoom {
+                generateButton
+            }
+        }
+        .animatedRowHeight(Self.animation)
         .alert(error: $generationError) {}
     }
 
+    /// We hide the button behind the content rather than wrapping it, so the shared views keep their identity
+    private var generateButton: some View {
+        Button(action: generateMeetRoom) {
+            Color.clear
+        }
+        .disabled(isGeneratingMeetRoom || viewModel.draft.calendarId == nil)
+        .accessibilityLabel(CalendarResourcesStrings.kMeetMeeting)
+    }
+
+    private var removeButton: some View {
+        Button {
+            withAnimation(Self.animation) {
+                viewModel.removeMeetRoom()
+            }
+        } label: {
+            ESDSSymbols.circleCrossFilled.image
+                .font(.system(size: IKIconSize.large.rawValue))
+                .foregroundStyle(theme.color.contentSecondary)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(CalendarResourcesStrings.removeKMeetLabel)
+    }
+
+    private var meetRoomURLField: some View {
+        TextField(CalendarResourcesStrings.kMeetMeeting, text: text, axis: .horizontal)
+            .keyboardType(.URL)
+            .textContentType(.URL)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .foregroundStyle(theme.color.contentSecondary)
+    }
+
     private func generateMeetRoom() {
+        guard let calendarId = viewModel.draft.calendarId, !isGeneratingMeetRoom else { return }
+
+        withAnimation(Self.animation) {
+            isGeneratingMeetRoom = true
+        }
         Task {
             do {
-                try await viewModel.generateMeetRoom()
+                let meetRoomUrl = try await viewModel.generateMeetRoomUrl(calendarId: calendarId)
+                withAnimation(Self.animation) {
+                    viewModel.draft.meetRoomUrl = meetRoomUrl
+                    isGeneratingMeetRoom = false
+                }
             } catch {
+                withAnimation(Self.animation) {
+                    isGeneratingMeetRoom = false
+                }
+
+                print(error)
+
                 generationError = (error as? CalendarError) ?? .unknown
             }
         }
