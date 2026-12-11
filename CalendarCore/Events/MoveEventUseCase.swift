@@ -105,6 +105,7 @@ public struct MoveEventUseCase: Sendable {
         var draft = EventDraft(event: occurrence, editData: editData)
         let previousSchedule = EventSchedule(isAllDay: draft.allDay, startDate: draft.startDate, endDate: draft.endDate)
         change(&draft)
+        draft.anchorCustomRecurrence(editData.timing.recurrenceRule)
 
         let target = occurrence.targetFor(scope: scope)
         try await calendarSDK.calendarManager.updateEvent(
@@ -113,6 +114,14 @@ public struct MoveEventUseCase: Sendable {
         )
         WidgetCenter.shared.reloadAllTimelines()
         return previousSchedule
+    }
+}
+
+extension EventDraft {
+    /// A move only changes the timing: anchors the stored rule on the new start so that it is saved unchanged.
+    mutating func anchorCustomRecurrence(_ rule: RecurrenceRule?) {
+        guard recurrence == .custom, let rule else { return }
+        customRecurrence = CustomRecurrence(rule: rule, startDate: startDate, calendar: recurrenceCalendar)
     }
 }
 
