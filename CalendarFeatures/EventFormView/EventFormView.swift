@@ -23,6 +23,7 @@ import CalendarResources
 import DesignSystem
 import ESDSFoundation
 import ESDSSymbols
+import InfomaniakCoreUIResources
 import MultiplatformCalendar
 import OSLog
 import SwiftUI
@@ -53,6 +54,7 @@ public struct EventFormView: View {
     @State private var isShowingAttendeesList = false
     @State private var isShowingCustomRecurrence = false
     @State private var isShowingRecurrenceScope = false
+    @State private var isShowingDiscardConfirmation = false
     @State private var isSaving = false
     @State private var saveErrorMessage: CalendarError?
 
@@ -229,7 +231,42 @@ public struct EventFormView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             if case .new = viewModel.editionMode {
-                CloseToolbarItem(action: dismiss.callAsFunction)
+                ToolbarItem(placement: .cancellationAction) {
+                    if #available(iOS 26.0, *) {
+                        Button(role: .close, action: requestDismissal)
+                            .confirmationDialog(
+                                CalendarResourcesStrings.discardEventChangesAlertTitle,
+                                isPresented: $isShowingDiscardConfirmation,
+                                titleVisibility: .visible
+                            ) {
+                                Button(
+                                    CalendarResourcesStrings.buttonDiscardChanges,
+                                    role: .destructive,
+                                    action: dismiss.callAsFunction
+                                )
+                                Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
+                            }
+                    } else {
+                        Button(action: requestDismissal) {
+                            Label(
+                                CalendarResourcesStrings.closeLabel,
+                                systemImage: "xmark"
+                            )
+                        }
+                        .confirmationDialog(
+                            CalendarResourcesStrings.discardEventChangesAlertTitle,
+                            isPresented: $isShowingDiscardConfirmation,
+                            titleVisibility: .visible
+                        ) {
+                            Button(
+                                CalendarResourcesStrings.buttonDiscardChanges,
+                                role: .destructive,
+                                action: dismiss.callAsFunction
+                            )
+                            Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
+                        }
+                    }
+                }
             }
 
             ToolbarItem(placement: .confirmationAction) {
@@ -266,7 +303,7 @@ public struct EventFormView: View {
             }
         }
         .alert(error: $saveErrorMessage) {}
-        .interactiveDismissDisabled(viewModel.isEdited)
+        .interactiveDismissDisabled(viewModel.isEdited || isSaving)
     }
 
     private var recurrenceBinding: Binding<EventRecurrence> {
@@ -294,6 +331,16 @@ public struct EventFormView: View {
             get: { viewModel.draft[keyPath: pickerId.timeZoneKeyPath] ?? .current },
             set: { viewModel.setTimeZone($0, for: pickerId, calendar: calendar) }
         )
+    }
+
+    private func requestDismissal() {
+        guard !isSaving else { return }
+
+        if viewModel.isEdited {
+            isShowingDiscardConfirmation = true
+        } else {
+            dismiss()
+        }
     }
 
     private func didTapSave() {

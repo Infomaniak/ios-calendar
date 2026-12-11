@@ -65,6 +65,9 @@
 /* loco:6a7dc6dcf678fdc6400639d9 */
 "buttonDeleteAccount" = "Supprimer le compte";
 
+/* loco:6b1bf97c9028cdb34300e4fe */
+"buttonDiscardChanges" = "Ignorer les modifications";
+
 /* loco:6a4de9659924fbe9f10f1002 */
 "buttonJoin" = "Rejoindre";
 
@@ -139,6 +142,9 @@
 
 /* loco:6a856424c3b19782760f9b12 */
 "descriptionTitle" = "Description";
+
+/* loco:6b1bf97b8ced7ad365060b22 */
+"discardEventChangesAlertTitle" = "Ignorer les modifications non enregistrées ?";
 
 /* loco:6aacf103d307b996c00e20ce
  * Title case in languages where appropriate. */

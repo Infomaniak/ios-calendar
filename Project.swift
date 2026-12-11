@@ -86,6 +86,7 @@ let eventFormView = Feature(
         TargetDependency.external(name: "ESDSFoundation"),
         TargetDependency.external(name: "ESDSSymbols"),
         TargetDependency.external(name: "InfomaniakCore"),
+        TargetDependency.external(name: "InfomaniakCoreUIResources"),
         TargetDependency.external(name: "InfomaniakDI")
     ]
 )
