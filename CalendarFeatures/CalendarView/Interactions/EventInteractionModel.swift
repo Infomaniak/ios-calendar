@@ -208,7 +208,7 @@ final class EventInteractionModel {
             let start = sliceStart.addingTimeInterval(-event.displayStartDate.timeIntervalSince(event.startDate))
             movedPlaceholder = EventPlaceholder(moving: event, to: start, calendar: calendar)
         } else {
-            let hoveredDayOffset = dayOffset(from: event.displayStartDate, to: day, calendar: calendar)
+            let hoveredDayOffset = calendar.numberOfDays(from: event.displayStartDate, to: day)
             if grabDayOffset == nil {
                 let isSourceDay = calendar.startOfDay(for: day) >= calendar.startOfDay(for: event.displayStartDate)
                     && calendar.startOfDay(for: day) < event.displayEndDate
@@ -392,10 +392,6 @@ final class EventInteractionModel {
         return startOfDay.addingTimeInterval(min(max(elapsed, 0), latestStart))
     }
 
-    private func dayOffset(from date: Date, to day: Date, calendar: Foundation.Calendar) -> Int {
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: day)).day ?? 0
-    }
-
     private func moveChange(
         of event: UIEventSummary,
         to placeholder: EventPlaceholder,
@@ -411,7 +407,7 @@ final class EventInteractionModel {
 
         let offset: EventMoveOffset
         if event.isAllDay {
-            offset = EventMoveOffset(days: dayOffset(from: event.startDate, to: placeholder.start, calendar: calendar))
+            offset = EventMoveOffset(days: calendar.numberOfDays(from: event.startDate, to: placeholder.start))
         } else {
             offset = EventMoveOffset(from: event.startDate, to: placeholder.start, calendar: calendar)
         }
