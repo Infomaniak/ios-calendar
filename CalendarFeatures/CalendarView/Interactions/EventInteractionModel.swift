@@ -100,6 +100,7 @@ final class EventInteractionModel {
     @ObservationIgnored var undoManager: UndoManager?
 
     @ObservationIgnored private var grabOffset: TimeInterval?
+    @ObservationIgnored private var grabDayOffset: Int?
     @ObservationIgnored private var hoverExitTask: Task<Void, Never>?
 
     var isMoving: Bool {
@@ -174,6 +175,7 @@ final class EventInteractionModel {
             movingOccurrenceId = event.occurrenceId
             isMovingAllDayEvent = event.isAllDay
             grabOffset = nil
+            grabDayOffset = nil
         }
 
         let movedPlaceholder: EventPlaceholder
@@ -195,7 +197,13 @@ final class EventInteractionModel {
             let start = sliceStart.addingTimeInterval(-event.displayStartDate.timeIntervalSince(event.startDate))
             movedPlaceholder = EventPlaceholder(moving: event, to: start, calendar: calendar)
         } else {
-            let start = EventMoveOffset(days: dayOffset(from: event.displayStartDate, to: day, calendar: calendar))
+            let hoveredDayOffset = dayOffset(from: event.displayStartDate, to: day, calendar: calendar)
+            if grabDayOffset == nil {
+                let isSourceDay = calendar.startOfDay(for: day) >= calendar.startOfDay(for: event.displayStartDate)
+                    && calendar.startOfDay(for: day) < event.displayEndDate
+                grabDayOffset = isSourceDay ? hoveredDayOffset : 0
+            }
+            let start = EventMoveOffset(days: hoveredDayOffset - (grabDayOffset ?? 0))
                 .apply(to: event.startDate, calendar: calendar)
             movedPlaceholder = EventPlaceholder(moving: event, to: start, calendar: calendar)
         }
@@ -331,6 +339,7 @@ final class EventInteractionModel {
         movingOccurrenceId = nil
         isMovingAllDayEvent = false
         grabOffset = nil
+        grabDayOffset = nil
         if case .move = placeholder?.kind {
             placeholder = nil
         }
