@@ -59,7 +59,57 @@ struct EventInteractionModelTests {
         #expect(placeholder.end == tuesday)
     }
 
+    @Test
+    func draggingAMultiDayEventByALaterDayKeepsTheGrabbedDayUnderTheFinger() throws {
+        // All-day event from Monday 18 to Wednesday 20 January 2027, grabbed by its Tuesday.
+        let event = makeAllDaySummary()
+        let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18)))
+        let tuesday = try #require(calendar.date(byAdding: .day, value: 1, to: monday))
+        let wednesday = try #require(calendar.date(byAdding: .day, value: 2, to: monday))
+        let model = EventInteractionModel()
+        _ = EventDragTracker.begin(event)
+        defer { EventDragTracker.end() }
+
+        #expect(model.hover(day: tuesday, proposedStart: tuesday, area: .month, calendar: calendar))
+        #expect(model.placeholder?.start == monday)
+
+        #expect(model.hover(day: tuesday, proposedStart: tuesday, area: .month, calendar: calendar))
+        #expect(model.placeholder?.start == monday)
+
+        #expect(model.hover(day: wednesday, proposedStart: wednesday, area: .month, calendar: calendar))
+        #expect(model.placeholder?.start == tuesday)
+    }
+
+    private func makeAllDaySummary() -> UIEventSummary {
+        let start = LocalDateTime(year: 2027, month: 1, day: 18, hour: 0, minute: 0, second: 0, nanosecond: 0)
+        let end = LocalDateTime(year: 2027, month: 1, day: 21, hour: 0, minute: 0, second: 0, nanosecond: 0)
+        let summary = makeSummary(bounds: EventBoundsAllDay(start: start.date, end: end.date))
+        return UIEventSummary(eventDaySlice: EventDaySlice(
+            event: summary,
+            startDate: start.date,
+            endDate: LocalDate(year: 2027, month: 1, day: 20),
+            displayStart: start,
+            displayEnd: end,
+            startPosition: DaySpanPosition(index: 0, count: 3)
+        ))
+    }
+
     private func makeSliceSummary() -> UIEventSummary {
+        let start = LocalDateTime(year: 2027, month: 1, day: 15, hour: 22, minute: 0, second: 0, nanosecond: 0)
+        let end = LocalDateTime(year: 2027, month: 1, day: 16, hour: 3, minute: 0, second: 0, nanosecond: 0)
+        let sliceStart = LocalDateTime(year: 2027, month: 1, day: 16, hour: 0, minute: 0, second: 0, nanosecond: 0)
+        let summary = makeSummary(bounds: EventBoundsFloating(start: start, end: end))
+        return UIEventSummary(eventDaySlice: EventDaySlice(
+            event: summary,
+            startDate: sliceStart.date,
+            endDate: end.date,
+            displayStart: sliceStart,
+            displayEnd: end,
+            startPosition: DaySpanPosition(index: 1, count: 2)
+        ))
+    }
+
+    private func makeSummary(bounds: EventBounds) -> EventSummary {
         let themedColor = ThemedColor(light: 0, dark: 0)
         let colors = EventColors(
             calendarSourceColor: 0,
@@ -69,22 +119,14 @@ struct EventInteractionModelTests {
             containerVariantColor: 0,
             onContainerVariantColor: themedColor
         )
-        let start = LocalDateTime(year: 2027, month: 1, day: 15, hour: 22, minute: 0, second: 0, nanosecond: 0)
-        let end = LocalDateTime(year: 2027, month: 1, day: 16, hour: 3, minute: 0, second: 0, nanosecond: 0)
-        let sliceStart = LocalDateTime(year: 2027, month: 1, day: 16, hour: 0, minute: 0, second: 0, nanosecond: 0)
-        let summary = EventSummary(
+        return EventSummary(
             occurrenceId: OccurrenceId.Master(masterId: "event"),
             calendarId: "calendar",
             title: "Party",
             location: nil,
             status: .confirmed,
             colors: colors,
-            timing: EventTiming(
-                bounds: EventBoundsFloating(start: start, end: end),
-                recurrenceRule: nil,
-                rDates: [],
-                exDates: []
-            ),
+            timing: EventTiming(bounds: bounds, recurrenceRule: nil, rDates: [], exDates: []),
             hasAttendees: false,
             hasMeetRoom: false,
             hasPlace: false,
@@ -93,12 +135,5 @@ struct EventInteractionModelTests {
             myStatus: nil,
             canEdit: true
         )
-        return UIEventSummary(eventDaySlice: EventDaySlice(
-            event: summary,
-            date: sliceStart.date,
-            displayStart: sliceStart,
-            displayEnd: end,
-            position: DaySpanPosition(index: 1, count: 2)
-        ))
     }
 }
