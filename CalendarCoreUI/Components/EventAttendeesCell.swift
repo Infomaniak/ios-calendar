@@ -54,7 +54,7 @@ public struct EventAttendeesCell: View {
         HStack(spacing: IKPadding.micro) {
             Label {
                 if attendees.isEmpty {
-                    Text(CalendarResourcesStrings.attendeesTitle)
+                    Text(CalendarResourcesStrings.attendees)
                 } else {
                     VStack(alignment: .leading) {
                         Text(CalendarResourcesStrings.participantsLabel(attendees.count))

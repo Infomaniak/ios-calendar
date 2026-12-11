@@ -27,6 +27,9 @@
 /* loco:6ae4941037db30439c0fe983 */
 "attendeeIncompleteEmailMessage" = "Completa la dirección de correo electrónico para añadirla";
 
+/* loco:6ab6586771adb245e7040925 */
+"attendees" = "Invitados";
+
 /* loco:6ae48f8bd29a59c26d0d9612 */
 "attendeesEmptyStateDescription" = "Busca contactos para añadirlos al evento";
 
@@ -39,9 +42,6 @@
 
 /* loco:6ae494112154520069004bd3 */
 "attendeesSearchPlaceholder" = "Añadir un invitado";
-
-/* loco:6aaaaf0a7756fd68ac03a4a9 */
-"attendeesTitle" = "Invitados";
 
 /* loco:6ae9a74af57676c59e02b8b5 */
 "availabilityUnknownLabel" = "Disponibilidad desconocida";
@@ -59,12 +59,11 @@
  * Use a concise imperative action. */
 "buttonConfirm" = "Confirmar";
 
+/* loco:6b0581d132261ac51c0df892 */
+"buttonDelete" = "Eliminar";
+
 /* loco:6a7dc6dcf678fdc6400639d9 */
 "buttonDeleteAccount" = "Eliminar cuenta";
-
-/* loco:6ab387c24e3a9ba3e7049042
- * Destructive toolbar action and confirmation button in event details. Deletes the displayed calendar event. */
-"buttonDeleteEvent" = "Eliminar este evento";
 
 /* loco:6a4de9659924fbe9f10f1002 */
 "buttonJoin" = "Unirse";
@@ -83,17 +82,13 @@
 
 /* loco:6ab531b433d14113560aa25c */
 "buttonThisAndFollowingEvents" = "Este evento y los siguientes";
+
 /* loco:6ad217df3b24e434ea055745 */
 "buttonThisEvent" = "Este evento";
 
-/* loco:6a742d5283e910cbff0a9742 */
-"calendarsMenuSectionTitle" = "Calendarios";
 
 /* loco:6a63153465d939443107b2d2 */
 "closeLabel" = "Cerrar";
-
-/* loco:6aa8ee5f515d8cf90d03a7d3 */
-"confidentialLabel" = "Confidencial";
 
 /* loco:6a742cc217cebb36870c27e2 */
 "configurationMenuSectionTitle" = "Configuración";
@@ -110,6 +105,7 @@
 /* loco:6a3d348259af9626a10b0f92 */
 "contentDescriptionHasLocation" = "Tiene una ubicación";
 
+/* loco:6b0d73245cd2fe49260998c5 */
 "contentDescriptionHasRoom" = "Tiene una sala reservada";
 
 /* loco:6a21376e873ebaff3100af91 */
@@ -134,8 +130,11 @@
  * Confirmation dialog title shown before deleting the displayed calendar event. */
 "deleteEventAlertTitle" = "¿Seguro que quieres eliminar este evento?";
 
+/* loco:6ab53260988e9eaeaa0aa733
+ * Alert title shown when deleting a calendar event fails. */
 "deleteEventErrorTitle" = "No se pudo eliminar el evento";
 
+/* loco:6ab532636bd95750540e8ac7 */
 "deleteRecurringEventAlertTitle" = "¿Qué eventos quieres eliminar?";
 
 /* loco:6a856424c3b19782760f9b12 */
@@ -144,8 +143,11 @@
 /* loco:6aacf103d307b996c00e20ce
  * Title case in languages where appropriate. */
 "editEventTitle" = "Editar evento";
+
+/* loco:6ad217df3b24e434ea055746 */
 "editRecurringEventAlertTitle" = "¿Qué eventos quieres editar?";
 
+/* loco:6ad8660cc01349d2ee0ee1b6 */
 "emptyStateNoTimeZone" = "No se han encontrado zonas horarias";
 
 /* loco:6a631392189120de490885c4 */
@@ -154,17 +156,18 @@
 /* loco:6a63163836b2bc1b160c0a12 */
 "eventColorLabel" = "Color del evento";
 
+/* loco:6ab536937bf24fda0b06e226 */
 "eventOccurrenceNotFound" = "Este evento ya no está disponible.";
 
-/* loco:6a6315016659664bd10ce392 */
-"eventTitle" = "Título del evento";
+/* loco:6b055915f9aefbb5cd038ca5 */
+"eventTitle" = "Título";
 
 /* loco:6aa129c47fd12759da096043
  * Keep the parentheses in every translation. */
 "eventUntitledLabel" = "(Sin título)";
 
 /* loco:6aad34883d0cfd97150618f2 */
-"eventValidationCharacterLimitExceeded" = "Has superado el límite de caracteres";
+"eventValidationCharacterLimitExceeded" = "Límite de caracteres superado";
 
 /* loco:6aad3488f1b40afde80847e1 */
 "eventValidationInvalidDates" = "Fechas no válidas";
@@ -177,13 +180,16 @@
 "eventValidationTooManyAttendees" = "No puedes tener más de %d invitados";
 
 /* loco:6af482860ce6a9c3f80b1a53 */
-"generalSettingsContactSupportLabel" = "Contactar con el soporte";
+"generalSettingsContactSupportLabel" = "Solicitar asistencia";
 
-/* loco:6aa9363a0e25629a59012932 */
-"generalSettingsDefaultEventDurationLabel" = "Duración predeterminada de los eventos";
+/* loco:6b07eb6ed9362beeaa0b7d79 */
+"generalSettingsDefaultEventDurationLabel" = "Duración predeterminada";
 
 /* loco:6aa804867b7998a59003a9fc */
 "generalSettingsDisplayLabel" = "Pantalla";
+
+/* loco:6b07ea8e8bfecc96d802cada */
+"generalSettingsEventLabel" = "Evento";
 
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Ayuda y Privacidad";
@@ -194,11 +200,11 @@
 /* loco:6adb5844fc0bad425c0b1494 */
 "generalSettingsShowWeekNumbersLabel" = "Mostrar números de semana";
 
-/* loco:6aa9363a0ccb57137202b232 */
+/* loco:6ae0b781b183569a55024e34 */
 "generalSettingsStartOfWeekLabel" = "Inicio de la semana";
 
-/* loco:6aa9363a66e1c7d3970dd2e2 */
-"generalSettingsUseDeviceTimeZoneLabel" = "Usar la zona horaria del dispositivo";
+/* loco:6b0809bf384b18645808e912 */
+"generalSettingsUseDeviceTimeZoneLabel" = "Zona horaria automática";
 
 /* loco:6a7dc6669b0d18a8380bb172 */
 "hideAccountToggle" = "Ocultar la cuenta";
@@ -213,8 +219,6 @@
  * Keep this label concise. */
 "noAttendeesLabel" = "Ninguno";
 
-/* loco:6a8db088bdcf38c11d0c8a94 */
-"notificationDefaultDescription" = "Recordatorio de evento";
 
 /* loco:6a8ed23a8523fc2ec50554a2 */
 "notificationTypeEmail" = "Correo electrónico";
@@ -300,8 +304,6 @@
 /* loco:6a7c5a5bac18c7aa4e0a94a2 */
 "publicLabel" = "Público";
 
-/* loco:6ae9872e2ae0ce93170dd772 */
-"removeLocationLabel" = "Eliminar ubicación";
 /* loco:6b06f68d3b268fcdda022df3 */
 "recurrenceCustom" = "Personalizada";
 
@@ -323,7 +325,7 @@
 
 /* loco:6b095d93ef33f0f75d071878
  * Custom recurrence editor: the recurrence ends at a chosen date */
-"recurrenceEndUntil" = "Hasta una fecha de fin";
+"recurrenceEndUntil" = "Hasta una fecha";
 
 /* loco:6b06f68fb41fbfad8000c807 */
 "recurrenceEveryDay" = "Cada día";
@@ -379,16 +381,19 @@
  * Monthly/yearly recurrence option. %@ is a weekday name (e.g. The last Monday) */
 "recurrencePatternLastWeekday" = "El último %@";
 
+/* loco:6ad212688003500aa70e3c4a
+ * Short screen title. */
+"reminderTitle" = "Recordatorio";
+
+/* loco:6ae9872e2ae0ce93170dd772 */
+"removeLocationLabel" = "Eliminar ubicación";
+
 /* loco:6ada2199dd47d237c40a2a52
  * Alert title shown when changing the participation status of a calendar event fails. */
 "replyEventErrorTitle" = "No se pudo actualizar el estado del evento";
 
 /* loco:6ada25ea87f472dc8807d392 */
 "replyRecurringEventAlertTitle" = "¿A qué eventos desea responder?";
-
-/* loco:6ad212688003500aa70e3c4a
- * Short screen title. */
-"reminderTitle" = "Recordatorio";
 
 /* loco:6a7c237bd92250395c0ccfd2 */
 "roomFloorLabel" = "%@ planta";
@@ -426,10 +431,10 @@
 "signOutAccountAlertConfirm" = "Cerrar sesión en la cuenta";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Esta cuenta y los calendarios asociados a ella se desconectarán de la aplicación «Calendario». Seguirán estando disponibles en tu cuenta en línea de Infomaniak.";
+"signOutAccountAlertDescription" = "Los calendarios seguirán disponibles en línea.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Cerrar sesión en la cuenta «%@»";
+"signOutAccountAlertTitle" = "Desconectar la cuenta «%@»";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "Se ha cerrado la sesión de la cuenta correctamente";

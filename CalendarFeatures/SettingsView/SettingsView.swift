@@ -141,7 +141,7 @@ public struct SettingsView: View {
                 }
                 .disabled(customTimeZoneIdentifier == nil)
             } header: {
-                Text(CalendarResourcesStrings.calendarsMenuSectionTitle)
+                Text(CalendarResourcesStrings.generalSettingsEventLabel)
             }
 
             Section {
