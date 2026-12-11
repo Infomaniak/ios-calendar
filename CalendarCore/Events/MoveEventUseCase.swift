@@ -35,11 +35,7 @@ public struct EventMoveOffset: Equatable, Hashable, Sendable {
     }
 
     public init(from start: Date, to newStart: Date, calendar: Foundation.Calendar) {
-        let days = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: start),
-            to: calendar.startOfDay(for: newStart)
-        ).day ?? 0
+        let days = calendar.numberOfDays(from: start, to: newStart)
         let shiftedStart = calendar.date(byAdding: .day, value: days, to: start) ?? start
 
         self.init(days: days, seconds: newStart.timeIntervalSince(shiftedStart))

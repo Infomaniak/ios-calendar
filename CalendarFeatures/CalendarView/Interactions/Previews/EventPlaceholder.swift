@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarResources
 import Foundation
@@ -105,8 +106,8 @@ struct EventPlaceholder: Equatable, EventCellStylable {
         calendar: Foundation.Calendar
     ) -> Date {
         let elapsed = newStart.addingTimeInterval(end.timeIntervalSince(start))
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day
-        guard isAllDay, let days, let allDayEnd = calendar.date(byAdding: .day, value: days, to: newStart) else {
+        let days = calendar.numberOfDays(from: start, to: end)
+        guard isAllDay, let allDayEnd = calendar.date(byAdding: .day, value: days, to: newStart) else {
             return elapsed
         }
 
