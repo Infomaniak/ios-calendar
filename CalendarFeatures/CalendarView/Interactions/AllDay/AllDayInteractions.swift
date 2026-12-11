@@ -73,24 +73,7 @@ private struct AllDayDropDelegate: EventDropDelegate {
     let calendar: Foundation.Calendar
     let day: Date
 
-    func dropEntered(info: DropInfo) {
-        _ = hover()
-    }
-
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        return DropProposal(operation: hover() ? .move : .forbidden)
-    }
-
-    func dropExited(info: DropInfo) {
-        interaction.hoverExited()
-    }
-
-    func performDrop(info: DropInfo) -> Bool {
-        interaction.drop(calendar: calendar)
-        return true
-    }
-
-    private func hover() -> Bool {
+    func hover(info: DropInfo) -> Bool {
         return interaction.hover(day: day, proposedStart: day, area: .allDayBar, calendar: calendar)
     }
 }

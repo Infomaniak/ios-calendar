@@ -38,11 +38,34 @@ extension View {
     }
 }
 
-protocol EventDropDelegate: DropDelegate {}
+protocol EventDropDelegate: DropDelegate {
+    var interaction: EventInteractionModel { get }
+    var calendar: Foundation.Calendar { get }
+
+    /// Moves the placeholder to the hovered location and returns whether the event can be dropped there.
+    func hover(info: DropInfo) -> Bool
+}
 
 extension EventDropDelegate {
     func validateDrop(info: DropInfo) -> Bool {
         return info.hasItemsConforming(to: [.infomaniakCalendarEvent])
+    }
+
+    func dropEntered(info: DropInfo) {
+        _ = hover(info: info)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        return DropProposal(operation: hover(info: info) ? .move : .forbidden)
+    }
+
+    func dropExited(info: DropInfo) {
+        interaction.hoverExited()
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        interaction.drop(calendar: calendar)
+        return true
     }
 }
 
