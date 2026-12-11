@@ -98,6 +98,8 @@ struct AddAlarmView: View {
                         selection: $timeOfDay,
                         displayedComponents: .hourAndMinute
                     )
+                    // The time of day is converted with the device calendar, which may differ from the app time zone.
+                    .environment(\.timeZone, Calendar.current.timeZone)
                 }
             }
 
