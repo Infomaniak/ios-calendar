@@ -70,4 +70,58 @@ struct MoveEventUseCaseTests {
         #expect((moved.location as? LocationPlace)?.text == "Meeting room")
         #expect("\(moved.calendarId)" == "\(stored.calendarId)")
     }
+
+    @Test
+    func movingABiweeklyEventKeepsItsRecurrenceRule() throws {
+        try expectMoveKeeps(rule: makeRule(freq: .weekly, interval: 2))
+    }
+
+    @Test
+    func movingAnEventOnSeveralDaysOfTheMonthKeepsItsRecurrenceRule() throws {
+        try expectMoveKeeps(rule: makeRule(freq: .monthly, byMonthDay: [1, 15]))
+    }
+
+    private func expectMoveKeeps(rule: RecurrenceRule) throws {
+        var calendar = Foundation.Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        // Monday 18 January 2027 at 10:00.
+        let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18, hour: 10)))
+        var draft = EventDraft(
+            startDate: monday,
+            endDate: monday.addingTimeInterval(3600),
+            recurrence: .custom
+        )
+        draft.customRecurrence = CustomRecurrence(rule: rule, startDate: monday, calendar: draft.recurrenceCalendar)
+        let originalTiming = try draft.sdkTiming().doCopy(
+            bounds: draft.sdkTiming().bounds,
+            recurrenceRule: rule,
+            rDates: [],
+            exDates: []
+        )
+
+        draft.startDate = try #require(calendar.date(byAdding: .day, value: 1, to: draft.startDate))
+        draft.endDate = try #require(calendar.date(byAdding: .day, value: 1, to: draft.endDate))
+        draft.anchorCustomRecurrence(rule)
+
+        #expect(try draft.sdkTiming(preserving: originalTiming).recurrenceRule == rule)
+    }
+
+    private func makeRule(freq: Frequency, interval: Int32 = 1, byMonthDay: [Int32] = []) -> RecurrenceRule {
+        return RecurrenceRule(
+            freq: freq,
+            interval: interval,
+            occurrenceCount: nil,
+            until: nil,
+            byDay: [],
+            byMonthDay: byMonthDay.map { KotlinInt(int: $0) },
+            byMonth: [],
+            byOccurrencePosition: [],
+            weekStart: nil,
+            byHour: [],
+            byMinute: [],
+            bySecond: [],
+            byYearDay: [],
+            byWeekNumber: []
+        )
+    }
 }
