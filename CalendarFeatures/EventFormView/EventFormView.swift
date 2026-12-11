@@ -242,7 +242,7 @@ public struct EventFormView: View {
         .task {
             await viewModel.observeCalendars()
         }
-        .task(id: viewModel.draft.calendarId) {
+        .task(id: viewModel.selectedCalendar?.id) {
             await viewModel.didChangeCalendar(calendarAccounts: calendarAccounts)
         }
         .scrollDismissesKeyboard(.interactively)
