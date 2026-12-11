@@ -17,10 +17,47 @@
  */
 
 @testable import CalendarCalendarView
+import CalendarCore
 @testable import CalendarCoreUI
 import Foundation
 import MultiplatformCalendar
 import Testing
+
+@MainActor
+final class FakeEventMover {
+    struct MoveError: Error {}
+
+    private(set) var changes = [EventMoveChange]()
+    private(set) var maxConcurrentMoves = 0
+    var failingMoves = Set<Int>()
+
+    private var runningMoves = 0
+
+    let result = EventMoveResult(
+        previousSchedule: EventSchedule(
+            isAllDay: false,
+            startDate: Date(timeIntervalSince1970: 0),
+            endDate: Date(timeIntervalSince1970: 3600)
+        ),
+        newSchedule: EventSchedule(
+            isAllDay: false,
+            startDate: Date(timeIntervalSince1970: 7200),
+            endDate: Date(timeIntervalSince1970: 10800)
+        )
+    )
+
+    func move(_ change: EventMoveChange) async throws -> EventMoveResult {
+        let index = changes.count
+        changes.append(change)
+        runningMoves += 1
+        maxConcurrentMoves = max(maxConcurrentMoves, runningMoves)
+        defer { runningMoves -= 1 }
+
+        try await Task.sleep(for: .milliseconds(10))
+        guard !failingMoves.contains(index) else { throw MoveError() }
+        return result
+    }
+}
 
 @MainActor
 struct EventInteractionModelTests {
@@ -78,6 +115,57 @@ struct EventInteractionModelTests {
 
         #expect(model.hover(day: wednesday, proposedStart: wednesday, area: .month, calendar: calendar))
         #expect(model.placeholder?.start == tuesday)
+    }
+
+    @Test
+    func aFailedUndoDoesNotLeaveARedoThatMovesTheEventAgain() async throws {
+        let mover = FakeEventMover()
+        mover.failingMoves = [1]
+        let undoManager = UndoManager()
+        let model = try await makeModelWithCommittedMove(mover: mover, undoManager: undoManager)
+        #expect(undoManager.canUndo)
+
+        undoManager.undo()
+        await model.moveTask?.value
+
+        #expect(mover.changes.last == .schedule(mover.result.previousSchedule))
+        #expect(!undoManager.canRedo)
+    }
+
+    @Test
+    func undoAndRedoMoveToAbsoluteSchedules() async throws {
+        let mover = FakeEventMover()
+        let undoManager = UndoManager()
+        let model = try await makeModelWithCommittedMove(mover: mover, undoManager: undoManager)
+
+        undoManager.undo()
+        await model.moveTask?.value
+        undoManager.redo()
+        await model.moveTask?.value
+
+        #expect(mover.changes.dropFirst() == [
+            .schedule(mover.result.previousSchedule),
+            .schedule(mover.result.newSchedule)
+        ])
+        #expect(undoManager.canUndo)
+    }
+
+    private func makeModelWithCommittedMove(mover: FakeEventMover,
+                                            undoManager: UndoManager) async throws -> EventInteractionModel {
+        let model = EventInteractionModel { change, _, _, _ in
+            try await mover.move(change)
+        }
+        model.undoManager = undoManager
+        let event = makeSliceSummary()
+        let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18)))
+        let proposedStart = try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: monday))
+        _ = EventDragTracker.begin(event)
+        #expect(model.hover(day: monday, proposedStart: proposedStart, area: .timeline, calendar: calendar))
+
+        model.drop(calendar: calendar)
+        await model.moveTask?.value
+
+        return model
     }
 
     private func makeAllDaySummary() -> UIEventSummary {

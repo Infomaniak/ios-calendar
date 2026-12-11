@@ -79,6 +79,9 @@ enum EventDragTracker {
 @MainActor
 @Observable
 final class EventInteractionModel {
+    typealias EventMover = @Sendable (EventMoveChange, String, RecurrenceScope, Foundation.Calendar) async throws
+        -> EventMoveResult
+
     static let snapInterval: TimeInterval = 15 * 60
 
     private static let hoverExitDelay = Duration.milliseconds(120)
@@ -99,12 +102,20 @@ final class EventInteractionModel {
 
     @ObservationIgnored var undoManager: UndoManager?
 
+    @ObservationIgnored private let moveEvent: EventMover
+    /// Last move or undo/redo.
+    @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
+
     @ObservationIgnored private var grabOffset: TimeInterval?
     @ObservationIgnored private var grabDayOffset: Int?
     @ObservationIgnored private var hoverExitTask: Task<Void, Never>?
 
     var isMoving: Bool {
         return movingOccurrenceId != nil
+    }
+
+    init(moveEvent: @escaping EventMover = EventInteractionModel.moveWithUseCase) {
+        self.moveEvent = moveEvent
     }
 
     func observeWritableCalendars() async {
@@ -269,11 +280,16 @@ final class EventInteractionModel {
         calendar: Foundation.Calendar
     ) {
         pendingMove = nil
-        Task {
+        enqueueMove { [self] in
             do {
-                let previous = try await apply(change, to: event.occurrenceId, scope: scope, calendar: calendar)
+                let result = try await moveEvent(change, event.occurrenceId, scope, calendar)
                 if !event.isRecurring {
-                    registerUndo(occurrenceId: event.occurrenceId, change: .schedule(previous), redo: change, calendar: calendar)
+                    registerUndo(
+                        occurrenceId: event.occurrenceId,
+                        schedule: result.previousSchedule,
+                        redo: result.newSchedule,
+                        calendar: calendar
+                    )
                 }
             } catch {
                 Logger.view.error("Failed to move event: \(error.localizedDescription)")
@@ -287,12 +303,12 @@ final class EventInteractionModel {
         }
     }
 
-    private func apply(
+    static func moveWithUseCase(
         _ change: EventMoveChange,
-        to occurrenceId: String,
+        occurrenceId: String,
         scope: RecurrenceScope,
         calendar: Foundation.Calendar
-    ) async throws -> EventSchedule {
+    ) async throws -> EventMoveResult {
         switch change {
         case .offset(let offset):
             return try await MoveEventUseCase().execute(
@@ -311,30 +327,40 @@ final class EventInteractionModel {
         }
     }
 
-    /// Registers `change` as the undo action, and `redo` as the action that reverts it.
+    /// Registers moving back to `schedule` as the undo action, and moving to `redo` as the action that reverts it.
+    ///
+    /// The inverse action is registered synchronously, as `UndoManager` only records it as a redo while undoing.
     private func registerUndo(
         occurrenceId: String,
-        change: EventMoveChange,
-        redo: EventMoveChange,
+        schedule: EventSchedule,
+        redo: EventSchedule,
         calendar: Foundation.Calendar
     ) {
         undoManager?.registerUndo(withTarget: self) { model in
-            model.registerUndo(occurrenceId: occurrenceId, change: redo, redo: change, calendar: calendar)
-            model.move(occurrenceId: occurrenceId, change: change, calendar: calendar)
+            model.registerUndo(occurrenceId: occurrenceId, schedule: redo, redo: schedule, calendar: calendar)
+            model.move(occurrenceId: occurrenceId, to: schedule, calendar: calendar)
         }
     }
 
-    private func move(occurrenceId: String, change: EventMoveChange, calendar: Foundation.Calendar) {
-        Task {
+    private func move(occurrenceId: String, to schedule: EventSchedule, calendar: Foundation.Calendar) {
+        enqueueMove { [self] in
             do {
-                _ = try await apply(change, to: occurrenceId, scope: .thisOccurrence, calendar: calendar)
+                _ = try await moveEvent(.schedule(schedule), occurrenceId, .thisOccurrence, calendar)
             } catch {
                 Logger.view.error("Failed to undo event move: \(error.localizedDescription)")
+                // The inverse action is already registered: drop it, as the event didn't move.
+                undoManager?.removeAllActions(withTarget: self)
                 alert = EventInteractionAlert(
                     title: CalendarResourcesStrings.moveEventErrorTitle,
                     message: error.localizedDescription
                 )
             }
+        }
+    }
+
+    private func enqueueMove(_ operation: @escaping @MainActor () async -> Void) {
+        moveTask = Task {
+            await operation()
         }
     }
 
