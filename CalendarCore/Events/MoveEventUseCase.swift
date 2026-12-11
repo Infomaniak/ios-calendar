@@ -63,6 +63,16 @@ public struct EventSchedule: Equatable, Hashable, Sendable {
     }
 }
 
+public struct EventMoveResult: Equatable, Sendable {
+    public let previousSchedule: EventSchedule
+    public let newSchedule: EventSchedule
+
+    public init(previousSchedule: EventSchedule, newSchedule: EventSchedule) {
+        self.previousSchedule = previousSchedule
+        self.newSchedule = newSchedule
+    }
+}
+
 public struct MoveEventUseCase: Sendable {
     public init() {}
 
@@ -72,7 +82,7 @@ public struct MoveEventUseCase: Sendable {
         offset: EventMoveOffset,
         scope: RecurrenceScope,
         calendar: Foundation.Calendar = .current
-    ) async throws -> EventSchedule {
+    ) async throws -> EventMoveResult {
         return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
             draft.move(by: offset, calendar: calendar)
         }
@@ -85,7 +95,7 @@ public struct MoveEventUseCase: Sendable {
         schedule: EventSchedule,
         scope: RecurrenceScope,
         calendar: Foundation.Calendar = .current
-    ) async throws -> EventSchedule {
+    ) async throws -> EventMoveResult {
         return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
             draft.reschedule(schedule, calendar: calendar)
         }
@@ -97,7 +107,7 @@ public struct MoveEventUseCase: Sendable {
         scope: RecurrenceScope,
         calendar: Foundation.Calendar,
         change: (inout EventDraft) -> Void
-    ) async throws -> EventSchedule {
+    ) async throws -> EventMoveResult {
         @InjectService var calendarSDK: CalendarCoreGraph
         let (occurrence, editData) = try await calendarSDK.calendarManager.getOccurrenceAndEditData(occurrenceId: occurrenceId)
 
@@ -112,7 +122,7 @@ public struct MoveEventUseCase: Sendable {
             data: editData.replacingTiming(with: draft)
         )
         WidgetCenter.shared.reloadAllTimelines()
-        return previousSchedule
+        return EventMoveResult(previousSchedule: previousSchedule, newSchedule: draft.schedule(in: calendar))
     }
 }
 
