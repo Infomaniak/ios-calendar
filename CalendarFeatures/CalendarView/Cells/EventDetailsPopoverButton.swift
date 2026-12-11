@@ -21,7 +21,6 @@ import CalendarEventDetailsView
 import SwiftUI
 
 extension EnvironmentValues {
-    /// Shared by an event's details button and its context menu, so that both present the details from the same view.
     @Entry var eventDetailsSourceId: UUID?
 }
 

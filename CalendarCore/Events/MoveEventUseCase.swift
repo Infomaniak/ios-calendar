@@ -83,7 +83,6 @@ public struct MoveEventUseCase: Sendable {
         }
     }
 
-    /// All-day schedules are expressed as start of days in `calendar`.
     @discardableResult
     public func execute(
         occurrenceId: String,
@@ -121,13 +120,11 @@ public struct MoveEventUseCase: Sendable {
 }
 
 extension EventDraft {
-    /// Moves the event by `offset`. All-day dates are moved in the time zone `sdkTiming` saves them in.
     mutating func move(by offset: EventMoveOffset, calendar: Foundation.Calendar) {
         startDate = offset.apply(to: startDate, calendar: allDay ? Self.calendar(in: startTimeZone) : calendar)
         endDate = offset.apply(to: endDate, calendar: allDay ? Self.calendar(in: endTimeZone) : calendar)
     }
 
-    /// Applies `schedule`, whose all-day dates are start of days in `calendar`.
     mutating func reschedule(_ schedule: EventSchedule, calendar: Foundation.Calendar) {
         if allDay && !schedule.isAllDay {
             startTimeZone = startTimeZone ?? .current
@@ -144,7 +141,6 @@ extension EventDraft {
         }
     }
 
-    /// Current schedule, with all-day dates expressed as start of days in `calendar`.
     func schedule(in calendar: Foundation.Calendar) -> EventSchedule {
         guard allDay else {
             return EventSchedule(isAllDay: false, startDate: startDate, endDate: endDate)
@@ -157,7 +153,6 @@ extension EventDraft {
         )
     }
 
-    /// A move only changes the timing: anchors the stored rule on the new start so that it is saved unchanged.
     mutating func anchorCustomRecurrence(_ rule: RecurrenceRule?) {
         guard recurrence == .custom, let rule else { return }
         customRecurrence = CustomRecurrence(rule: rule, startDate: startDate, calendar: recurrenceCalendar)
@@ -173,7 +168,6 @@ private extension EventDraft {
 }
 
 private extension Foundation.Calendar {
-    /// Start of the day, in this calendar, that has the same year, month and day as `date` in `calendar`.
     func startOfSameDay(as date: Date, in calendar: Foundation.Calendar) -> Date {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
         return self.date(from: components) ?? startOfDay(for: date)

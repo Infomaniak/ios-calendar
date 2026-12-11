@@ -28,7 +28,6 @@ public struct TodayScrollRequest: Equatable, Sendable {
 public final class MainViewState {
     public var selectedDate: Date
     public var presentedEvent: UIEventSummary?
-    /// Identifies the view that presents `presentedEvent`, as an event can be displayed by several views.
     public var presentedEventSourceId: UUID?
 
     public var isShowingEventCreation = false

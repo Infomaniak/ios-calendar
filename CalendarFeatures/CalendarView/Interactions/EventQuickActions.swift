@@ -42,7 +42,6 @@ protocol EventDropDelegate: DropDelegate {
     var interaction: EventInteractionModel { get }
     var calendar: Foundation.Calendar { get }
 
-    /// Moves the placeholder to the hovered location and returns whether the event can be dropped there.
     func hover(info: DropInfo) -> Bool
 }
 
