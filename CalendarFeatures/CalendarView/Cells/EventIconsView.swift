@@ -37,13 +37,6 @@ struct EventIconsView: View {
     let hasMeetRoom: Bool
     let hasAttendees: Bool
 
-    init(event: UIEventSummary) {
-        hasLocation = event.location != nil
-        hasBookableRoom = event.hasBookableRoom
-        hasMeetRoom = event.hasMeetRoom
-        hasAttendees = event.hasAttendees
-    }
-
     var body: some View {
         HStack(spacing: IKPadding.micro) {
             if hasBookableRoom {
@@ -62,6 +55,17 @@ struct EventIconsView: View {
                     .eventSymbol(CalendarResourcesStrings.contentDescriptionHasAttendees)
             }
         }
+    }
+}
+
+extension EventIconsView {
+    init(event: UIEventSummary) {
+        self.init(
+            hasLocation: event.location != nil,
+            hasBookableRoom: event.hasBookableRoom,
+            hasMeetRoom: event.hasMeetRoom,
+            hasAttendees: event.hasAttendees
+        )
     }
 }
 

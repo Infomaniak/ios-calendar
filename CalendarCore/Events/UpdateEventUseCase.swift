@@ -18,7 +18,6 @@
 
 import InfomaniakDI
 import MultiplatformCalendar
-import WidgetKit
 
 public struct UpdateEventUseCase: Sendable {
     public init() {}
@@ -34,18 +33,12 @@ public struct UpdateEventUseCase: Sendable {
         }
 
         @InjectService var calendarSDK: CalendarCoreGraph
-        let id = OccurrenceId.companion.parse(value: occurrenceId)
-        guard let occurrence = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: id),
-              let originalData = try await calendarSDK.calendarManager.getEditData(occurrenceId: id) else {
-            throw CalendarError.eventOccurrenceNotFound
-        }
-
-        let target = occurrence.targetFor(scope: scope)
+        let (occurrence, originalData) = try await calendarSDK.calendarManager
+            .getOccurrenceAndEditData(occurrenceId: occurrenceId)
         try await calendarSDK.calendarManager.updateEvent(
-            target: target,
+            occurrence: occurrence,
+            scope: scope,
             data: draft.toEventEditData(preserving: originalData)
         )
-
-        WidgetCenter.shared.reloadAllTimelines()
     }
 }

@@ -29,6 +29,7 @@ private struct AllDayBarVersion: Hashable {
 
 struct MultipleDaysView: View {
     @Environment(\.calendar) private var calendar
+    @Environment(EventInteractionModel.self) private var interaction
     @Environment(MainViewState.self) private var mainViewState
 
     @State private var events = [Date: [UIEventSummary]]()
@@ -38,7 +39,8 @@ struct MultipleDaysView: View {
     let pagerScrollSync: CalendarPeriodPagerScrollSync
 
     private var visibleAllDayRowCount: Int {
-        layout.maxEventCount(in: allDayEvents, selectedDate: mainViewState.selectedDate, calendar: calendar)
+        let rowCount = layout.maxEventCount(in: allDayEvents, selectedDate: mainViewState.selectedDate, calendar: calendar)
+        return interaction.isMovingAllDayEvent ? max(rowCount, 1) : rowCount
     }
 
     var body: some View {
@@ -52,6 +54,7 @@ struct MultipleDaysView: View {
             selectedDate: $mainViewState.selectedDate
         )
         .id(layout)
+        .edgePagingDropZones(component: layout.pagerComponent, date: $mainViewState.selectedDate)
         .task(id: layout.preloadedInterval(for: mainViewState.selectedDate, calendar: calendar)) {
             guard let interval = layout.preloadedInterval(for: mainViewState.selectedDate, calendar: calendar) else {
                 return
@@ -83,10 +86,12 @@ struct MultipleDaysView: View {
     @Previewable @State var pagerScrollSync = CalendarPeriodPagerScrollSync()
     MultipleDaysView(layout: .week, pagerScrollSync: pagerScrollSync)
         .environment(MainViewState())
+        .environment(EventInteractionModel())
 }
 
 #Preview("Three days") {
     @Previewable @State var pagerScrollSync = CalendarPeriodPagerScrollSync()
     MultipleDaysView(layout: .threeDays, pagerScrollSync: pagerScrollSync)
         .environment(MainViewState())
+        .environment(EventInteractionModel())
 }

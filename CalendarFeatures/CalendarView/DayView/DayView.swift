@@ -84,9 +84,12 @@ struct DayContentView: View {
                             maxVisibleHeight: coveredTextHeights[index]
                         )
                     }
-                    .eventuallyDateIntervalLayout(DateInterval(start: event.startDate, end: event.endDate))
+                    .eventQuickActions(event)
+                    .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }
+            .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
+            .creationPage(rows: [[date]])
             .onAppear {
                 scrollToCorrectPosition(geometry)
             }
@@ -149,4 +152,5 @@ struct DayContentView: View {
 #Preview {
     DayContentView(date: .now, events: [.preview, .preview], allDayEvents: [])
         .environment(MainViewState())
+        .environment(EventInteractionModel())
 }

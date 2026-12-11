@@ -19,6 +19,7 @@
 import Foundation
 import MultiplatformCalendar
 import OSLog
+import WidgetKit
 
 public extension CalendarManager {
     private static let logger = Logger(category: "CalendarManager")
@@ -31,5 +32,18 @@ public extension CalendarManager {
         } catch {
             Self.logger.error("Failed to download events by range: \(error.localizedDescription)")
         }
+    }
+
+    func getOccurrenceAndEditData(occurrenceId: String) async throws -> (Event, EventEditData) {
+        let id = OccurrenceId.companion.parse(value: occurrenceId)
+        guard let occurrence = try await getOccurrence(occurrenceId: id),
+              let editData = try await getEditData(occurrenceId: id)
+        else { throw CalendarError.eventOccurrenceNotFound }
+        return (occurrence, editData)
+    }
+
+    func updateEvent(occurrence: Event, scope: RecurrenceScope, data: EventEditData) async throws {
+        try await updateEvent(target: occurrence.targetFor(scope: scope), data: data)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

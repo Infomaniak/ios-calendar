@@ -18,7 +18,6 @@
 
 import CalendarCore
 import CalendarCoreUI
-import CalendarEventFormView
 import CalendarResources
 import ESDSSymbols
 import SwiftUI
@@ -88,11 +87,6 @@ public struct CalendarView: View {
             configuration: selectedMode.miniCalendarHeaderConfiguration,
             pagerScrollSync: multipleDaysPagerScrollSync
         ))
-        .sheet(isPresented: $mainViewState.isShowingEventCreation) {
-            NavigationStack {
-                EventFormView(editionMode: .new(selectedDate: mainViewState.selectedDate))
-            }
-        }
         .toolbar {
             ToolbarItem(placement: .bottomBar) {
                 Picker(selection: $selectedMode) {
@@ -138,6 +132,7 @@ public struct CalendarView: View {
                 .buttonStyle(.borderedProminent)
             }
         }
+        .eventInteractionsHost()
     }
 }
 

@@ -20,6 +20,8 @@
 import CalendarCoreUI
 @testable import CalendarEventFormView
 import Foundation
+import InfomaniakCore
+import InfomaniakLogin
 import MultiplatformCalendar
 import SwiftUI
 import Testing
@@ -70,6 +72,55 @@ struct EventFormViewModelTests {
 
         viewModel.draft.title = "Updated title"
         #expect(viewModel.canSave)
+    }
+
+    @Test(arguments: [true, false])
+    func prefilledDraftKeepsItsWritableCalendarAndIsSavableOnlyWhenDuplicated(isDuplicate: Bool) async {
+        let draft = EventDraft(
+            calendarId: "event",
+            title: isDuplicate ? "Duplicated event" : "",
+            startDate: Date(),
+            endDate: Date().addingTimeInterval(3600)
+        )
+        let viewModel = EventFormViewModel(editionMode: .prefilled(draft: draft))
+        await viewModel.updateCalendarSections([makeSection([makeCalendar(id: "first"), makeCalendar(id: "event")])])
+
+        #expect(viewModel.draft.calendarId == "event")
+        #expect(viewModel.draft.startDate == draft.startDate)
+        #expect(viewModel.isEdited == isDuplicate)
+    }
+
+    @Test
+    func prefilledDraftWithAttendeesGetsCurrentUserAsOrganizer() async {
+        let foreignOrganizer = Organizer(email: "organizer@example.com", displayName: "Organizer", contact: nil)
+        let draft = EventDraft(
+            calendarId: "event",
+            title: "Duplicated event",
+            startDate: Date(),
+            endDate: Date().addingTimeInterval(3600),
+            attendees: [Attendee(organizer: foreignOrganizer)],
+            organizer: foreignOrganizer
+        )
+        let viewModel = EventFormViewModel(editionMode: .prefilled(draft: draft))
+        await viewModel.updateCalendarSections([makeSection([makeCalendar(id: "event")])])
+
+        let account = CalendarAccount(
+            token: ApiToken(
+                accessToken: "token",
+                expiresIn: 3600,
+                refreshToken: nil,
+                scope: "",
+                tokenType: "Bearer",
+                userId: 1,
+                expirationDate: nil
+            ),
+            user: UserProfile(id: 1, displayName: "User", firstName: "Test", lastName: "User", email: "User@example.com"),
+            davCredentials: DavCredentials(username: "user", password: "password")
+        )
+        viewModel.updateOrganizerForSelectedCalendar(calendarAccounts: [account.id: account])
+
+        #expect(viewModel.draft.organizer?.email == "user@example.com")
+        #expect(viewModel.draft.attendees.map(\.email) == ["user@example.com"])
     }
 
     @Test

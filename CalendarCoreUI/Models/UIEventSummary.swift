@@ -26,6 +26,8 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
     public let location: String?
     public let status: EventStatus?
     public let colors: UIEventColor
+    public let displayStartDate: Date
+    public let displayEndDate: Date
     public let startDate: Date
     public let endDate: Date
     public let isAllDay: Bool
@@ -33,6 +35,8 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
     public let hasMeetRoom: Bool
     public let hasBookableRoom: Bool
     public let myStatus: UIParticipationStatus?
+    public let canEdit: Bool
+    public let isRecurring: Bool
 
     public var displayTitle: AttributedString {
         title.formatted(.eventDisplayTitle.attributed)
@@ -43,13 +47,23 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         self.init(
             event: event,
             id: "\(eventDaySlice.startPosition.index)-\(event.occurrenceIdValue)",
-            startDate: eventDaySlice.displayStartInstant().toNSDate(),
-            endDate: eventDaySlice.displayEndInstant().toNSDate(),
+            displayStartDate: eventDaySlice.displayStartInstant().toNSDate(),
+            displayEndDate: eventDaySlice.displayEndInstant().toNSDate(),
+            startDate: event.timing.startInstantLocal().toNSDate(),
+            endDate: event.timing.endInstantLocal().toNSDate(),
             isAllDay: eventDaySlice.isAllDay
         )
     }
 
-    private init(event: EventSummary, id: String, startDate: Date, endDate: Date, isAllDay: Bool) {
+    private init(
+        event: EventSummary,
+        id: String,
+        displayStartDate: Date,
+        displayEndDate: Date,
+        startDate: Date,
+        endDate: Date,
+        isAllDay: Bool
+    ) {
         self.id = id
         occurrenceId = event.occurrenceIdValue
         title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -57,12 +71,16 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
         status = event.status
         colors = UIEventColor(eventColors: event.colors)
 
+        self.displayStartDate = displayStartDate
+        self.displayEndDate = displayEndDate
         self.startDate = startDate
         self.endDate = endDate
         self.isAllDay = isAllDay
         hasAttendees = event.hasAttendees
         hasMeetRoom = false
         hasBookableRoom = event.isBookable
+        canEdit = event.canEdit
+        isRecurring = event.isRecurring
         if let status = event.myStatus {
             myStatus = UIParticipationStatus(participationStatus: status)
         } else {
@@ -83,6 +101,8 @@ public extension UIEventSummary {
         }
         status = details.status
         colors = details.colors
+        displayStartDate = details.startDate
+        displayEndDate = details.endDate
         startDate = details.startDate
         endDate = details.endDate
         isAllDay = details.isAllDay
@@ -94,6 +114,8 @@ public extension UIEventSummary {
             hasBookableRoom = false
         }
         myStatus = details.user?.status
+        canEdit = details.canEdit
+        isRecurring = details.isOccurrence
     }
 
     static let preview = UIEventSummary(details: .preview)

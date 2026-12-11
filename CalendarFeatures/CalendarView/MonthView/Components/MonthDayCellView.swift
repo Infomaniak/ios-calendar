@@ -24,8 +24,10 @@ import SwiftUI
 
 struct MonthDayCellView: View {
     @Environment(\.calendar) private var calendar
+    @Environment(\.creationPage) private var creationPage
     @Environment(\.esdsTheme) private var theme
 
+    @Environment(EventInteractionModel.self) private var interaction
     @Environment(MainViewState.self) private var mainViewState
 
     @SceneStorage(SceneStorageKeys.selectedMode.rawValue)
@@ -50,6 +52,7 @@ struct MonthDayCellView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background(isToday ? theme.color.backgroundBrand.opacity(0.1) : .clear)
                 .contentShape(.rect)
+                .creationGesture(action: handleCreationGesture)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
@@ -59,5 +62,19 @@ struct MonthDayCellView: View {
     private func selectDay() {
         selectedMode = .day
         mainViewState.selectedDate = day
+    }
+
+    private func handleCreationGesture(phase: CreationGesturePhase, location: CGPoint) {
+        switch phase {
+        case .began:
+            interaction.beginCreation(at: day, isAllDay: true, calendar: calendar)
+        case .changed:
+            interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
+        case .ended:
+            interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
+            interaction.endCreation()
+        case .cancelled:
+            interaction.cancelCreation()
+        }
     }
 }

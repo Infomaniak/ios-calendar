@@ -28,8 +28,11 @@ struct AllDayEventsListMetrics {
         return rowCount > Self.maxVisibleRows
     }
 
+    var rowHeight: CGFloat {
+        return eventTitleLineHeight + IKPadding.mini * 2
+    }
+
     func listHeight(rowCount: Int) -> CGFloat {
-        let rowHeight = eventTitleLineHeight + IKPadding.mini * 2
         let visibleRowCount = CGFloat(min(rowCount, Self.maxVisibleRows))
         let rowsHeight = visibleRowCount * rowHeight + (visibleRowCount - 1) * IKPadding.micro
         let peekHeight = isScrollable(rowCount: rowCount) ? IKPadding.micro + IKPadding.mini : 0

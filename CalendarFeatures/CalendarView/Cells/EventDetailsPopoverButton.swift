@@ -20,23 +20,36 @@ import CalendarCoreUI
 import CalendarEventDetailsView
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry var eventDetailsSourceId: UUID?
+}
+
 struct EventDetailsPopoverButton<Label: View>: View {
+    @Environment(\.eventDetailsSourceId) private var inheritedSourceId
     @Environment(MainViewState.self) private var mainViewState
 
-    @State private var isPresenting = false
+    @State private var ownSourceId = UUID()
 
     let event: UIEventSummary
     @ViewBuilder let label: Label
 
+    private var sourceId: UUID {
+        return inheritedSourceId ?? ownSourceId
+    }
+
+    private var isPresented: Bool {
+        return mainViewState.presentedEventSourceId == sourceId && mainViewState.presentedEvent?.id == event.id
+    }
+
     private var presentedEvent: Binding<UIEventSummary?> {
         return Binding(
             get: {
-                isPresenting && mainViewState.presentedEvent?.id == event.id ? event : nil
+                isPresented ? event : nil
             },
             set: { newValue in
-                if newValue == nil {
-                    isPresenting = false
+                if newValue == nil && isPresented {
                     mainViewState.presentedEvent = nil
+                    mainViewState.presentedEventSourceId = nil
                 }
             }
         )
@@ -44,8 +57,8 @@ struct EventDetailsPopoverButton<Label: View>: View {
 
     var body: some View {
         Button {
-            isPresenting = true
             mainViewState.presentedEvent = event
+            mainViewState.presentedEventSourceId = sourceId
         } label: {
             label
         }
@@ -53,11 +66,6 @@ struct EventDetailsPopoverButton<Label: View>: View {
         .popover(item: presentedEvent) { event in
             OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
                 .selfSizingPopover(idealWidth: 400)
-        }
-        .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
-            if newId != event.id {
-                isPresenting = false
-            }
         }
     }
 }

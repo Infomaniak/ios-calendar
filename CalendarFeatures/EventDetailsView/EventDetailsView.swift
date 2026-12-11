@@ -302,14 +302,9 @@ public struct EventDetailsView: View {
         Task {
             do {
                 @InjectService var calendarSDK: CalendarCoreGraph
-                let id = OccurrenceId.companion.parse(value: event.occurrenceId)
-
-                guard let firstEventOccurence = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: id),
-                      let editData = try await calendarSDK.calendarManager.getEditData(occurrenceId: id) else {
-                    throw CalendarError.eventOccurrenceNotFound
-                }
-
-                editedEventDraft = EventDraft(event: firstEventOccurence, editData: editData)
+                let (occurrence, editData) = try await calendarSDK.calendarManager
+                    .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
+                editedEventDraft = EventDraft(event: occurrence, editData: editData)
             } catch {
                 Logger.view.error("Failed to load event edit data: \(error.localizedDescription)")
                 editErrorMessage = error.localizedDescription

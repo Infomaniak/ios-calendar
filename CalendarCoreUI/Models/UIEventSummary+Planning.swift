@@ -26,13 +26,13 @@ public extension Sequence<UIEventSummary> {
             if lhs.isAllDay != rhs.isAllDay {
                 return lhs.isAllDay
             }
-            return lhs.startDate < rhs.startDate
+            return lhs.displayStartDate < rhs.displayStartDate
         }
     }
 
     func filterUpcomingAttending(at date: Date) -> [UIEventSummary] {
         filter { event in
-            guard event.endDate > date, event.status != .cancelled else { return false }
+            guard event.displayEndDate > date, event.status != .cancelled else { return false }
 
             let hasAccepted = event.myStatus == .accepted
             let requiresNoReply = event.myStatus == nil && !event.hasAttendees
@@ -51,7 +51,7 @@ public extension CalendarManager {
                 .flatMap { eventDaySlices in
                     eventDaySlices.map { UIEventSummary(eventDaySlice: $0) }
                 }
-                .filter { $0.startDate.startOfDay(calendar) == startOfDay }
+                .filter { $0.displayStartDate.startOfDay(calendar) == startOfDay }
                 .sortedForPlanning()
         }
         return []
