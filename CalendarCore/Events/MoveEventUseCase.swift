@@ -73,23 +73,21 @@ public struct MoveEventUseCase: Sendable {
         scope: RecurrenceScope,
         calendar: Foundation.Calendar = .current
     ) async throws -> EventSchedule {
-        return try await update(occurrenceId: occurrenceId, scope: scope) { draft in
-            draft.startDate = offset.apply(to: draft.startDate, calendar: calendar)
-            draft.endDate = offset.apply(to: draft.endDate, calendar: calendar)
+        return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
+            draft.move(by: offset, calendar: calendar)
         }
     }
 
+    /// All-day schedules are expressed as start of days in `calendar`.
     @discardableResult
-    public func execute(occurrenceId: String, schedule: EventSchedule, scope: RecurrenceScope) async throws -> EventSchedule {
-        return try await update(occurrenceId: occurrenceId, scope: scope) { draft in
-            let becomesTimed = draft.allDay && !schedule.isAllDay
-            draft.allDay = schedule.isAllDay
-            draft.startDate = schedule.startDate
-            draft.endDate = schedule.endDate
-            if becomesTimed {
-                draft.startTimeZone = draft.startTimeZone ?? .current
-                draft.endTimeZone = draft.endTimeZone ?? .current
-            }
+    public func execute(
+        occurrenceId: String,
+        schedule: EventSchedule,
+        scope: RecurrenceScope,
+        calendar: Foundation.Calendar = .current
+    ) async throws -> EventSchedule {
+        return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
+            draft.reschedule(schedule, calendar: calendar)
         }
     }
 
@@ -97,13 +95,14 @@ public struct MoveEventUseCase: Sendable {
     private func update(
         occurrenceId: String,
         scope: RecurrenceScope,
+        calendar: Foundation.Calendar,
         change: (inout EventDraft) -> Void
     ) async throws -> EventSchedule {
         @InjectService var calendarSDK: CalendarCoreGraph
         let (occurrence, editData) = try await calendarSDK.calendarManager.getOccurrenceAndEditData(occurrenceId: occurrenceId)
 
         var draft = EventDraft(event: occurrence, editData: editData)
-        let previousSchedule = EventSchedule(isAllDay: draft.allDay, startDate: draft.startDate, endDate: draft.endDate)
+        let previousSchedule = draft.schedule(in: calendar)
         change(&draft)
         draft.anchorCustomRecurrence(editData.timing.recurrenceRule)
 
@@ -118,10 +117,62 @@ public struct MoveEventUseCase: Sendable {
 }
 
 extension EventDraft {
+    /// Moves the event by `offset`. All-day dates are moved in the time zone `sdkTiming` saves them in.
+    mutating func move(by offset: EventMoveOffset, calendar: Foundation.Calendar) {
+        startDate = offset.apply(to: startDate, calendar: allDay ? Self.calendar(in: startTimeZone) : calendar)
+        endDate = offset.apply(to: endDate, calendar: allDay ? Self.calendar(in: endTimeZone) : calendar)
+    }
+
+    /// Applies `schedule`, whose all-day dates are start of days in `calendar`.
+    mutating func reschedule(_ schedule: EventSchedule, calendar: Foundation.Calendar) {
+        if allDay && !schedule.isAllDay {
+            startTimeZone = startTimeZone ?? .current
+            endTimeZone = endTimeZone ?? .current
+        }
+        allDay = schedule.isAllDay
+
+        if allDay {
+            startDate = Self.calendar(in: startTimeZone).startOfSameDay(as: schedule.startDate, in: calendar)
+            endDate = Self.calendar(in: endTimeZone).startOfSameDay(as: schedule.endDate, in: calendar)
+        } else {
+            startDate = schedule.startDate
+            endDate = schedule.endDate
+        }
+    }
+
+    /// Current schedule, with all-day dates expressed as start of days in `calendar`.
+    func schedule(in calendar: Foundation.Calendar) -> EventSchedule {
+        guard allDay else {
+            return EventSchedule(isAllDay: false, startDate: startDate, endDate: endDate)
+        }
+
+        return EventSchedule(
+            isAllDay: true,
+            startDate: calendar.startOfSameDay(as: startDate, in: Self.calendar(in: startTimeZone)),
+            endDate: calendar.startOfSameDay(as: endDate, in: Self.calendar(in: endTimeZone))
+        )
+    }
+
     /// A move only changes the timing: anchors the stored rule on the new start so that it is saved unchanged.
     mutating func anchorCustomRecurrence(_ rule: RecurrenceRule?) {
         guard recurrence == .custom, let rule else { return }
         customRecurrence = CustomRecurrence(rule: rule, startDate: startDate, calendar: recurrenceCalendar)
+    }
+}
+
+private extension EventDraft {
+    static func calendar(in timeZone: TimeZone?) -> Foundation.Calendar {
+        var calendar = Foundation.Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone ?? .current
+        return calendar
+    }
+}
+
+private extension Foundation.Calendar {
+    /// Start of the day, in this calendar, that has the same year, month and day as `date` in `calendar`.
+    func startOfSameDay(as date: Date, in calendar: Foundation.Calendar) -> Date {
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        return self.date(from: components) ?? startOfDay(for: date)
     }
 }
 
