@@ -62,10 +62,6 @@ enum MultipleDaysLayout: Hashable {
         }
     }
 
-    var pagerOffsets: Range<Int> {
-        return CalendarPeriodOffsets.offsets(for: pagerComponent)
-    }
-
     var layoutHPadding: CGFloat {
         switch self {
         case .paged:

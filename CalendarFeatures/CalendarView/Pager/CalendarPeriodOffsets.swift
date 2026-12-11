@@ -19,18 +19,12 @@
 import Foundation
 
 enum CalendarPeriodOffsets {
-    static let days = -36525 ..< 36526
-    static let weeks = -5218 ..< 5219
-    static let months = -1200 ..< 1201
+    static let pager = -30 ..< 31
+    static let pagerRecenterMargin = 10
 
-    static func offsets(for component: Calendar.Component) -> Range<Int> {
-        switch component {
-        case .weekOfYear, .weekOfMonth:
-            return weeks
-        case .month:
-            return months
-        default:
-            return days
-        }
-    }
+    static let planningDays = -60 ..< 61
+    static let planningRecenterMargin = 15
+
+    static let pickerMonths = -60 ..< 61
+    static let pickerRecenterMargin = 12
 }

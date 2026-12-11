@@ -41,7 +41,6 @@ struct DayPager: View {
     var body: some View {
         CalendarPeriodPager(
             component: .day,
-            periodOffsets: CalendarPeriodOffsets.days,
             date: $selectedDate
         ) { date in
             DayView(date: date)

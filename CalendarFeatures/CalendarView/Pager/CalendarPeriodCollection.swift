@@ -83,4 +83,8 @@ struct CalendarPeriodCollection: RandomAccessCollection, Equatable {
         }
         return indices.contains(offset) ? offset : nil
     }
+
+    func isNearEdge(_ index: Int, margin: Int) -> Bool {
+        return index - indices.lowerBound < margin || indices.upperBound - 1 - index < margin
+    }
 }

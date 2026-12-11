@@ -68,7 +68,6 @@ struct MonthContentView: View {
             TimelineView(.everyDay(calendar)) { timeline in
                 CalendarPeriodPager(
                     component: .month,
-                    periodOffsets: CalendarPeriodOffsets.months,
                     date: selectedMonth
                 ) { pageMonthStart in
                     if let grid = MonthGrid(month: pageMonthStart, calendar: calendar) {
