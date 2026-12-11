@@ -19,7 +19,6 @@
 import Foundation
 import InfomaniakDI
 import MultiplatformCalendar
-import WidgetKit
 
 public struct EventMoveOffset: Equatable, Hashable, Sendable {
     public let days: Int
@@ -112,12 +111,11 @@ public struct MoveEventUseCase: Sendable {
         change(&draft)
         draft.anchorCustomRecurrence(editData.timing.recurrenceRule)
 
-        let target = occurrence.targetFor(scope: scope)
         try await calendarSDK.calendarManager.updateEvent(
-            target: target,
+            occurrence: occurrence,
+            scope: scope,
             data: editData.replacingTiming(with: draft)
         )
-        WidgetCenter.shared.reloadAllTimelines()
         return EventMoveResult(previousSchedule: previousSchedule, newSchedule: draft.schedule(in: calendar))
     }
 }
