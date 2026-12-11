@@ -53,6 +53,8 @@ final class EventFormViewModel {
 
     private(set) var calendarSections = [UICalendarSection]()
     private var calendarsById = [String: UICalendar]()
+    private var defaultAlarms: DefaultAlarms?
+    private var defaultAlarmsAccountId: CalendarAccount.ID?
 
     var draft: EventDraft
     private var originalDraft: EventDraft
@@ -123,6 +125,46 @@ final class EventFormViewModel {
         }
 
         UserDefaults.shared.lastSelectedCalendarId = draft.calendarId
+    }
+
+    func setAllDay(_ allDay: Bool) {
+        guard draft.allDay != allDay else {
+            return
+        }
+
+        draft.allDay = allDay
+        draft.alarms = defaultAlarms?.alarms(allDay: allDay) ?? []
+    }
+
+    func didChangeCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) async {
+        updateOrganizerForSelectedCalendar(calendarAccounts: calendarAccounts)
+        await updateDefaultAlarmsForSelectedCalendar()
+    }
+
+    private func updateDefaultAlarmsForSelectedCalendar() async {
+        guard let accountId = selectedCalendar?.accountId, accountId != defaultAlarmsAccountId else { return }
+
+        let accountDefaultAlarms = await TemporaryDefaultAlarmsManager().defaultAlarms(accountId: accountId)
+
+        guard !Task.isCancelled, selectedCalendar?.accountId == accountId else { return }
+
+        let previousAlarms = defaultAlarms?.alarms(allDay: draft.allDay) ?? []
+        let newAlarms = accountDefaultAlarms.alarms(allDay: draft.allDay)
+        defaultAlarms = accountDefaultAlarms
+        defaultAlarmsAccountId = accountId
+
+        guard case .new = editionMode, !Self.haveSameSettings(previousAlarms, newAlarms) else { return }
+
+        if originalDraft.alarms == draft.alarms {
+            originalDraft.alarms = newAlarms
+        }
+        draft.alarms = newAlarms
+    }
+
+    private static func haveSameSettings(_ lhs: [EventAlarmDraft], _ rhs: [EventAlarmDraft]) -> Bool {
+        lhs.count == rhs.count && zip(lhs.sorted(), rhs.sorted()).allSatisfy {
+            $0.action == $1.action && $0.trigger == $1.trigger
+        }
     }
 
     func setRecurrence(_ recurrence: EventRecurrence) {
@@ -278,7 +320,7 @@ final class EventFormViewModel {
         return calendarAccounts[calendar.accountId]?.user
     }
 
-    func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
+    private func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
         guard case .new = editionMode else {
             return
         }

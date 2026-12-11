@@ -125,6 +125,12 @@ public struct SettingsView: View {
                 }
                 .pickerStyle(.navigationLink)
 
+                NavigationLink {
+                    DefaultAlarmsSettingsView()
+                } label: {
+                    Label(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel, symbol: ESDSSymbols.bubbleTopRightCircle)
+                }
+
                 Toggle(isOn: useSystemTimeZoneBinding) {
                     Label(CalendarResourcesStrings.generalSettingsUseDeviceTimeZoneLabel, symbol: ESDSSymbols.globe)
                 }

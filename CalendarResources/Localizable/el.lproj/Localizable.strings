@@ -176,14 +176,25 @@
  * %d is the maximum number of guests (currently 100). Preserve the integer placeholder. */
 "eventValidationTooManyAttendees" = "Δεν μπορείτε να έχετε περισσότερους από %d καλεσμένους";
 
+/* loco:6b1a82f068eb499495072704
+ * Section header in the default reminders settings, for reminders applied to all-day events. */
+"generalSettingsAllDayEventLabel" = "Ολοήμερο γεγονός";
+
 /* loco:6af482860ce6a9c3f80b1a53 */
 "generalSettingsContactSupportLabel" = "Επικοινωνία με την υποστήριξη";
 
 /* loco:6aa9363a0e25629a59012932 */
 "generalSettingsDefaultEventDurationLabel" = "Προεπιλεγμένη διάρκεια συμβάντος";
 
+/* loco:6b1a82f0bf2863500602cc22
+ * Settings row opening the default reminders applied to new events. */
+"generalSettingsDefaultRemindersLabel" = "Προεπιλεγμένες υπενθυμίσεις";
+
 /* loco:6aa804867b7998a59003a9fc */
 "generalSettingsDisplayLabel" = "Οθόνη";
+
+/* loco:6b07ea8e8bfecc96d802cada */
+"generalSettingsEventLabel" = "Γεγονός";
 
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Βοήθεια & Απόρρητο";
@@ -213,8 +224,14 @@
  * Keep this label concise. */
 "noAttendeesLabel" = "Κανένας";
 
+/* loco:6b0d88eaf3398858db07ad12 */
+"notificationBeforeAt" = "%1$@ πριν στις %2$@";
+
 /* loco:6a8db088bdcf38c11d0c8a94 */
 "notificationDefaultDescription" = "Υπενθύμιση συμβάντος";
+
+/* loco:6b0d88608f74db894c05f442 */
+"notificationOnTheDayAt" = "Την ίδια ημέρα στις %@";
 
 /* loco:6a8ed23a8523fc2ec50554a2 */
 "notificationTypeEmail" = "Email";

@@ -17,7 +17,7 @@
  */
 
 @testable import CalendarCore
-import CalendarCoreUI
+@testable import CalendarCoreUI
 @testable import CalendarEventFormView
 import Foundation
 import MultiplatformCalendar
@@ -430,6 +430,100 @@ struct EventFormViewModelTests {
         #expect(viewModel.isEdited == false)
     }
 
+    @Test
+    func newEventAppliesAccountDefaultAlarmsAndAllDayToggleSwapsThem() async {
+        let manager = TemporaryDefaultAlarmsManager()
+        let previousDefaultAlarms = await manager.defaultAlarms(accountId: 1)
+
+        let eventAlarm = EventAlarmDraft(action: .display, offset: .tenMinutesBefore)
+        let allDayAlarm = EventAlarmDraft(action: .email, trigger: AllDayAlarmOffset.oneDayBefore.trigger)
+        await manager.setDefaultAlarms(
+            DefaultAlarms(eventAlarms: [eventAlarm], allDayEventAlarms: [allDayAlarm]),
+            accountId: 1
+        )
+
+        let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
+        await viewModel.updateCalendarSections([makeSection([makeCalendar(id: "first")])])
+        await viewModel.didChangeCalendar(calendarAccounts: [:])
+
+        #expect(viewModel.draft.alarms.map(\.trigger) == [eventAlarm.trigger])
+        #expect(!viewModel.isEdited)
+
+        viewModel.setAllDay(true)
+        #expect(viewModel.draft.alarms.map(\.action) == [.email])
+        #expect(viewModel.draft.alarms.map(\.trigger) == [allDayAlarm.trigger])
+
+        viewModel.setAllDay(false)
+        #expect(viewModel.draft.alarms.map(\.trigger) == [eventAlarm.trigger])
+
+        await manager.setDefaultAlarms(previousDefaultAlarms, accountId: 1)
+    }
+
+    @Test
+    func changingCalendarAccountResetsAlarmsOnlyWhenDefaultAlarmsDiffer() async {
+        let manager = TemporaryDefaultAlarmsManager()
+        let accountIds = [-101, -102, -103]
+
+        let tenMinutes = EventAlarmDraft(action: .display, offset: .tenMinutesBefore)
+        let oneHour = EventAlarmDraft(action: .email, offset: .oneHourBefore)
+        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [tenMinutes], allDayEventAlarms: []), accountId: -101)
+        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [tenMinutes], allDayEventAlarms: []), accountId: -102)
+        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [oneHour], allDayEventAlarms: []), accountId: -103)
+
+        let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
+        await viewModel.updateCalendarSections(accountIds.map {
+            makeSection([makeCalendar(id: "\($0)", accountId: $0)], accountId: $0)
+        })
+        viewModel.draft.calendarId = "-101"
+        await viewModel.didChangeCalendar(calendarAccounts: [:])
+        #expect(viewModel.draft.alarms.map(\.trigger) == [tenMinutes.trigger])
+
+        let userAlarm = EventAlarmDraft(action: .email, offset: .oneDayBefore)
+        viewModel.draft.alarms.append(userAlarm)
+
+        viewModel.draft.calendarId = "-102"
+        await viewModel.didChangeCalendar(calendarAccounts: [:])
+        #expect(viewModel.draft.alarms.contains(userAlarm))
+
+        viewModel.draft.calendarId = "-103"
+        await viewModel.didChangeCalendar(calendarAccounts: [:])
+        #expect(viewModel.draft.alarms.map(\.trigger) == [oneHour.trigger])
+
+        for accountId in accountIds {
+            await manager.setDefaultAlarms(.empty, accountId: accountId)
+        }
+    }
+
+    @Test
+    func editingEventKeepsItsAlarmsUntilAllDayIsToggled() async {
+        let alarm = EventAlarmDraft(action: .email, offset: .oneHourBefore)
+        let draft = EventDraft(
+            calendarId: "first",
+            startDate: Date(),
+            endDate: Date().addingTimeInterval(3600),
+            alarms: [alarm]
+        )
+        let viewModel = EventFormViewModel(editionMode: .editDraft(draft: draft, editingEvent: .preview))
+        await viewModel.updateCalendarSections([makeSection([makeCalendar(id: "first")])])
+        await viewModel.didChangeCalendar(calendarAccounts: [:])
+
+        #expect(viewModel.draft.alarms == [alarm])
+
+        viewModel.setAllDay(true)
+        #expect(!viewModel.draft.alarms.contains(alarm))
+    }
+
+    @Test(arguments: [
+        (AllDayAlarmOffset.sameDay.trigger, AllDayAlarmTime(daysBefore: 0, secondsFromMidnight: 9 * 3600)),
+        (AllDayAlarmOffset.oneWeekBefore.trigger, AllDayAlarmTime(daysBefore: 7, secondsFromMidnight: 9 * 3600)),
+        (UIAlarmTrigger.relative(offset: -86400, relatedTo: .start), AllDayAlarmTime(daysBefore: 1, secondsFromMidnight: 0))
+    ])
+    func allDayTriggerRoundTripsDaysBeforeAndTimeOfDay(trigger: UIAlarmTrigger, expected: AllDayAlarmTime) {
+        #expect(trigger.allDayTime == expected)
+        #expect(UIAlarmTrigger
+            .allDay(daysBefore: expected.daysBefore, secondsFromMidnight: expected.secondsFromMidnight) == trigger)
+    }
+
     private func makeEvent(editData: EventEditData, alarms: [EventAlarm] = []) -> MultiplatformCalendar.Event {
         let themedColor = ThemedColor(light: 0, dark: 0)
         return MultiplatformCalendar.Event(
@@ -468,6 +562,7 @@ struct EventFormViewModelTests {
         EventAlarmTypeRowsView(
             alarms: Binding(get: { viewModel.draft.alarms }, set: { viewModel.draft.alarms = $0 }),
             action: .email,
+            isAllDay: false,
             canAddAlarm: true
         )
     }
@@ -488,16 +583,16 @@ struct EventFormViewModelTests {
         return EventFormViewModel(editionMode: .editDraft(draft: draft, editingEvent: .preview))
     }
 
-    private func makeSection(_ calendars: [UICalendar]) -> UICalendarSection {
-        UICalendarSection(accountId: 1, organisationId: nil, organisationName: nil, calendars: calendars)
+    private func makeSection(_ calendars: [UICalendar], accountId: Int = 1) -> UICalendarSection {
+        UICalendarSection(accountId: accountId, organisationId: nil, organisationName: nil, calendars: calendars)
     }
 
-    private func makeCalendar(id: String) -> UICalendar {
+    private func makeCalendar(id: String, accountId: Int = 1) -> UICalendar {
         UICalendar(
             id: id,
             displayName: id,
             colorArgb: 0,
-            accountId: 1,
+            accountId: accountId,
             isVisible: true,
             accessLevel: .owner
         )
