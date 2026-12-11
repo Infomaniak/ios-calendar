@@ -33,7 +33,7 @@ struct MonthPlaceholderLayerView: View {
         HStack(spacing: 0) {
             ForEach(days, id: \.self) { day in
                 ZStack(alignment: .top) {
-                    if let placeholder = interaction.placeholder, calendar.isDate(placeholder.start, inSameDayAs: day) {
+                    if let placeholder = interaction.placeholder, placeholder.overlaps(day: day, calendar: calendar) {
                         theme.color.borderDatavizGrayDim1
                             .opacity(0.1)
 

@@ -118,6 +118,16 @@ struct EventInteractionModelTests {
     }
 
     @Test
+    func aMultiDayPlaceholderIsDisplayedOnEachOfItsDays() throws {
+        let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18)))
+        let days = try (-1 ... 3).map { try #require(calendar.date(byAdding: .day, value: $0, to: monday)) }
+        let thursday = days[4]
+        let placeholder = EventPlaceholder(creationWithColors: .preview, isAllDay: true, start: monday, end: thursday)
+
+        #expect(days.map { placeholder.overlaps(day: $0, calendar: calendar) } == [false, true, true, true, false])
+    }
+
+    @Test
     func aFailedUndoDoesNotLeaveARedoThatMovesTheEventAgain() async throws {
         let mover = FakeEventMover()
         mover.failingMoves = [1]

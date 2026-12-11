@@ -38,7 +38,7 @@ private struct AllDayInteractionsModifier: ViewModifier {
     private var placeholder: EventPlaceholder? {
         guard let placeholder = interaction.placeholder,
               placeholder.isAllDay,
-              calendar.isDate(placeholder.start, inSameDayAs: day)
+              placeholder.overlaps(day: day, calendar: calendar)
         else { return nil }
 
         return placeholder
