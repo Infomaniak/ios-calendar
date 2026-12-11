@@ -30,9 +30,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>%d guest</string>
+        <string>%d attendee</string>
         <key>other</key>
-        <string>%d guests</string>
+        <string>%d attendees</string>
       </dict>
     </dict>
     <key>attendeesDeclinedCount</key>

@@ -27,6 +27,9 @@
 /* loco:6ae4941037db30439c0fe983 */
 "attendeeIncompleteEmailMessage" = "Συμπληρώστε τη διεύθυνση email για να την προσθέσετε";
 
+/* loco:6ab6586771adb245e7040925 */
+"attendees" = "Συμμετέχοντες";
+
 /* loco:6ae48f8bd29a59c26d0d9612 */
 "attendeesEmptyStateDescription" = "Αναζητήστε επαφές για να τις προσθέσετε στην εκδήλωση";
 
@@ -39,9 +42,6 @@
 
 /* loco:6ae494112154520069004bd3 */
 "attendeesSearchPlaceholder" = "Προσθήκη καλεσμένου";
-
-/* loco:6aaaaf0a7756fd68ac03a4a9 */
-"attendeesTitle" = "Επισκέπτες";
 
 /* loco:6ae9a74af57676c59e02b8b5 */
 "availabilityUnknownLabel" = "Άγνωστη διαθεσιμότητα";
@@ -59,12 +59,11 @@
  * Use a concise imperative action. */
 "buttonConfirm" = "Επιβεβαίωση";
 
+/* loco:6b0581d132261ac51c0df892 */
+"buttonDelete" = "Διαγραφή";
+
 /* loco:6a7dc6dcf678fdc6400639d9 */
 "buttonDeleteAccount" = "Διαγραφή λογαριασμού";
-
-/* loco:6ab387c24e3a9ba3e7049042
- * Destructive toolbar action and confirmation button in event details. Deletes the displayed calendar event. */
-"buttonDeleteEvent" = "Διαγραφή αυτής της εκδήλωσης";
 
 /* loco:6a4de9659924fbe9f10f1002 */
 "buttonJoin" = "Εγγραφή";
@@ -83,17 +82,13 @@
 
 /* loco:6ab531b433d14113560aa25c */
 "buttonThisAndFollowingEvents" = "Αυτή και οι επόμενες εκδηλώσεις";
+
 /* loco:6ad217df3b24e434ea055745 */
 "buttonThisEvent" = "Αυτή την εκδήλωση";
 
-/* loco:6a742d5283e910cbff0a9742 */
-"calendarsMenuSectionTitle" = "Ημερολόγια";
 
 /* loco:6a63153465d939443107b2d2 */
 "closeLabel" = "Κλείσιμο";
-
-/* loco:6aa8ee5f515d8cf90d03a7d3 */
-"confidentialLabel" = "Εμπιστευτικό";
 
 /* loco:6a742cc217cebb36870c27e2 */
 "configurationMenuSectionTitle" = "Ρυθμίσεις";
@@ -110,6 +105,7 @@
 /* loco:6a3d348259af9626a10b0f92 */
 "contentDescriptionHasLocation" = "Έχει τοποθεσία";
 
+/* loco:6b0d73245cd2fe49260998c5 */
 "contentDescriptionHasRoom" = "Έχει κρατημένη αίθουσα";
 
 /* loco:6a21376e873ebaff3100af91 */
@@ -134,8 +130,11 @@
  * Confirmation dialog title shown before deleting the displayed calendar event. */
 "deleteEventAlertTitle" = "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτή την εκδήλωση;";
 
+/* loco:6ab53260988e9eaeaa0aa733
+ * Alert title shown when deleting a calendar event fails. */
 "deleteEventErrorTitle" = "Δεν ήταν δυνατή η διαγραφή της εκδήλωσης";
 
+/* loco:6ab532636bd95750540e8ac7 */
 "deleteRecurringEventAlertTitle" = "Ποιες εκδηλώσεις θέλετε να διαγράψετε;";
 
 /* loco:6a856424c3b19782760f9b12 */
@@ -144,8 +143,11 @@
 /* loco:6aacf103d307b996c00e20ce
  * Title case in languages where appropriate. */
 "editEventTitle" = "Επεξεργασία εκδήλωσης";
+
+/* loco:6ad217df3b24e434ea055746 */
 "editRecurringEventAlertTitle" = "Ποιες εκδηλώσεις θέλετε να επεξεργαστείτε;";
 
+/* loco:6ad8660cc01349d2ee0ee1b6 */
 "emptyStateNoTimeZone" = "Δεν βρέθηκαν ζώνες ώρας";
 
 /* loco:6a631392189120de490885c4 */
@@ -154,17 +156,18 @@
 /* loco:6a63163836b2bc1b160c0a12 */
 "eventColorLabel" = "Χρώμα εκδήλωσης";
 
+/* loco:6ab536937bf24fda0b06e226 */
 "eventOccurrenceNotFound" = "Αυτή η εκδήλωση δεν είναι πλέον διαθέσιμη.";
 
-/* loco:6a6315016659664bd10ce392 */
-"eventTitle" = "Τίτλος εκδήλωσης";
+/* loco:6b055915f9aefbb5cd038ca5 */
+"eventTitle" = "Τίτλος";
 
 /* loco:6aa129c47fd12759da096043
  * Keep the parentheses in every translation. */
 "eventUntitledLabel" = "(Χωρίς τίτλο)";
 
 /* loco:6aad34883d0cfd97150618f2 */
-"eventValidationCharacterLimitExceeded" = "Έχετε υπερβεί το όριο χαρακτήρων";
+"eventValidationCharacterLimitExceeded" = "Όριο χαρακτήρων ξεπερασμένο";
 
 /* loco:6aad3488f1b40afde80847e1 */
 "eventValidationInvalidDates" = "Μη έγκυρες ημερομηνίες";
@@ -179,11 +182,14 @@
 /* loco:6af482860ce6a9c3f80b1a53 */
 "generalSettingsContactSupportLabel" = "Επικοινωνία με την υποστήριξη";
 
-/* loco:6aa9363a0e25629a59012932 */
-"generalSettingsDefaultEventDurationLabel" = "Προεπιλεγμένη διάρκεια συμβάντος";
+/* loco:6b07eb6ed9362beeaa0b7d79 */
+"generalSettingsDefaultEventDurationLabel" = "Προεπιλεγμένη διάρκεια";
 
 /* loco:6aa804867b7998a59003a9fc */
 "generalSettingsDisplayLabel" = "Οθόνη";
+
+/* loco:6b07ea8e8bfecc96d802cada */
+"generalSettingsEventLabel" = "Γεγονός";
 
 /* loco:6af482867dd518d2a5005b03 */
 "generalSettingsHelpAndPrivacyLabel" = "Βοήθεια & Απόρρητο";
@@ -194,11 +200,11 @@
 /* loco:6adb5844fc0bad425c0b1494 */
 "generalSettingsShowWeekNumbersLabel" = "Εμφάνιση αριθμών εβδομάδων";
 
-/* loco:6aa9363a0ccb57137202b232 */
+/* loco:6ae0b781b183569a55024e34 */
 "generalSettingsStartOfWeekLabel" = "Έναρξη εβδομάδας";
 
-/* loco:6aa9363a66e1c7d3970dd2e2 */
-"generalSettingsUseDeviceTimeZoneLabel" = "Χρήση ζώνης ώρας συσκευής";
+/* loco:6b0809bf384b18645808e912 */
+"generalSettingsUseDeviceTimeZoneLabel" = "Αυτόματη ζώνη ώρας";
 
 /* loco:6a7dc6669b0d18a8380bb172 */
 "hideAccountToggle" = "Απόκρυψη του λογαριασμού";
@@ -213,8 +219,6 @@
  * Keep this label concise. */
 "noAttendeesLabel" = "Κανένας";
 
-/* loco:6a8db088bdcf38c11d0c8a94 */
-"notificationDefaultDescription" = "Υπενθύμιση συμβάντος";
 
 /* loco:6a8ed23a8523fc2ec50554a2 */
 "notificationTypeEmail" = "Email";
@@ -300,30 +304,28 @@
 /* loco:6a7c5a5bac18c7aa4e0a94a2 */
 "publicLabel" = "Δημόσιο";
 
-/* loco:6ae9872e2ae0ce93170dd772 */
-"removeLocationLabel" = "Αφαίρεση τοποθεσίας";
 /* loco:6b06f68d3b268fcdda022df3 */
 "recurrenceCustom" = "Προσαρμοσμένη";
 
 /* loco:6b095d93a2e3733c1e0d1422
  * Custom recurrence editor: label of the menu choosing when the recurrence ends */
-"recurrenceEnd" = "Ends";
+"recurrenceEnd" = "Λήγει";
 
 /* loco:6b095d92cc67337c3a093bb2
  * Custom recurrence editor: the recurrence ends after a number of occurrences */
-"recurrenceEndAfter" = "After a number of times";
+"recurrenceEndAfter" = "Μετά από έναν αριθμό επαναλήψεων";
 
 /* loco:6b095d93566d610b3f0d0bc2
  * Custom recurrence editor: the recurrence never ends */
-"recurrenceEndNever" = "Never";
+"recurrenceEndNever" = "Ποτέ";
 
 /* loco:6b095d937216eeeca00c4032
  * Custom recurrence editor: unit shown next to the occurrence count wheel (e.g. 3 times) */
-"recurrenceEndOccurrences" = "times";
+"recurrenceEndOccurrences" = "φορές";
 
 /* loco:6b095d93ef33f0f75d071878
  * Custom recurrence editor: the recurrence ends at a chosen date */
-"recurrenceEndUntil" = "Until an end date";
+"recurrenceEndUntil" = "Έως μια ημερομηνία";
 
 /* loco:6b06f68fb41fbfad8000c807 */
 "recurrenceEveryDay" = "Κάθε μέρα";
@@ -365,19 +367,26 @@
 
 /* loco:6b095d99708f4137ad0e7ac4
  * Yearly recurrence option: repeat on this date. %@ is a day and month (e.g. On November 26) */
-"recurrencePatternDate" = "On %@";
+"recurrencePatternDate" = "Στις %@";
 
 /* loco:6b095d945639d403f10e1842
  * Monthly recurrence option: repeat on this day of the month. %d is the day number (e.g. On the 26) */
-"recurrencePatternDayOfMonth" = "On the %d";
+"recurrencePatternDayOfMonth" = "Στις %d";
 
 /* loco:6b095d9acc67337c3a093bb6
  * Monthly/yearly recurrence option. %@ is a weekday name (e.g. The first Monday) */
-"recurrencePatternFirstWeekday" = "The first %@";
+"recurrencePatternFirstWeekday" = "Πρώτη εμφάνιση: %@";
 
 /* loco:6b095d99453ee07b45065ce6
  * Monthly/yearly recurrence option. %@ is a weekday name (e.g. The last Monday) */
-"recurrencePatternLastWeekday" = "The last %@";
+"recurrencePatternLastWeekday" = "Τελευταία εμφάνιση: %@";
+
+/* loco:6ad212688003500aa70e3c4a
+ * Short screen title. */
+"reminderTitle" = "Υπενθύμιση";
+
+/* loco:6ae9872e2ae0ce93170dd772 */
+"removeLocationLabel" = "Αφαίρεση τοποθεσίας";
 
 /* loco:6ada2199dd47d237c40a2a52
  * Alert title shown when changing the participation status of a calendar event fails. */
@@ -385,10 +394,6 @@
 
 /* loco:6ada25ea87f472dc8807d392 */
 "replyRecurringEventAlertTitle" = "Σε ποιες εκδηλώσεις θέλετε να απαντήσετε;";
-
-/* loco:6ad212688003500aa70e3c4a
- * Short screen title. */
-"reminderTitle" = "Υπενθύμιση";
 
 /* loco:6a7c237bd92250395c0ccfd2 */
 "roomFloorLabel" = "%@ όροφος";
@@ -426,10 +431,10 @@
 "signOutAccountAlertConfirm" = "Αποσύνδεση από τον λογαριασμό";
 
 /* loco:6a7dc8cee6fe7c2bcf0f4276 */
-"signOutAccountAlertDescription" = "Αυτός ο λογαριασμός και τα σχετικά ημερολόγια θα αποσυνδεθούν από την εφαρμογή «Ημερολόγιο». Θα παραμείνουν διαθέσιμα στον διαδικτυακό λογαριασμό σας στην Infomaniak.";
+"signOutAccountAlertDescription" = "Τα ημερολόγια θα παραμείνουν διαθέσιμα διαδικτυακά.";
 
 /* loco:6a7dc7f20ed3d525e4036f1c */
-"signOutAccountAlertTitle" = "Αποσύνδεση από τον λογαριασμό «%@»";
+"signOutAccountAlertTitle" = "Αποσύνδεση του λογαριασμού «%@»";
 
 /* loco:6a7dc993b750d148d30593b2 */
 "signOutAccountSuccessfulAlertTitle" = "Η αποσύνδεση από τον λογαριασμό ολοκληρώθηκε με επιτυχία";

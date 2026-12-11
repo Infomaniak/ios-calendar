@@ -120,8 +120,7 @@ struct CalendarListContentView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             } header: {
                 if index == 0 {
-                    Text(CalendarResourcesStrings.calendarsMenuSectionTitle)
-                        .foregroundStyle(theme.color.contentSecondary)
+                    Text(CalendarResourcesStrings.sectionCalendarHeader)
                 }
             }
         }

@@ -194,7 +194,7 @@ public struct EventDetailsView: View {
                         Button(role: .destructive) {
                             isShowingDeleteConfirmationDialog = true
                         } label: {
-                            Label(CalendarResourcesStrings.buttonDeleteEvent, symbol: .trash)
+                            Label(CalendarResourcesStrings.buttonDelete, symbol: .trash)
                         }
                         .disabled(isDeletingEvent)
                         .confirmationDialog(
@@ -207,7 +207,9 @@ public struct EventDetailsView: View {
                             Button(role: .destructive) {
                                 deleteEvent(scope: .thisOccurrence)
                             } label: {
-                                Text(CalendarResourcesStrings.buttonDeleteEvent)
+                                Text(event.isOccurrence
+                                    ? CalendarResourcesStrings.buttonThisEvent
+                                    : CalendarResourcesStrings.buttonDelete)
                             }
 
                             if event.isOccurrence {
