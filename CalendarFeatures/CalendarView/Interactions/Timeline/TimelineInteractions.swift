@@ -96,14 +96,6 @@ private struct TimelineDropDelegate: EventDropDelegate {
     let date: Date
     let pointsPerHour: CGFloat
 
-    func dropEntered(info: DropInfo) {
-        _ = hover(info)
-    }
-
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        return DropProposal(operation: hover(info) ? .move : .forbidden)
-    }
-
     func dropExited(info: DropInfo) {
         autoScroller?.stop()
         interaction.hoverExited()
@@ -116,7 +108,7 @@ private struct TimelineDropDelegate: EventDropDelegate {
         return true
     }
 
-    private func hover(_ info: DropInfo) -> Bool {
+    func hover(info: DropInfo) -> Bool {
         let canDrop = hover(atY: info.location.y)
         if canDrop {
             autoScroller?.update(eventLayerY: info.location.y) { eventLayerY in

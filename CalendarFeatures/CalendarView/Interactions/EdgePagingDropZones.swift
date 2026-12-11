@@ -103,13 +103,17 @@ private struct EdgePagingDropDelegate: EventDropDelegate {
     let calendar: Foundation.Calendar
     let onPage: () -> Void
 
+    func hover(info: DropInfo) -> Bool {
+        return interaction.keepMoveAlive()
+    }
+
     func dropEntered(info: DropInfo) {
-        guard interaction.keepMoveAlive() else { return }
+        guard hover(info: info) else { return }
         pager.start(onPage: onPage)
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        _ = interaction.keepMoveAlive()
+        _ = hover(info: info)
         return DropProposal(operation: pager.hasPaged ? .cancel : .move)
     }
 

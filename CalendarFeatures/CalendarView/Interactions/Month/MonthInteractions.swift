@@ -59,24 +59,7 @@ private struct MonthDropDelegate: EventDropDelegate {
     let days: [Date]
     let columnWidth: CGFloat
 
-    func dropEntered(info: DropInfo) {
-        _ = hover(info)
-    }
-
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        return DropProposal(operation: hover(info) ? .move : .forbidden)
-    }
-
-    func dropExited(info: DropInfo) {
-        interaction.hoverExited()
-    }
-
-    func performDrop(info: DropInfo) -> Bool {
-        interaction.drop(calendar: calendar)
-        return true
-    }
-
-    private func hover(_ info: DropInfo) -> Bool {
+    func hover(info: DropInfo) -> Bool {
         guard !days.isEmpty, columnWidth > 0 else { return false }
 
         let day = days[CreationPage.index(at: info.location.x, cellLength: columnWidth, count: days.count)]
