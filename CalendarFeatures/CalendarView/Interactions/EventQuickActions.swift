@@ -66,13 +66,16 @@ private struct EventDragSourceModifier: ViewModifier {
 }
 
 private struct EventContextMenuModifier: ViewModifier {
+    @State private var sourceId = UUID()
+
     let event: UIEventSummary
 
     func body(content: Content) -> some View {
         content
+            .environment(\.eventDetailsSourceId, sourceId)
             .contentShape(.contextMenuPreview, .rect(cornerRadius: IKRadius.medium))
             .contextMenu {
-                EventQuickActionsMenu(event: event)
+                EventQuickActionsMenu(event: event, sourceId: sourceId)
             } preview: {
                 EventPreviewCardView(event: event, style: .contextMenu)
             }
@@ -86,11 +89,13 @@ struct EventQuickActionsMenu: View {
     @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
+    let sourceId: UUID
 
     var body: some View {
         Section {
             Button {
                 mainViewState.presentedEvent = event
+                mainViewState.presentedEventSourceId = sourceId
             } label: {
                 Label(CalendarResourcesStrings.openTitle, symbol: .eye)
             }
