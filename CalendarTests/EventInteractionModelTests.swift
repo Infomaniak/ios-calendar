@@ -98,7 +98,6 @@ struct EventInteractionModelTests {
 
     @Test
     func draggingAMultiDayEventByALaterDayKeepsTheGrabbedDayUnderTheFinger() throws {
-        // All-day event from Monday 18 to Wednesday 20 January 2027, grabbed by its Tuesday.
         let event = makeAllDaySummary()
         let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18)))
         let tuesday = try #require(calendar.date(byAdding: .day, value: 1, to: monday))

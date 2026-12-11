@@ -87,7 +87,6 @@ struct EventPlaceholder: Equatable, EventCellStylable {
         self.end = end
     }
 
-    /// Whether the placeholder is displayed on `day`. The end is exclusive, as for all-day events.
     func overlaps(day: Date, calendar: Foundation.Calendar) -> Bool {
         guard let day = calendar.dateInterval(of: .day, for: day) else { return false }
         return start < day.end && (end > day.start || start >= day.start)

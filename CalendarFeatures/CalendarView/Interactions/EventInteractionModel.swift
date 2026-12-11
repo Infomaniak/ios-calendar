@@ -103,7 +103,6 @@ final class EventInteractionModel {
     @ObservationIgnored var undoManager: UndoManager?
 
     @ObservationIgnored private let moveEvent: EventMover
-    /// Last move or undo/redo; each one waits for the previous one so that writes are applied in order.
     @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
 
     @ObservationIgnored private var grabOffset: TimeInterval?
@@ -328,8 +327,6 @@ final class EventInteractionModel {
     }
 
     /// Registers moving back to `schedule` as the undo action, and moving to `redo` as the action that reverts it.
-    ///
-    /// The inverse action is registered synchronously, as `UndoManager` only records it as a redo while undoing.
     private func registerUndo(
         occurrenceId: String,
         schedule: EventSchedule,
@@ -348,7 +345,6 @@ final class EventInteractionModel {
                 _ = try await moveEvent(.schedule(schedule), occurrenceId, .thisOccurrence, calendar)
             } catch {
                 Logger.view.error("Failed to undo event move: \(error.localizedDescription)")
-                // The inverse action is already registered: drop it, as the event didn't move.
                 undoManager?.removeAllActions(withTarget: self)
                 alert = EventInteractionAlert(
                     title: CalendarResourcesStrings.moveEventErrorTitle,

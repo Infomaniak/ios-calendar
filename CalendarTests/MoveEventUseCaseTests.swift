@@ -85,7 +85,6 @@ struct MoveEventUseCaseTests {
     func movingAnAllDayEventAcrossDaylightSavingTimeLandsOnTheDroppedDay() throws {
         let newYork = try makeCalendar(timeZone: "America/New_York")
         let paris = try makeCalendar(timeZone: "Europe/Paris")
-        // New York switches to daylight saving time on 8 March 2026, Paris on 29 March.
         let start = try #require(paris.date(from: DateComponents(year: 2026, month: 3, day: 5)))
         var draft = try EventDraft(
             allDay: true,
@@ -137,7 +136,6 @@ struct MoveEventUseCaseTests {
     private func expectMoveKeeps(rule: RecurrenceRule) throws {
         var calendar = Foundation.Calendar(identifier: .gregorian)
         calendar.timeZone = .current
-        // Monday 18 January 2027 at 10:00.
         let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18, hour: 10)))
         var draft = EventDraft(
             startDate: monday,
