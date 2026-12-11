@@ -259,7 +259,7 @@ public struct EventDetailsView: View {
             .safeAreaInset(edge: .bottom) {
                 if selectedStatus != nil {
                     HStack(spacing: IKPadding.medium) {
-                        ForEach([UIParticipationStatus.accepted, .declined, .tentative], id: \.self) { answer in
+                        ForEach([UIParticipationStatus.accepted, .tentative, .declined], id: \.self) { answer in
                             AnswerButton(
                                 shouldShowDialog: event.isOccurrence,
                                 answer: answer,
