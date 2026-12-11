@@ -109,14 +109,8 @@ struct AttendeesListView: View {
 
         do {
             @InjectService var calendarSDK: CalendarCoreGraph
-            let id = OccurrenceId.companion.parse(value: event.occurrenceId)
-
-            guard let occurrence = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: id),
-                  let editData = try await calendarSDK.calendarManager.getEditData(occurrenceId: id)
-            else {
-                throw CalendarError.eventOccurrenceNotFound
-            }
-
+            let (occurrence, editData) = try await calendarSDK.calendarManager
+                .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
             let loadedDraft = EventDraft(event: occurrence, editData: editData)
             currentUser = calendarAccounts[Int(occurrence.accountIdValue)]?.user
             originalDraft = loadedDraft
