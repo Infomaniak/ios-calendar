@@ -103,7 +103,7 @@ final class EventInteractionModel {
     @ObservationIgnored var undoManager: UndoManager?
 
     @ObservationIgnored private let moveEvent: EventMover
-    /// Last move or undo/redo.
+    /// Last move or undo/redo; each one waits for the previous one so that writes are applied in order.
     @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
 
     @ObservationIgnored private var grabOffset: TimeInterval?
@@ -359,7 +359,9 @@ final class EventInteractionModel {
     }
 
     private func enqueueMove(_ operation: @escaping @MainActor () async -> Void) {
+        let previousTask = moveTask
         moveTask = Task {
+            await previousTask?.value
             await operation()
         }
     }
