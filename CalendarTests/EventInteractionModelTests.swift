@@ -150,6 +150,20 @@ struct EventInteractionModelTests {
         #expect(undoManager.canUndo)
     }
 
+    @Test
+    func undoAndRedoMovesRunOneAtATime() async throws {
+        let mover = FakeEventMover()
+        let undoManager = UndoManager()
+        let model = try await makeModelWithCommittedMove(mover: mover, undoManager: undoManager)
+
+        undoManager.undo()
+        undoManager.redo()
+        await model.moveTask?.value
+
+        #expect(mover.maxConcurrentMoves == 1)
+        #expect(mover.changes.last == .schedule(mover.result.newSchedule))
+    }
+
     private func makeModelWithCommittedMove(mover: FakeEventMover,
                                             undoManager: UndoManager) async throws -> EventInteractionModel {
         let model = EventInteractionModel { change, _, _, _ in
