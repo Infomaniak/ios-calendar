@@ -81,6 +81,59 @@ struct MoveEventUseCaseTests {
         try expectMoveKeeps(rule: makeRule(freq: .monthly, byMonthDay: [1, 15]))
     }
 
+    @Test
+    func movingAnAllDayEventAcrossDaylightSavingTimeLandsOnTheDroppedDay() throws {
+        let newYork = try makeCalendar(timeZone: "America/New_York")
+        let paris = try makeCalendar(timeZone: "Europe/Paris")
+        // New York switches to daylight saving time on 8 March 2026, Paris on 29 March.
+        let start = try #require(paris.date(from: DateComponents(year: 2026, month: 3, day: 5)))
+        var draft = try EventDraft(
+            allDay: true,
+            startDate: start,
+            startTimeZone: paris.timeZone,
+            endDate: #require(paris.date(byAdding: .day, value: 1, to: start)),
+            endTimeZone: paris.timeZone
+        )
+
+        draft.move(by: EventMoveOffset(days: 5), calendar: newYork)
+
+        let bounds = try #require(draft.sdkTiming().bounds as? EventBoundsAllDay)
+        #expect(bounds.start == LocalDate(year: 2026, month: 3, day: 10))
+        #expect(bounds.end == LocalDate(year: 2026, month: 3, day: 11))
+    }
+
+    @Test
+    func droppingATimedEventOnTheAllDayBarLandsOnTheDroppedDay() throws {
+        let tokyo = try makeCalendar(timeZone: "Asia/Tokyo")
+        let paris = try makeCalendar(timeZone: "Europe/Paris")
+        let start = try #require(paris.date(from: DateComponents(year: 2026, month: 3, day: 5, hour: 10)))
+        var draft = EventDraft(
+            startDate: start,
+            startTimeZone: paris.timeZone,
+            endDate: start.addingTimeInterval(3600),
+            endTimeZone: paris.timeZone
+        )
+        let droppedDay = try #require(tokyo.date(from: DateComponents(year: 2026, month: 3, day: 10)))
+        let schedule = try EventSchedule(
+            isAllDay: true,
+            startDate: droppedDay,
+            endDate: #require(tokyo.date(byAdding: .day, value: 1, to: droppedDay))
+        )
+
+        draft.reschedule(schedule, calendar: tokyo)
+
+        let bounds = try #require(draft.sdkTiming().bounds as? EventBoundsAllDay)
+        #expect(bounds.start == LocalDate(year: 2026, month: 3, day: 10))
+        #expect(bounds.end == LocalDate(year: 2026, month: 3, day: 11))
+        #expect(draft.schedule(in: tokyo) == schedule)
+    }
+
+    private func makeCalendar(timeZone identifier: String) throws -> Foundation.Calendar {
+        var calendar = Foundation.Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: identifier))
+        return calendar
+    }
+
     private func expectMoveKeeps(rule: RecurrenceRule) throws {
         var calendar = Foundation.Calendar(identifier: .gregorian)
         calendar.timeZone = .current

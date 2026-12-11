@@ -302,7 +302,12 @@ final class EventInteractionModel {
                 calendar: calendar
             )
         case .schedule(let schedule):
-            return try await MoveEventUseCase().execute(occurrenceId: occurrenceId, schedule: schedule, scope: scope)
+            return try await MoveEventUseCase().execute(
+                occurrenceId: occurrenceId,
+                schedule: schedule,
+                scope: scope,
+                calendar: calendar
+            )
         }
     }
 
