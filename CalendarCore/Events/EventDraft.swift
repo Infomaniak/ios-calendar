@@ -91,8 +91,26 @@ public struct EventDraft: Hashable, Equatable, Sendable {
 
 public extension EventDraft {
     init(event: Event, editData: EventEditData) {
-        self = EventDraft(
+        self.init(
+            editData: editData,
             calendarId: event.calendarIdValue,
+            attendees: event.attendees,
+            alarms: event.alarms,
+            classification: event.classification,
+            sourceColor: event.colors.sourceColor
+        )
+    }
+
+    internal init(
+        editData: EventEditData,
+        calendarId: String,
+        attendees: [Attendee],
+        alarms: [EventAlarm],
+        classification: Classification,
+        sourceColor: Int32
+    ) {
+        self = EventDraft(
+            calendarId: calendarId,
             title: editData.title,
             description: editData.description_ ?? "",
             location: EventLocation(location: editData.location),
@@ -103,12 +121,12 @@ public extension EventDraft {
             endDate: editData.timing.endInstantLocal().toNSDate(),
             endTimeZone: editData.timing.endTimeZone,
             recurrence: EventRecurrence(timing: editData.timing),
-            attendees: event.attendees,
+            attendees: attendees,
             organizer: editData.organizer,
-            alarms: event.alarms.map { EventAlarmDraft(eventAlarm: $0) },
+            alarms: alarms.map { EventAlarmDraft(eventAlarm: $0) },
             isOccupied: editData.timeBlocking != .doesNotBlock,
-            isPrivate: event.classification == .private,
-            colorArgb: editData.eventColor == nil ? nil : event.colors.sourceColor
+            isPrivate: classification == .private,
+            colorArgb: editData.eventColor == nil ? nil : sourceColor
         )
 
         if recurrence == .custom, let rule = editData.timing.recurrenceRule {

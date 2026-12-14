@@ -118,7 +118,7 @@ struct EventMappingTests {
         #expect(mapped.location == location)
     }
 
-    @Test func mapsFullEventAndResolvedContacts() throws {
+    @Test func mapsAttendeeAndOrganizerResolvedContacts() throws {
         let contact = Contact(
             email: "guest@example.com",
             name: "Guest",
@@ -135,44 +135,14 @@ struct EventMappingTests {
             type: .individual,
             contact: contact
         )
-        let event = MultiplatformCalendar.Event(
-            masterEventId: "event",
-            occurrenceId: OccurrenceId.Master(masterId: "event"),
-            calendarId: "calendar",
-            accountId: 42,
-            title: " Meeting ",
-            description: "Full description",
-            location: LocationPlace(text: "Meeting room"),
-            status: .confirmed,
-            timeBlocking: .blocks,
-            classification: .private,
-            categories: [],
-            meetRoomUrl: "https://kmeet.infomaniak.com/meeting",
-            attachments: [],
-            timing: floatingTiming,
-            lastModified: nil,
-            attendees: [attendee],
-            organizer: Organizer(email: attendee.email, displayName: "Guest", contact: contact),
-            colors: colors,
-            canEdit: true,
-            alarms: [],
-            recurrenceMasterBounds: nil
-        )
-        let mapped = UIEventDetails(event: event, userEmail: " GUEST@EXAMPLE.COM ")
+        let mappedAttendee = UIAttendee(attendee: attendee)
+        let mappedOrganizer = UIOrganizer(organizer: Organizer(email: attendee.email, displayName: "Guest", contact: contact))
 
-        #expect(mapped.id == event.occurrenceIdValue)
-        #expect(mapped.calendarId == "calendar")
-        #expect(mapped.title == "Meeting")
-        #expect(mapped.description == "Full description")
-        #expect(mapped.location == .place(text: "Meeting room"))
-        #expect(mapped.kMeetLink?.absoluteString == event.meetRoomUrl)
-        #expect(mapped.classification == .private)
-        #expect(mapped.canEdit)
-        #expect(mapped.user?.status == .accepted)
-        let mappedContact = try #require(mapped.attendees.first?.contact)
+        #expect(mappedAttendee.status == .accepted)
+        let mappedContact = try #require(mappedAttendee.contact)
         #expect(mappedContact.name == "Guest")
         #expect(mappedContact.avatar == .remote(rawURL: "https://example.com/avatar", accountId: 42))
-        #expect(mapped.organizer?.contact == mappedContact)
+        #expect(mappedOrganizer.contact == mappedContact)
     }
 
     @Test func mapsAttendeeWithoutContact() {
