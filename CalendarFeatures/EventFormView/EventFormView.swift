@@ -272,27 +272,7 @@ public struct EventFormView: View {
         .toolbar {
             if case .new = viewModel.editionMode {
                 ToolbarItem(placement: .cancellationAction) {
-                    if #available(iOS 26.0, *) {
-                        Button(role: .close, action: requestDismissal)
-                            .confirmationDialog(
-                                CalendarResourcesStrings.discardEventChangesAlertTitle,
-                                isPresented: $isShowingDiscardConfirmation,
-                                titleVisibility: .visible
-                            ) {
-                                Button(
-                                    CalendarResourcesStrings.buttonDiscardChanges,
-                                    role: .destructive,
-                                    action: dismiss.callAsFunction
-                                )
-                                Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
-                            }
-                    } else {
-                        Button(action: requestDismissal) {
-                            Label(
-                                CalendarResourcesStrings.closeLabel,
-                                systemImage: "xmark"
-                            )
-                        }
+                    CloseButton(action: requestDismissal)
                         .confirmationDialog(
                             CalendarResourcesStrings.discardEventChangesAlertTitle,
                             isPresented: $isShowingDiscardConfirmation,
@@ -305,7 +285,6 @@ public struct EventFormView: View {
                             )
                             Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
                         }
-                    }
                 }
             } else if isSheetRoot {
                 CloseToolbarItem(action: dismiss.callAsFunction)
