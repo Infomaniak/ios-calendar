@@ -64,13 +64,15 @@ public struct EventFormView: View {
     @Environment(\.esdsTheme) private var theme
 
     @State private var viewModel: EventFormViewModel
+
     @State private var expandedDatePickerId: EventFormViewModel.DatePickerId?
+    @State private var isSaving = false
+    @State private var saveErrorMessage: CalendarError?
+
     @State private var isShowingAttendeesList = false
     @State private var isShowingCustomRecurrence = false
     @State private var isShowingRecurrenceScope = false
     @State private var isShowingDiscardConfirmation = false
-    @State private var isSaving = false
-    @State private var saveErrorMessage: CalendarError?
 
     @State private var hasFocusedKeyboardOnce = false
     @FocusState private var isTitleFocused: Bool
