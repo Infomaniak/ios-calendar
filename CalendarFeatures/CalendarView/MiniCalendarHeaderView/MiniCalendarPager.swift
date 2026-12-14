@@ -28,7 +28,6 @@ struct MiniCalendarPager: View {
     var body: some View {
         CalendarPeriodPager(
             component: displayMode.referenceDateInterval,
-            periodOffsets: CalendarPeriodOffsets.offsets(for: displayMode.referenceDateInterval),
             date: displayedDate
         ) { date in
             switch displayMode {

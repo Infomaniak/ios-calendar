@@ -63,6 +63,19 @@ struct CalendarPeriodCollectionTests {
         #expect(periods.count == 2401)
     }
 
+    @Test func nearEdgeUsesMarginFromBothBounds() throws {
+        let origin = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 31)))
+        let periods = CalendarPeriodCollection(calendar: calendar, component: .day, origin: origin, indices: -30 ..< 31)
+
+        #expect(periods.isNearEdge(-30, margin: 10))
+        #expect(periods.isNearEdge(-21, margin: 10))
+        #expect(!periods.isNearEdge(-20, margin: 10))
+        #expect(!periods.isNearEdge(0, margin: 10))
+        #expect(!periods.isNearEdge(20, margin: 10))
+        #expect(periods.isNearEdge(21, margin: 10))
+        #expect(periods.isNearEdge(30, margin: 10))
+    }
+
     @Test func daysRespectDaylightSavingTime() throws {
         let origin = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 28, hour: 12)))
         let periods = CalendarPeriodCollection(calendar: calendar, component: .day, origin: origin, indices: -2 ..< 3)

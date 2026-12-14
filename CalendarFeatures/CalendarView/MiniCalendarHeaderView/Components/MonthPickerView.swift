@@ -48,6 +48,10 @@ struct MonthPickerView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollPosition($scrollPosition, anchor: .center)
+                .onScrollPhaseChange { previousPhase, phase in
+                    guard previousPhase.isScrolling, phase == .idle else { return }
+                    recenterMonthsIfNeeded()
+                }
                 .fixedSize(horizontal: false, vertical: true)
                 .id(months.origin)
             }
@@ -75,10 +79,18 @@ struct MonthPickerView: View {
                 calendar: calendar,
                 component: .month,
                 origin: month,
-                indices: CalendarPeriodOffsets.months
+                indices: CalendarPeriodOffsets.pickerMonths
             )
             scrollPosition.scrollTo(id: 0)
         }
+    }
+
+    private func recenterMonthsIfNeeded() {
+        guard let months,
+              let index = scrollPosition.viewID(type: Int.self),
+              months.isNearEdge(index, margin: CalendarPeriodOffsets.pickerRecenterMargin) else { return }
+
+        resetMonths(around: months[index].date)
     }
 }
 
