@@ -145,8 +145,6 @@ struct KMeetRoomRowView: View {
                     isGeneratingMeetRoom = false
                 }
 
-                print(error)
-
                 generationError = (error as? CalendarError) ?? .unknown
             }
         }
