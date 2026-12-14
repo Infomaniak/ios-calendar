@@ -167,14 +167,18 @@ public extension EventDraft {
         )
     }
 
-    func toEventEditData(preserving originalData: EventEditData? = nil, meetRoom: MeetRoom? = nil) throws -> EventEditData {
+    func toEventEditData(
+        preserving originalData: EventEditData? = nil,
+        preservingTiming originalTiming: EventTiming? = nil,
+        meetRoom: MeetRoom? = nil
+    ) throws -> EventEditData {
         guard let calendarId, !calendarId.isEmpty else {
             throw EventDraftValidator.ValidationError.missingCalendar
         }
 
         return try EventEditData(
             title: title,
-            timing: sdkTiming(preserving: originalData?.timing),
+            timing: sdkTiming(preserving: originalTiming ?? originalData?.timing),
             location: location?.sdkValue,
             description: description,
             timeBlocking: originalData.map {

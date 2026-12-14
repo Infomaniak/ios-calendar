@@ -436,7 +436,10 @@ final class EventInteractionModel {
                 @InjectService var calendarSDK: CalendarCoreGraph
                 let (occurrence, editData) = try await calendarSDK.calendarManager
                     .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
-                presentedForm = .prefilled(draft: EventDraft(event: occurrence, editData: editData))
+                presentedForm = .prefilled(
+                    draft: EventDraft(event: occurrence, editData: editData),
+                    duplicatedOccurrenceId: event.occurrenceId
+                )
             } catch {
                 Logger.view.error("Failed to load event to duplicate: \(error.localizedDescription)")
                 alert = EventInteractionAlert(

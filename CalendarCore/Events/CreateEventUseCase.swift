@@ -23,15 +23,23 @@ import WidgetKit
 public struct CreateEventUseCase: Sendable {
     public init() {}
 
-    public func execute(draft: EventDraft) async throws {
+    public func execute(draft: EventDraft, duplicatedOccurrenceId: String? = nil) async throws {
         let errors = EventDraftValidator().validate(draft)
         guard errors.isEmpty else {
             throw EventDraftValidator.ValidationErrors(errors: errors)
         }
 
         @InjectService var calendarSDK: CalendarCoreGraph
+        var originalTiming: EventTiming?
+        if let duplicatedOccurrenceId {
+            let (_, originalData) = try await calendarSDK.calendarManager
+                .getOccurrenceAndEditData(occurrenceId: duplicatedOccurrenceId)
+            originalTiming = originalData.timing
+        }
         let meetRoom = try await calendarSDK.calendarManager.meetRoom(for: draft)
-        try await calendarSDK.calendarManager.createEvent(data: draft.toEventEditData(meetRoom: meetRoom))
+        try await calendarSDK.calendarManager.createEvent(
+            data: draft.toEventEditData(preservingTiming: originalTiming, meetRoom: meetRoom)
+        )
 
         WidgetCenter.shared.reloadAllTimelines()
     }

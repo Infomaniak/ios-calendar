@@ -47,7 +47,7 @@ final class EventFormViewModel {
     }
 
     enum EditFormAction {
-        case new
+        case new(duplicatedOccurrenceId: String?)
         case editDraft(occurrenceId: String, scope: RecurrenceScope)
     }
 
@@ -100,7 +100,7 @@ final class EventFormViewModel {
         case .new(let selectedDate):
             draft = EventDraft.new(selectedDate: selectedDate)
             originalDraft = draft
-        case .prefilled(let prefilledDraft):
+        case .prefilled(let prefilledDraft, _):
             draft = prefilledDraft
             originalDraft = EventDraft(
                 calendarId: prefilledDraft.calendarId,
@@ -120,8 +120,8 @@ final class EventFormViewModel {
 
     func saveEvent(action: EditFormAction) async throws {
         switch action {
-        case .new:
-            try await CreateEventUseCase().execute(draft: draft)
+        case .new(let duplicatedOccurrenceId):
+            try await CreateEventUseCase().execute(draft: draft, duplicatedOccurrenceId: duplicatedOccurrenceId)
         case .editDraft(let occurrenceId, let scope):
             try await UpdateEventUseCase().execute(
                 occurrenceId: occurrenceId,

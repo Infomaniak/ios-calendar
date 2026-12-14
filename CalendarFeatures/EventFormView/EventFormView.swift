@@ -29,7 +29,7 @@ import SwiftUI
 
 public enum EditionMode: Hashable, Identifiable {
     case new(selectedDate: Date)
-    case prefilled(draft: EventDraft)
+    case prefilled(draft: EventDraft, duplicatedOccurrenceId: String? = nil)
     case editDraft(draft: EventDraft, editingEvent: UIEventDetails)
 
     public var id: Self {
@@ -332,8 +332,10 @@ public struct EventFormView: View {
     private func saveEvent(scope: RecurrenceScope) {
         let action: EventFormViewModel.EditFormAction
         switch viewModel.editionMode {
-        case .new, .prefilled:
-            action = .new
+        case .new:
+            action = .new(duplicatedOccurrenceId: nil)
+        case .prefilled(_, let duplicatedOccurrenceId):
+            action = .new(duplicatedOccurrenceId: duplicatedOccurrenceId)
         case .editDraft(_, let editingEvent):
             action = .editDraft(occurrenceId: editingEvent.occurrenceId, scope: scope)
         }
