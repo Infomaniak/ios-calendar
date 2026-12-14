@@ -86,8 +86,7 @@ struct EventFormViewModelTests {
             isOccupied: false
         )
         let editData = try original.toEventEditData()
-        let event = makeEvent(editData: editData)
-        let draft = EventDraft(event: event, editData: editData)
+        let draft = makeDraft(editData: editData)
         let viewModel = EventFormViewModel(editionMode: .editDraft(draft: draft, editingEvent: .preview))
 
         #expect(viewModel.draft.title == original.title)
@@ -109,7 +108,7 @@ struct EventFormViewModelTests {
             endDate: Date(timeIntervalSince1970: 4600)
         )
         let editData = try draft.toEventEditData()
-        let mapped = EventDraft(event: makeEvent(editData: editData), editData: editData)
+        let mapped = makeDraft(editData: editData)
         #expect(mapped.location == nil)
     }
 
@@ -136,7 +135,7 @@ struct EventFormViewModelTests {
             endDate: Date(timeIntervalSince1970: 4600)
         )
         let editData = try draft.toEventEditData()
-        let mapped = EventDraft(event: makeEvent(editData: editData), editData: editData)
+        let mapped = makeDraft(editData: editData)
         #expect(mapped.location == .room(uuid: "room"))
     }
 
@@ -404,7 +403,7 @@ struct EventFormViewModelTests {
             endTimeZone: timeZone("Europe/Zurich")
         )
         let editData = try original.toEventEditData()
-        let event = makeEvent(editData: editData, alarms: [
+        let draft = makeDraft(editData: editData, alarms: [
             EventAlarm(
                 action: AlarmActionEmail(),
                 trigger: AlarmTriggerRelative(offset: KotlinDuration.rawValue(fromTimeInterval: -3600), relatedTo: .start),
@@ -416,9 +415,8 @@ struct EventFormViewModelTests {
                 id: nil
             )
         ])
-        let draft = EventDraft(event: event, editData: editData)
         let viewModel = EventFormViewModel(
-            editionMode: .editDraft(draft: draft, editingEvent: UIEventDetails(event: event, userEmail: nil))
+            editionMode: .editDraft(draft: draft, editingEvent: .preview)
         )
 
         #expect(viewModel.draft.alarms.count == 2)
@@ -430,37 +428,14 @@ struct EventFormViewModelTests {
         #expect(viewModel.isEdited == false)
     }
 
-    private func makeEvent(editData: EventEditData, alarms: [EventAlarm] = []) -> MultiplatformCalendar.Event {
-        let themedColor = ThemedColor(light: 0, dark: 0)
-        return MultiplatformCalendar.Event(
-            masterEventId: "event",
-            occurrenceId: OccurrenceId.Master(masterId: "event"),
-            calendarId: editData.calendarId,
-            accountId: 1,
-            title: editData.title,
-            description: editData.description_,
-            location: editData.location,
-            status: .confirmed,
-            timeBlocking: editData.timeBlocking,
-            classification: .public,
-            categories: [],
-            meetRoomUrl: nil,
-            attachments: [],
-            timing: editData.timing,
-            lastModified: nil,
+    private func makeDraft(editData: EventEditData, alarms: [EventAlarm] = []) -> EventDraft {
+        EventDraft(
+            editData: editData,
+            calendarId: "0",
             attendees: [],
-            organizer: nil,
-            colors: EventColors(
-                calendarSourceColor: 0,
-                sourceColor: 0,
-                containerColor: 0,
-                onContainerColor: themedColor,
-                containerVariantColor: 0,
-                onContainerVariantColor: themedColor
-            ),
-            canEdit: true,
             alarms: alarms,
-            recurrenceMasterBounds: nil
+            classification: .public,
+            sourceColor: 0
         )
     }
 

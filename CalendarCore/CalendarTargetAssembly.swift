@@ -79,10 +79,8 @@ open class CalendarTargetAssembly: TargetAssembly {
                     calendar: CalendarSettings(
                         databasePath: appGroupPath.realmRootURL.appending(path: "calendars.db").path(),
                         appEnvironment: ApiEnvironment.current.kmpEnvironment,
-                        caldavSettings: .init(
-                            userAgent: UserAgentBuilder().userAgent,
-                            debugInterception: debugInterception(false)
-                        )
+                        networkSettings: .init(userAgent: UserAgentBuilder().userAgent),
+                        caldavSettings: .init(debugInterception: debugInterception(false))
                     ),
                     crashReport: CrashReportService.shared,
                     contacts: ContactsSettings(

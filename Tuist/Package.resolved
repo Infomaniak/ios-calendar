@@ -1,5 +1,5 @@
 {
-  "originHash" : "4cb5aeeebf0b83408ca052db069c67f109ebbf1b7e70954283075df7f60815af",
+  "originHash" : "f920920b92016b1655e0c22d08ecf201ce6d7db0525cb5ac8e5f5d514ad19966",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/multiplatform-calendar",
       "state" : {
-        "revision" : "76490cdfc7c69b2db262aa96135ddf8663ec10e9",
-        "version" : "4.2.0"
+        "revision" : "22cb14fec6a23b03339ee788655a0a222370d162",
+        "version" : "4.3.0"
       }
     },
     {
