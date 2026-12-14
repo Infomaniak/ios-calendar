@@ -125,6 +125,15 @@ final class EventFormViewModel {
         UserDefaults.shared.lastSelectedCalendarId = draft.calendarId
     }
 
+    func generateMeetRoomUrl(calendarId: String) async throws -> String {
+        @InjectService var calendarSDK: CalendarCoreGraph
+        return try await calendarSDK.calendarManager.generateMeetRoom(calendarId: calendarId).url
+    }
+
+    func removeMeetRoom() {
+        draft.meetRoomUrl = nil
+    }
+
     func setRecurrence(_ recurrence: EventRecurrence) {
         if recurrence != .custom {
             draft.customRecurrence = originalDraft.customRecurrence

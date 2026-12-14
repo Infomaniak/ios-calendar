@@ -137,6 +137,7 @@ public struct EventFormView: View {
             }
 
             Section {
+                KMeetRoomRowView(viewModel: viewModel)
                 LocationPickerButton(location: $viewModel.draft.location, request: viewModel.locationAvailabilityRequest)
             }
 

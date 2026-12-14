@@ -32,4 +32,9 @@ public extension CalendarManager {
             Self.logger.error("Failed to download events by range: \(error.localizedDescription)")
         }
     }
+
+    func meetRoom(for draft: EventDraft) async throws -> MeetRoom? {
+        guard let url = draft.meetRoomUrl, !url.isEmpty else { return nil }
+        return try await meetRoomOf(url: url)
+    }
 }
