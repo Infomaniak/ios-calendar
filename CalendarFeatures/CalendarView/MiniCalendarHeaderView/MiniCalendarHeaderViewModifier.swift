@@ -24,8 +24,7 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
 
     @State private var isExpanded = false
     @State private var barItems = [SafeAreaBarItem]()
-    @State private var miniCalendarHeight: CGFloat = 0
-    @State private var barItemsHeight: CGFloat = 0
+    @State private var headerHeight: CGFloat = 0
 
     @Binding var selectedDate: Date
 
@@ -46,62 +45,30 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                 content
                     .safeAreaBar(edge: .top, spacing: 0) {
                         Text(" ")
-                            .frame(height: miniCalendarHeight + barItemsHeight)
+                            .frame(height: headerHeight)
                             .accessibilityHidden(true)
                     }
                     .overlay(alignment: .top) {
-                        VStack(spacing: 0) {
-                            MiniCalendarHeaderContentView(
-                                selectedDate: $selectedDate,
-                                content: headerContent,
-                                pagerScrollSync: pagerScrollSync
-                            )
+                        headerView(fixedVerticalSize: true)
                             .onGeometryChange(for: HeaderLayout.self) { [isExpanded] proxy in
                                 HeaderLayout(isExpanded: isExpanded, height: proxy.size.height)
                             } action: { oldLayout, newLayout in
                                 withAnimation(oldLayout.isExpanded != newLayout.isExpanded ? .default : nil) {
-                                    miniCalendarHeight = newLayout.height
+                                    headerHeight = newLayout.height
                                 }
                             }
-                            .fixedSize(horizontal: false, vertical: true)
-                            .mask {
-                                Rectangle()
-                                    .ignoresSafeArea(edges: .horizontal)
-                            }
-
-                            VStack(spacing: 0) {
-                                barItemsView
-                            }
-                            .onGeometryChange(for: CGFloat.self) { proxy in
-                                proxy.size.height
-                            } action: { newHeight in
-                                barItemsHeight = newHeight
-                            }
-                        }
                     }
             } else {
                 content
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        VStack(spacing: 0) {
-                            MiniCalendarHeaderContentView(
-                                selectedDate: $selectedDate,
-                                content: headerContent,
-                                pagerScrollSync: pagerScrollSync
-                            )
-                            .mask {
-                                Rectangle()
-                                    .ignoresSafeArea(edges: .horizontal)
+                        headerView(fixedVerticalSize: false)
+                            .background(Material.bar)
+                            .onAppear {
+                                let navBarAppearance = UINavigationBarAppearance()
+                                navBarAppearance.shadowImage = nil
+                                navBarAppearance.shadowColor = nil
+                                UINavigationBar.appearance().standardAppearance = navBarAppearance
                             }
-
-                            barItemsView
-                        }
-                        .background(Material.bar)
-                        .onAppear {
-                            let navBarAppearance = UINavigationBarAppearance()
-                            navBarAppearance.shadowImage = nil
-                            navBarAppearance.shadowColor = nil
-                            UINavigationBar.appearance().standardAppearance = navBarAppearance
-                        }
                     }
             }
         }
@@ -143,9 +110,22 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
         }
     }
 
-    private var barItemsView: some View {
-        ForEach(barItems) { item in
-            item.content
+    private func headerView(fixedVerticalSize: Bool) -> some View {
+        VStack(spacing: 0) {
+            MiniCalendarHeaderContentView(
+                selectedDate: $selectedDate,
+                content: headerContent,
+                pagerScrollSync: pagerScrollSync
+            )
+            .fixedSize(horizontal: false, vertical: fixedVerticalSize)
+            .mask {
+                Rectangle()
+                    .ignoresSafeArea(edges: .horizontal)
+            }
+
+            ForEach(barItems) { item in
+                item.content
+            }
         }
     }
 
