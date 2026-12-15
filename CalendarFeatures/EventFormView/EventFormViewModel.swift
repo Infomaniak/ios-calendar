@@ -47,7 +47,7 @@ final class EventFormViewModel {
     }
 
     enum EditFormAction {
-        case new(duplicatedOccurrenceId: String?)
+        case new
         case editDraft(occurrenceId: String, scope: RecurrenceScope)
     }
 
@@ -100,7 +100,7 @@ final class EventFormViewModel {
         case .new(let selectedDate):
             draft = EventDraft.new(selectedDate: selectedDate)
             originalDraft = draft
-        case .prefilled(let prefilledDraft, _):
+        case .prefilled(let prefilledDraft):
             draft = prefilledDraft
             originalDraft = EventDraft(
                 calendarId: prefilledDraft.calendarId,
@@ -120,8 +120,8 @@ final class EventFormViewModel {
 
     func saveEvent(action: EditFormAction) async throws {
         switch action {
-        case .new(let duplicatedOccurrenceId):
-            try await CreateEventUseCase().execute(draft: draft, duplicatedOccurrenceId: duplicatedOccurrenceId)
+        case .new:
+            try await CreateEventUseCase().execute(draft: draft)
         case .editDraft(let occurrenceId, let scope):
             try await UpdateEventUseCase().execute(
                 occurrenceId: occurrenceId,
@@ -342,23 +342,7 @@ final class EventFormViewModel {
 
         if let currentUser = currentUser(in: calendarAccounts), let organizer = draft.organizer,
            organizer.email != currentUser.email.lowercased() {
-            replaceOrganizer(with: Organizer(user: currentUser))
-        }
-    }
-
-    private func replaceOrganizer(with newOrganizer: Organizer) {
-        guard let previousOrganizer = draft.organizer else { return }
-
-        let previousEmail = previousOrganizer.email.lowercased()
-        let newEmail = newOrganizer.email.lowercased()
-
-        guard previousEmail != newEmail else { return }
-
-        draft.organizer = newOrganizer
-
-        if !draft.attendees.contains(where: { $0.email.lowercased() == newEmail }),
-           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail }) {
-            draft.attendees[organizerIndex] = Attendee(organizer: newOrganizer)
+            draft.replaceOrganizer(with: Organizer(user: currentUser))
         }
     }
 }

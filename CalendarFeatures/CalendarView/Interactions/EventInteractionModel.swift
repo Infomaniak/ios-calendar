@@ -431,17 +431,12 @@ final class EventInteractionModel {
     }
 
     func duplicate(_ event: UIEventSummary) {
+        let calendarId = event.canEdit ? nil : getDefaultWritableCalendar()?.id
         Task {
             do {
-                @InjectService var calendarSDK: CalendarCoreGraph
-                let (occurrence, editData) = try await calendarSDK.calendarManager
-                    .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
-                presentedForm = .prefilled(
-                    draft: EventDraft(event: occurrence, editData: editData),
-                    duplicatedOccurrenceId: event.occurrenceId
-                )
+                try await DuplicateEventUseCase().execute(occurrenceId: event.occurrenceId, calendarId: calendarId)
             } catch {
-                Logger.view.error("Failed to load event to duplicate: \(error.localizedDescription)")
+                Logger.view.error("Failed to duplicate event: \(error.localizedDescription)")
                 alert = EventInteractionAlert(
                     title: CalendarResourcesStrings.createEventTitle,
                     message: error.localizedDescription
