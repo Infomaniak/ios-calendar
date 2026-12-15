@@ -245,7 +245,7 @@ public struct EventFormView: View {
         .task(id: viewModel.selectedCalendar?.id) {
             await viewModel.didChangeCalendar(calendarAccounts: calendarAccounts)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text(viewModel.editionMode.navigationTitle))
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
