@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarMainView
 import CalendarOnboardingView
@@ -23,9 +24,24 @@ import CalendarPreloadingView
 import SwiftUI
 
 public struct RootView: View {
+    @AppStorage(UserDefaults.shared.key(.firstWeekday), store: .shared)
+    private var firstWeekday = DefaultPreferences.firstWeekday
+    @AppStorage(UserDefaults.shared.key(.customTimeZoneIdentifier), store: .shared)
+    private var customTimeZoneIdentifier: String?
+
     @Environment(RootViewState.self) private var rootViewState
 
     @State private var mainViewState = MainViewState()
+
+    private var calendar: Calendar {
+        var calendar = Calendar.autoupdatingCurrent
+        calendar.firstWeekday = firstWeekday
+        if let customTimeZoneIdentifier,
+           let customTimeZone = TimeZone(identifier: customTimeZoneIdentifier) {
+            calendar.timeZone = customTimeZone
+        }
+        return calendar
+    }
 
     public init() {}
 
@@ -42,6 +58,8 @@ public struct RootView: View {
                 PreloadingView()
             }
         }
+        .environment(\.calendar, calendar)
+        .environment(\.timeZone, calendar.timeZone)
     }
 }
 
