@@ -82,8 +82,13 @@ final class EventInteractionModel {
     private static let hoverExitDelay = Duration.milliseconds(120)
 
     private(set) var placeholder: EventPlaceholder?
-    private(set) var movingOccurrenceId: String?
-    private(set) var isMovingAllDayEvent = false
+    private struct MoveSession {
+        let event: UIEventSummary
+        var grabOffset: TimeInterval?
+        var grabDayOffset: Int?
+    }
+
+    private var moveSession: MoveSession?
     private(set) var isCommittingMove = false
 
     var presentedForm: EditionMode?
@@ -100,12 +105,18 @@ final class EventInteractionModel {
     @ObservationIgnored private let moveEvent: EventMover
     @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
 
-    @ObservationIgnored private var grabOffset: TimeInterval?
-    @ObservationIgnored private var grabDayOffset: Int?
     @ObservationIgnored private var hoverExitTask: Task<Void, Never>?
 
+    var movingOccurrenceId: String? {
+        return moveSession?.event.occurrenceId
+    }
+
+    var isMovingAllDayEvent: Bool {
+        return moveSession?.event.isAllDay == true
+    }
+
     var isMoving: Bool {
-        return movingOccurrenceId != nil
+        return moveSession != nil
     }
 
     init(moveEvent: @escaping EventMover = { change, occurrenceId, scope, calendar in
@@ -179,10 +190,7 @@ final class EventInteractionModel {
 
         hoverExitTask?.cancel()
         if movingOccurrenceId != event.occurrenceId {
-            movingOccurrenceId = event.occurrenceId
-            isMovingAllDayEvent = event.isAllDay
-            grabOffset = nil
-            grabDayOffset = nil
+            moveSession = MoveSession(event: event)
         }
 
         let movedPlaceholder: EventPlaceholder
@@ -195,22 +203,29 @@ final class EventInteractionModel {
                 end: start.addingTimeInterval(UserDefaults.shared.defaultEventDuration.timeInterval)
             )
         } else if area == .timeline {
-            if grabOffset == nil {
+            if moveSession?.grabOffset == nil {
                 let isSourceDay = calendar.isDate(event.displayStartDate, inSameDayAs: day)
                 let offset = proposedStart.timeIntervalSince(event.displayStartDate)
-                grabOffset = isSourceDay ? min(max(offset, 0), event.displayEndDate.timeIntervalSince(event.displayStartDate)) : 0
+                moveSession?.grabOffset = isSourceDay ? min(
+                    max(offset, 0),
+                    event.displayEndDate.timeIntervalSince(event.displayStartDate)
+                ) : 0
             }
-            let sliceStart = Self.snappedStart(proposedStart.addingTimeInterval(-(grabOffset ?? 0)), in: day, calendar: calendar)
+            let sliceStart = Self.snappedStart(
+                proposedStart.addingTimeInterval(-(moveSession?.grabOffset ?? 0)),
+                in: day,
+                calendar: calendar
+            )
             let start = sliceStart.addingTimeInterval(-event.displayStartDate.timeIntervalSince(event.startDate))
             movedPlaceholder = EventPlaceholder(moving: event, to: start, calendar: calendar)
         } else {
             let hoveredDayOffset = calendar.numberOfDays(from: event.displayStartDate, to: day)
-            if grabDayOffset == nil {
+            if moveSession?.grabDayOffset == nil {
                 let isSourceDay = calendar.startOfDay(for: day) >= calendar.startOfDay(for: event.displayStartDate)
                     && calendar.startOfDay(for: day) < event.displayEndDate
-                grabDayOffset = isSourceDay ? hoveredDayOffset : 0
+                moveSession?.grabDayOffset = isSourceDay ? hoveredDayOffset : 0
             }
-            let start = EventMoveOffset(days: hoveredDayOffset - (grabDayOffset ?? 0))
+            let start = EventMoveOffset(days: hoveredDayOffset - (moveSession?.grabDayOffset ?? 0))
                 .apply(to: event.startDate, calendar: calendar)
             movedPlaceholder = EventPlaceholder(moving: event, to: start, calendar: calendar)
         }
@@ -338,10 +353,7 @@ final class EventInteractionModel {
     private func clearMove() {
         hoverExitTask?.cancel()
         isCommittingMove = false
-        movingOccurrenceId = nil
-        isMovingAllDayEvent = false
-        grabOffset = nil
-        grabDayOffset = nil
+        moveSession = nil
         if case .move = placeholder?.kind {
             placeholder = nil
         }

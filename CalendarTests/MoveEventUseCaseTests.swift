@@ -16,12 +16,52 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+@testable import CalendarCalendarView
 @testable import CalendarCore
+import CalendarCoreUI
 import Foundation
 import MultiplatformCalendar
 import Testing
 
 struct MoveEventUseCaseTests {
+    @Test(arguments: [(3, 28, 1, 5400), (3, 28, 2, 1800), (10, 24, 1, 10800), (3, 28, 1, 93600)])
+    func timedMovesPreserveDurationAndMatchPreview(month: Int, day: Int, hour: Int, duration: Int) throws {
+        let calendar = try makeCalendar(timeZone: "Europe/Zurich")
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: 30)))
+        let end = start.addingTimeInterval(TimeInterval(duration))
+        let target = try #require(calendar.date(byAdding: .day, value: 1, to: start))
+        var draft = EventDraft(
+            calendarId: "calendar-id",
+            startDate: start,
+            startTimeZone: calendar.timeZone,
+            endDate: end,
+            endTimeZone: calendar.timeZone
+        )
+        let original = try draft.toEventEditData()
+        var preview = EventPlaceholder(creationWithColors: .preview, isAllDay: false, start: start, end: end)
+
+        preview.move(to: target, calendar: calendar)
+        draft.move(by: EventMoveOffset(days: 1), calendar: calendar)
+        let saved = try original.replacingBounds(with: draft)
+
+        #expect(draft.startDate == target)
+        #expect(draft.endDate.timeIntervalSince(draft.startDate) == TimeInterval(duration))
+        #expect(saved.timing.startInstantLocal().toNSDate() == preview.start)
+        #expect(saved.timing.endInstantLocal().toNSDate() == preview.end)
+    }
+
+    @Test
+    func replacingBoundsRejectsAnEndBeforeTheStart() throws {
+        let start = Date(timeIntervalSince1970: 1000)
+        var draft = EventDraft(calendarId: "calendar-id", startDate: start, endDate: start.addingTimeInterval(3600))
+        let original = try draft.toEventEditData()
+        draft.endDate = start.addingTimeInterval(-1800)
+
+        #expect(throws: EventDraftValidator.ValidationError.invalidDates) {
+            try original.replacingBounds(with: draft)
+        }
+    }
+
     @Test
     func replacingBoundsKeepsEveryOtherStoredField() throws {
         let startDate = Date(timeIntervalSince1970: 1000)
@@ -168,12 +208,23 @@ struct MoveEventUseCaseTests {
             meetRoom: stored.meetRoom
         )
 
+        var duplicateDraft = draft
+        duplicateDraft.calendarId = "destination-calendar"
+        let organizer = Organizer(email: "new@example.com", displayName: "New organizer", contact: nil)
+        duplicateDraft.organizer = organizer
+        let duplicated = try duplicateDraft.toEventEditData(preserving: original)
+
         draft.move(by: EventMoveOffset(days: 1), calendar: calendar)
         let moved = try original.replacingBounds(with: draft)
 
         #expect(moved.timing.recurrenceRule == rule)
         #expect(moved.timing.rDates.first as? IcalDateValueFloating == rDate)
         #expect(moved.timing.startInstantLocal().toNSDate() == draft.startDate)
+
+        #expect(duplicated.timing.recurrenceRule == rule)
+        #expect(duplicated.timing.rDates.first as? IcalDateValueFloating == rDate)
+        #expect("\(duplicated.calendarId)" == "destination-calendar")
+        #expect(duplicated.organizer == organizer)
     }
 
     private func makeRule(freq: Frequency, interval: Int32 = 1, byMonthDay: [Int32] = []) -> RecurrenceRule {

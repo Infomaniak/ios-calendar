@@ -20,46 +20,41 @@ import CalendarCoreUI
 import CalendarEventDetailsView
 import SwiftUI
 
-extension EnvironmentValues {
-    @Entry var eventDetailsSourceId: UUID?
-}
-
 struct EventDetailsPopoverButton<Label: View>: View {
-    @Environment(\.eventDetailsSourceId) private var inheritedSourceId
     @Environment(MainViewState.self) private var mainViewState
 
-    @State private var ownSourceId = UUID()
+    @State private var isPresenting = false
 
     let event: UIEventSummary
+    var hasContextMenu = false
     @ViewBuilder let label: Label
-
-    private var sourceId: UUID {
-        return inheritedSourceId ?? ownSourceId
-    }
-
-    private var isPresented: Bool {
-        return mainViewState.presentedEventSourceId == sourceId && mainViewState.presentedEvent?.id == event.id
-    }
 
     private var presentedEvent: Binding<UIEventSummary?> {
         return Binding(
             get: {
-                isPresented ? event : nil
+                isPresenting && mainViewState.presentedEvent?.id == event.id ? event : nil
             },
             set: { newValue in
-                if newValue == nil && isPresented {
+                guard newValue == nil, isPresenting else { return }
+                isPresenting = false
+                if mainViewState.presentedEvent?.id == event.id {
                     mainViewState.presentedEvent = nil
-                    mainViewState.presentedEventSourceId = nil
                 }
             }
         )
     }
 
     var body: some View {
-        Button {
-            mainViewState.presentedEvent = event
-            mainViewState.presentedEventSourceId = sourceId
-        } label: {
+        if hasContextMenu {
+            popoverButton
+                .eventContextMenu(event, onOpen: present)
+        } else {
+            popoverButton
+        }
+    }
+
+    private var popoverButton: some View {
+        Button(action: present) {
             label
         }
         .buttonStyle(.plain)
@@ -67,5 +62,15 @@ struct EventDetailsPopoverButton<Label: View>: View {
             OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
                 .selfSizingPopover(idealWidth: 400)
         }
+        .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
+            if newId != event.id {
+                isPresenting = false
+            }
+        }
+    }
+
+    private func present() {
+        isPresenting = true
+        mainViewState.presentedEvent = event
     }
 }

@@ -58,17 +58,13 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     }
 
     init(moving event: UIEventSummary, to start: Date, calendar: Foundation.Calendar) {
+        let schedule = EventSchedule(isAllDay: event.isAllDay, startDate: event.startDate, endDate: event.endDate)
+            .moved(to: start, calendar: calendar)
         self.init(
             moving: event,
             isAllDay: event.isAllDay,
-            start: start,
-            end: Self.end(
-                movingFrom: event.startDate,
-                to: start,
-                endingAt: event.endDate,
-                isAllDay: event.isAllDay,
-                calendar: calendar
-            )
+            start: schedule.startDate,
+            end: schedule.endDate
         )
     }
 
@@ -93,23 +89,9 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     }
 
     mutating func move(to newStart: Date, calendar: Foundation.Calendar) {
-        end = Self.end(movingFrom: start, to: newStart, endingAt: end, isAllDay: isAllDay, calendar: calendar)
-        start = newStart
-    }
-
-    private static func end(
-        movingFrom start: Date,
-        to newStart: Date,
-        endingAt end: Date,
-        isAllDay: Bool,
-        calendar: Foundation.Calendar
-    ) -> Date {
-        let elapsed = newStart.addingTimeInterval(end.timeIntervalSince(start))
-        let days = calendar.numberOfDays(from: start, to: end)
-        guard isAllDay, let allDayEnd = calendar.date(byAdding: .day, value: days, to: newStart) else {
-            return elapsed
-        }
-
-        return allDayEnd
+        let schedule = EventSchedule(isAllDay: isAllDay, startDate: start, endDate: end)
+            .moved(to: newStart, calendar: calendar)
+        start = schedule.startDate
+        end = schedule.endDate
     }
 }

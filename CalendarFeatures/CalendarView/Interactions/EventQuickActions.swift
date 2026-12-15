@@ -18,23 +18,18 @@
 
 import CalendarCore
 import CalendarCoreUI
-import CalendarEventDetailsView
 import CalendarResources
 import DesignSystem
 import ESDSSymbols
 import SwiftUI
 
 extension View {
-    func eventQuickActions(_ event: UIEventSummary) -> some View {
-        eventDraggable(event).eventContextMenu(event)
-    }
-
     func eventDraggable(_ event: UIEventSummary) -> some View {
         modifier(EventDragSourceModifier(event: event))
     }
 
-    func eventContextMenu(_ event: UIEventSummary) -> some View {
-        modifier(EventContextMenuModifier(event: event))
+    func eventContextMenu(_ event: UIEventSummary, onOpen: @escaping () -> Void) -> some View {
+        modifier(EventContextMenuModifier(event: event, onOpen: onOpen))
     }
 }
 
@@ -88,16 +83,14 @@ private struct EventDragSourceModifier: ViewModifier {
 }
 
 private struct EventContextMenuModifier: ViewModifier {
-    @State private var sourceId = UUID()
-
     let event: UIEventSummary
+    let onOpen: () -> Void
 
     func body(content: Content) -> some View {
         content
-            .environment(\.eventDetailsSourceId, sourceId)
             .contentShape(.contextMenuPreview, .rect(cornerRadius: IKRadius.medium))
             .contextMenu {
-                EventQuickActionsMenu(event: event, sourceId: sourceId)
+                EventQuickActionsMenu(event: event, onOpen: onOpen)
             } preview: {
                 EventPreviewCardView(event: event, style: .contextMenu)
             }
@@ -107,18 +100,14 @@ private struct EventContextMenuModifier: ViewModifier {
 struct EventQuickActionsMenu: View {
     @Environment(\.calendarAccounts) private var calendarAccounts
 
-    @Environment(MainViewState.self) private var mainViewState
     @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
-    let sourceId: UUID
+    let onOpen: () -> Void
 
     var body: some View {
         Section {
-            Button {
-                mainViewState.presentedEvent = event
-                mainViewState.presentedEventSourceId = sourceId
-            } label: {
+            Button(action: onOpen) {
                 Label(CalendarResourcesStrings.openTitle, symbol: .eye)
             }
 

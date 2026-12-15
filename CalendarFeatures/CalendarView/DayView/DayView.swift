@@ -77,14 +77,14 @@ struct DayContentView: View {
                 onCoveredIndicesChange: onCoveredIndicesChange
             ) {
                 ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                    EventDetailsPopoverButton(event: event) {
+                    EventDetailsPopoverButton(event: event, hasContextMenu: true) {
                         DayEventView(
                             event: event,
                             pointsPerHour: geometry.pointsPerHour,
                             maxVisibleHeight: coveredTextHeights[index]
                         )
                     }
-                    .eventQuickActions(event)
+                    .eventDraggable(event)
                     .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }

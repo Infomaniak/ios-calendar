@@ -18,7 +18,6 @@
 
 import InfomaniakDI
 import MultiplatformCalendar
-import WidgetKit
 
 public struct DuplicateEventUseCase: Sendable {
     public init() {}
@@ -42,16 +41,6 @@ public struct DuplicateEventUseCase: Sendable {
             draft.replaceOrganizer(with: Organizer(user: user))
         }
 
-        let errors = EventDraftValidator().validate(draft)
-        guard errors.isEmpty else {
-            throw EventDraftValidator.ValidationErrors(errors: errors)
-        }
-
-        let meetRoom = try await calendarSDK.calendarManager.meetRoom(for: draft)
-        try await calendarSDK.calendarManager.createEvent(
-            data: draft.toEventEditData(preservingTiming: originalData.timing, meetRoom: meetRoom)
-        )
-
-        WidgetCenter.shared.reloadAllTimelines()
+        try await CreateEventUseCase().execute(draft: draft, preserving: originalData)
     }
 }

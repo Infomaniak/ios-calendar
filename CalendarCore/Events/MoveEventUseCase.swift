@@ -56,6 +56,17 @@ public struct EventSchedule: Equatable, Hashable, Sendable {
         self.startDate = startDate
         self.endDate = endDate
     }
+
+    public func moved(to start: Date, calendar: Foundation.Calendar) -> EventSchedule {
+        let end: Date
+        if isAllDay {
+            let days = calendar.numberOfDays(from: startDate, to: endDate)
+            end = calendar.date(byAdding: .day, value: days, to: start) ?? start
+        } else {
+            end = start.addingTimeInterval(endDate.timeIntervalSince(startDate))
+        }
+        return EventSchedule(isAllDay: isAllDay, startDate: start, endDate: end)
+    }
 }
 
 public struct EventMoveResult: Equatable, Sendable {
@@ -106,8 +117,9 @@ public struct MoveEventUseCase: Sendable {
 
 extension EventDraft {
     mutating func move(by offset: EventMoveOffset, calendar: Foundation.Calendar) {
-        startDate = offset.apply(to: startDate, calendar: allDay ? Self.calendar(in: startTimeZone) : calendar)
-        endDate = offset.apply(to: endDate, calendar: allDay ? Self.calendar(in: endTimeZone) : calendar)
+        let schedule = schedule(in: calendar)
+        let start = offset.apply(to: schedule.startDate, calendar: calendar)
+        reschedule(schedule.moved(to: start, calendar: calendar), calendar: calendar)
     }
 
     mutating func reschedule(_ schedule: EventSchedule, calendar: Foundation.Calendar) {
@@ -155,8 +167,10 @@ private extension Foundation.Calendar {
 }
 
 extension EventEditData {
-    /// Moves the event to the dates of `draft`, keeping its recurrence and every other stored field untouched.
     func replacingBounds(with draft: EventDraft) throws -> EventEditData {
+        guard draft.endDate >= draft.startDate else {
+            throw EventDraftValidator.ValidationError.invalidDates
+        }
         return try doCopy(
             title: title,
             timing: timing.doCopy(

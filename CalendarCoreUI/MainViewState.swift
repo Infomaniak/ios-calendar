@@ -28,7 +28,6 @@ public struct TodayScrollRequest: Equatable, Sendable {
 public final class MainViewState {
     public var selectedDate: Date
     public var presentedEvent: UIEventSummary?
-    public var presentedEventSourceId: UUID?
 
     public var isShowingEventCreation = false
 

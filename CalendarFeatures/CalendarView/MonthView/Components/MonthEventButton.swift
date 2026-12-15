@@ -23,7 +23,7 @@ struct MonthEventButton: View {
     let event: UIEventSummary
 
     var body: some View {
-        EventDetailsPopoverButton(event: event) {
+        EventDetailsPopoverButton(event: event, hasContextMenu: true) {
             Text(event.displayTitle)
                 .font(.caption.bold())
                 .fixedSize(horizontal: true, vertical: false)

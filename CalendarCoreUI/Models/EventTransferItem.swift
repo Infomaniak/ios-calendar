@@ -27,11 +27,7 @@ public extension UTType {
     static let ics = UTType(filenameExtension: "ics", conformingTo: .data) ?? .data
 }
 
-public struct EventTransferItem: Codable, Hashable, Identifiable, Sendable {
-    public var id: String {
-        return occurrenceId
-    }
-
+public struct EventTransferItem: Codable, Sendable {
     public let occurrenceId: String
     public let title: String
     public let location: String?
