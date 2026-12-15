@@ -27,9 +27,9 @@ public struct UIEventAlarm: Identifiable, Sendable, Hashable {
 }
 
 public extension UIEventAlarm {
-    init(eventAlarm: MultiplatformCalendar.EventAlarm) {
+    init(eventAlarm: MultiplatformCalendar.EventAlarm, isAllDay: Bool) {
         id = eventAlarm.id?.value ?? UUID().uuidString
-        label = UIAlarmTrigger(alarmTrigger: eventAlarm.trigger).label
+        label = UIAlarmTrigger(alarmTrigger: eventAlarm.trigger).label(isAllDay: isAllDay)
         action = UIAlarmAction(alarmAction: eventAlarm.action)
     }
 }

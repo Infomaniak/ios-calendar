@@ -223,6 +223,74 @@ public enum AlarmOffset: CaseIterable, Identifiable, Hashable, Sendable {
     }
 }
 
+public enum AllDayAlarmOffset: CaseIterable, Identifiable, Hashable, Sendable {
+    public static let defaultSecondsFromMidnight: TimeInterval = 9 * 3600
+
+    case sameDay
+    case oneDayBefore
+    case twoDaysBefore
+    case oneWeekBefore
+
+    public var id: Self {
+        self
+    }
+
+    public var daysBefore: Int {
+        switch self {
+        case .sameDay:
+            return 0
+        case .oneDayBefore:
+            return 1
+        case .twoDaysBefore:
+            return 2
+        case .oneWeekBefore:
+            return 7
+        }
+    }
+
+    public var trigger: UIAlarmTrigger {
+        .allDay(daysBefore: daysBefore, secondsFromMidnight: Self.defaultSecondsFromMidnight)
+    }
+
+    public init?(trigger: UIAlarmTrigger) {
+        guard let preset = Self.allCases.first(where: { $0.trigger == trigger }) else { return nil }
+        self = preset
+    }
+}
+
+public struct AllDayAlarmTime: Hashable, Sendable {
+    public let daysBefore: Int
+    public let secondsFromMidnight: TimeInterval
+
+    public init(daysBefore: Int, secondsFromMidnight: TimeInterval) {
+        self.daysBefore = daysBefore
+        self.secondsFromMidnight = secondsFromMidnight
+    }
+}
+
+public extension UIAlarmTrigger {
+    private static let secondsInDay: TimeInterval = 86400
+
+    static func allDay(daysBefore: Int, secondsFromMidnight: TimeInterval) -> UIAlarmTrigger {
+        .relative(offset: secondsFromMidnight - Double(daysBefore) * secondsInDay, relatedTo: .start)
+    }
+
+    var allDayTime: AllDayAlarmTime? {
+        guard case .relative(let offset, .start) = self,
+              offset.isFinite,
+              offset < Self.secondsInDay
+        else {
+            return nil
+        }
+
+        let daysBefore = max(Int((-offset / Self.secondsInDay).rounded(.up)), 0)
+        return AllDayAlarmTime(
+            daysBefore: daysBefore,
+            secondsFromMidnight: offset + Double(daysBefore) * Self.secondsInDay
+        )
+    }
+}
+
 public extension UIAlarmAction {
     init(alarmAction: any AlarmAction) {
         switch onEnum(of: alarmAction) {
@@ -239,10 +307,14 @@ public extension UIAlarmAction {
 
     var sdkValue: any AlarmAction {
         switch self {
-        case .display: return AlarmActionDisplay()
-        case .audio: return AlarmActionAudio()
-        case .email: return AlarmActionEmail()
-        case .unknown(let raw): return AlarmActionUnknown(raw: raw)
+        case .display:
+            return AlarmActionDisplay()
+        case .audio:
+            return AlarmActionAudio()
+        case .email:
+            return AlarmActionEmail()
+        case .unknown(let raw):
+            return AlarmActionUnknown(raw: raw)
         }
     }
 }
