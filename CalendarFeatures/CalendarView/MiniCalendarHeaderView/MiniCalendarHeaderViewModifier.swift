@@ -45,11 +45,9 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
             if #available(iOS 26.0, *) {
                 content
                     .safeAreaBar(edge: .top, spacing: 0) {
-                        Text("X")
-                            .foregroundStyle(.clear)
+                        Text(" ")
                             .frame(height: miniCalendarHeight + barItemsHeight)
                             .accessibilityHidden(true)
-                            .allowsHitTesting(false)
                     }
                     .overlay(alignment: .top) {
                         VStack(spacing: 0) {
