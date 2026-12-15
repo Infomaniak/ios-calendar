@@ -31,9 +31,7 @@ public struct CreateEventUseCase: Sendable {
 
         @InjectService var calendarSDK: CalendarCoreGraph
         let meetRoom = try await calendarSDK.calendarManager.meetRoom(for: draft)
-        try await calendarSDK.calendarManager.createEvent(
-            data: draft.toEventEditData(meetRoom: meetRoom)
-        )
+        try await calendarSDK.calendarManager.createEvent(data: draft.toEventEditData(meetRoom: meetRoom))
 
         WidgetCenter.shared.reloadAllTimelines()
     }

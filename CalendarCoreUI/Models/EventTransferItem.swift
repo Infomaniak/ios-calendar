@@ -28,16 +28,16 @@ public extension UTType {
 }
 
 public struct EventTransferItem: Codable, Hashable, Identifiable, Sendable {
+    public var id: String {
+        return occurrenceId
+    }
+
     public let occurrenceId: String
     public let title: String
     public let location: String?
     public let startDate: Date
     public let endDate: Date
     public let isAllDay: Bool
-
-    public var id: String {
-        return occurrenceId
-    }
 
     public var plainTextDescription: String {
         let dates: String

@@ -68,52 +68,37 @@ public struct EventMoveResult: Equatable, Sendable {
     }
 }
 
+public enum EventMoveChange: Hashable, Sendable {
+    case offset(EventMoveOffset)
+    case schedule(EventSchedule)
+}
+
 public struct MoveEventUseCase: Sendable {
     public init() {}
 
     @discardableResult
     public func execute(
         occurrenceId: String,
-        offset: EventMoveOffset,
+        change: EventMoveChange,
         scope: RecurrenceScope,
         calendar: Foundation.Calendar = .current
-    ) async throws -> EventMoveResult {
-        return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
-            draft.move(by: offset, calendar: calendar)
-        }
-    }
-
-    @discardableResult
-    public func execute(
-        occurrenceId: String,
-        schedule: EventSchedule,
-        scope: RecurrenceScope,
-        calendar: Foundation.Calendar = .current
-    ) async throws -> EventMoveResult {
-        return try await update(occurrenceId: occurrenceId, scope: scope, calendar: calendar) { draft in
-            draft.reschedule(schedule, calendar: calendar)
-        }
-    }
-
-    @discardableResult
-    private func update(
-        occurrenceId: String,
-        scope: RecurrenceScope,
-        calendar: Foundation.Calendar,
-        change: (inout EventDraft) -> Void
     ) async throws -> EventMoveResult {
         @InjectService var calendarSDK: CalendarCoreGraph
         let (occurrence, editData) = try await calendarSDK.calendarManager.getOccurrenceAndEditData(occurrenceId: occurrenceId)
 
         var draft = EventDraft(event: occurrence, editData: editData)
         let previousSchedule = draft.schedule(in: calendar)
-        change(&draft)
-        draft.anchorCustomRecurrence(editData.timing.recurrenceRule)
+        switch change {
+        case .offset(let offset):
+            draft.move(by: offset, calendar: calendar)
+        case .schedule(let schedule):
+            draft.reschedule(schedule, calendar: calendar)
+        }
 
         try await calendarSDK.calendarManager.updateEvent(
             occurrence: occurrence,
             scope: scope,
-            data: editData.replacingTiming(with: draft)
+            data: editData.replacingBounds(with: draft)
         )
         return EventMoveResult(previousSchedule: previousSchedule, newSchedule: draft.schedule(in: calendar))
     }
@@ -152,11 +137,6 @@ extension EventDraft {
             endDate: calendar.startOfSameDay(as: endDate, in: Self.calendar(in: endTimeZone))
         )
     }
-
-    mutating func anchorCustomRecurrence(_ rule: RecurrenceRule?) {
-        guard recurrence == .custom, let rule else { return }
-        customRecurrence = CustomRecurrence(rule: rule, startDate: startDate, calendar: recurrenceCalendar)
-    }
 }
 
 private extension EventDraft {
@@ -175,10 +155,16 @@ private extension Foundation.Calendar {
 }
 
 extension EventEditData {
-    func replacingTiming(with draft: EventDraft) throws -> EventEditData {
+    /// Moves the event to the dates of `draft`, keeping its recurrence and every other stored field untouched.
+    func replacingBounds(with draft: EventDraft) throws -> EventEditData {
         return try doCopy(
             title: title,
-            timing: draft.sdkTiming(preserving: timing),
+            timing: timing.doCopy(
+                bounds: draft.sdkTiming().bounds,
+                recurrenceRule: timing.recurrenceRule,
+                rDates: timing.rDates,
+                exDates: timing.exDates
+            ),
             location: location,
             description: description_,
             timeBlocking: timeBlocking,

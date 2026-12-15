@@ -44,6 +44,7 @@ public extension CalendarManager {
         guard let occurrence = try await getOccurrence(occurrenceId: id),
               let editData = try await getEditData(occurrenceId: id)
         else { throw CalendarError.eventOccurrenceNotFound }
+
         return (occurrence, editData)
     }
 

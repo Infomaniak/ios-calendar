@@ -32,11 +32,6 @@ enum EventDropArea {
     case month
 }
 
-enum EventMoveChange: Hashable {
-    case offset(EventMoveOffset)
-    case schedule(EventSchedule)
-}
-
 struct PendingEventMove: Identifiable {
     var id: String {
         event.id
@@ -113,7 +108,9 @@ final class EventInteractionModel {
         return movingOccurrenceId != nil
     }
 
-    init(moveEvent: @escaping EventMover = EventInteractionModel.moveWithUseCase) {
+    init(moveEvent: @escaping EventMover = { change, occurrenceId, scope, calendar in
+        try await MoveEventUseCase().execute(occurrenceId: occurrenceId, change: change, scope: scope, calendar: calendar)
+    }) {
         self.moveEvent = moveEvent
     }
 
@@ -299,30 +296,6 @@ final class EventInteractionModel {
             }
 
             clearMove()
-        }
-    }
-
-    static func moveWithUseCase(
-        _ change: EventMoveChange,
-        occurrenceId: String,
-        scope: RecurrenceScope,
-        calendar: Foundation.Calendar
-    ) async throws -> EventMoveResult {
-        switch change {
-        case .offset(let offset):
-            return try await MoveEventUseCase().execute(
-                occurrenceId: occurrenceId,
-                offset: offset,
-                scope: scope,
-                calendar: calendar
-            )
-        case .schedule(let schedule):
-            return try await MoveEventUseCase().execute(
-                occurrenceId: occurrenceId,
-                schedule: schedule,
-                scope: scope,
-                calendar: calendar
-            )
         }
     }
 

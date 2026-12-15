@@ -23,7 +23,7 @@ import Testing
 
 struct MoveEventUseCaseTests {
     @Test
-    func replacingTimingKeepsEveryOtherStoredField() throws {
+    func replacingBoundsKeepsEveryOtherStoredField() throws {
         let startDate = Date(timeIntervalSince1970: 1000)
         var draft = EventDraft(
             calendarId: "calendar-id",
@@ -54,7 +54,7 @@ struct MoveEventUseCaseTests {
         draft.startDate = startDate.addingTimeInterval(86400)
         draft.endDate = startDate.addingTimeInterval(86400 + 3600)
         draft.alarms = []
-        let moved = try stored.replacingTiming(with: draft)
+        let moved = try stored.replacingBounds(with: draft)
 
         #expect(moved.timing.startInstantLocal().toNSDate() == draft.startDate)
         #expect(moved.timing.endInstantLocal().toNSDate() == draft.endDate)
@@ -138,23 +138,42 @@ struct MoveEventUseCaseTests {
         calendar.timeZone = .current
         let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18, hour: 10)))
         var draft = EventDraft(
+            calendarId: "calendar-id",
             startDate: monday,
             endDate: monday.addingTimeInterval(3600),
             recurrence: .custom
         )
         draft.customRecurrence = CustomRecurrence(rule: rule, startDate: monday, calendar: draft.recurrenceCalendar)
-        let originalTiming = try draft.sdkTiming().doCopy(
-            bounds: draft.sdkTiming().bounds,
-            recurrenceRule: rule,
-            rDates: [],
-            exDates: []
+        let rDate = IcalDateValueFloating(
+            localDateTime: LocalDateTime(year: 2027, month: 1, day: 21, hour: 10, minute: 0, second: 0, nanosecond: 0)
+        )
+        let stored = try draft.toEventEditData()
+        let original = stored.doCopy(
+            title: stored.title,
+            timing: stored.timing.doCopy(
+                bounds: stored.timing.bounds,
+                recurrenceRule: rule,
+                rDates: [rDate],
+                exDates: []
+            ),
+            location: stored.location,
+            description: stored.description_,
+            timeBlocking: stored.timeBlocking,
+            classification: stored.classification,
+            calendarId: stored.calendarId,
+            eventColor: stored.eventColor,
+            alarms: stored.alarms,
+            attendees: stored.attendees,
+            organizer: stored.organizer,
+            meetRoom: stored.meetRoom
         )
 
-        draft.startDate = try #require(calendar.date(byAdding: .day, value: 1, to: draft.startDate))
-        draft.endDate = try #require(calendar.date(byAdding: .day, value: 1, to: draft.endDate))
-        draft.anchorCustomRecurrence(rule)
+        draft.move(by: EventMoveOffset(days: 1), calendar: calendar)
+        let moved = try original.replacingBounds(with: draft)
 
-        #expect(try draft.sdkTiming(preserving: originalTiming).recurrenceRule == rule)
+        #expect(moved.timing.recurrenceRule == rule)
+        #expect(moved.timing.rDates.first as? IcalDateValueFloating == rDate)
+        #expect(moved.timing.startInstantLocal().toNSDate() == draft.startDate)
     }
 
     private func makeRule(freq: Frequency, interval: Int32 = 1, byMonthDay: [Int32] = []) -> RecurrenceRule {
