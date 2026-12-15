@@ -68,11 +68,11 @@ struct MonthDayCellView: View {
         switch phase {
         case .began:
             interaction.beginCreation(at: day, isAllDay: true, calendar: calendar)
-        case .changed:
+        case .changed, .ended:
             interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
-        case .ended:
-            interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
-            interaction.endCreation()
+            if phase == .ended {
+                interaction.endCreation()
+            }
         case .cancelled:
             interaction.cancelCreation()
         }

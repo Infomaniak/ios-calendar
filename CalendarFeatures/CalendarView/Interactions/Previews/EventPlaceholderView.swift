@@ -21,6 +21,9 @@ import DesignSystem
 import SwiftUI
 
 struct EventPlaceholderView: View {
+    static let transition = AnyTransition.opacity.combined(with: .scale(scale: 0.96))
+    static let animation = Animation.snappy(duration: 0.2)
+
     let placeholder: EventPlaceholder
 
     var body: some View {

@@ -386,50 +386,29 @@ final class EventInteractionModel {
     // MARK: - Menu actions
 
     func edit(_ event: UIEventSummary, calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
-        Task {
-            do {
-                @InjectService var calendarSDK: CalendarCoreGraph
-                let (occurrence, editData) = try await calendarSDK.calendarManager
-                    .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
-                let email = calendarAccounts[Int(occurrence.accountIdValue)]?.user.email
-                presentedForm = .editDraft(
-                    draft: EventDraft(event: occurrence, editData: editData),
-                    editingEvent: UIEventDetails(event: occurrence, userEmail: email)
-                )
-            } catch {
-                Logger.view.error("Failed to load event edit data: \(error.localizedDescription)")
-                alert = EventInteractionAlert(title: CalendarResourcesStrings.editEventTitle, message: error.localizedDescription)
-            }
+        perform(errorTitle: CalendarResourcesStrings.editEventTitle, logMessage: "Failed to load event edit data") { [self] in
+            @InjectService var calendarSDK: CalendarCoreGraph
+            let (occurrence, editData) = try await calendarSDK.calendarManager
+                .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
+            let email = calendarAccounts[Int(occurrence.accountIdValue)]?.user.email
+            presentedForm = .editDraft(
+                draft: EventDraft(event: occurrence, editData: editData),
+                editingEvent: UIEventDetails(event: occurrence, userEmail: email)
+            )
         }
     }
 
     func duplicate(_ event: UIEventSummary) {
         let calendarId = event.canEdit ? nil : getDefaultWritableCalendar()?.id
-        Task {
-            do {
-                try await DuplicateEventUseCase().execute(occurrenceId: event.occurrenceId, calendarId: calendarId)
-            } catch {
-                Logger.view.error("Failed to duplicate event: \(error.localizedDescription)")
-                alert = EventInteractionAlert(
-                    title: CalendarResourcesStrings.createEventTitle,
-                    message: error.localizedDescription
-                )
-            }
+        perform(errorTitle: CalendarResourcesStrings.createEventTitle, logMessage: "Failed to duplicate event") {
+            try await DuplicateEventUseCase().execute(occurrenceId: event.occurrenceId, calendarId: calendarId)
         }
     }
 
     func delete(_ event: UIEventSummary, scope: RecurrenceScope) {
         pendingDeletion = nil
-        Task {
-            do {
-                try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
-            } catch {
-                Logger.view.error("Failed to delete event: \(error.localizedDescription)")
-                alert = EventInteractionAlert(
-                    title: CalendarResourcesStrings.deleteEventErrorTitle,
-                    message: error.localizedDescription
-                )
-            }
+        perform(errorTitle: CalendarResourcesStrings.deleteEventErrorTitle, logMessage: "Failed to delete event") {
+            try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
         }
     }
 
@@ -445,26 +424,33 @@ final class EventInteractionModel {
         pendingReply = nil
         guard let reply = status.reply else { return }
 
-        Task {
-            do {
-                try await UpdateParticipationStatusUseCase().execute(reply: reply, occurrenceId: event.occurrenceId, scope: scope)
-            } catch {
-                Logger.view.error("Failed to update participation status: \(error.localizedDescription)")
-                alert = EventInteractionAlert(
-                    title: CalendarResourcesStrings.replyEventErrorTitle,
-                    message: error.localizedDescription
-                )
-            }
+        perform(
+            errorTitle: CalendarResourcesStrings.replyEventErrorTitle,
+            logMessage: "Failed to update participation status"
+        ) {
+            try await UpdateParticipationStatusUseCase().execute(reply: reply, occurrenceId: event.occurrenceId, scope: scope)
         }
     }
 
     // MARK: - Utils
 
-    private func getDefaultWritableCalendar() -> UICalendar? {
-        guard let lastSelectedCalendarId = UserDefaults.shared.lastSelectedCalendarId,
-              let lastSelectedCalendar = writableCalendars.first(where: { $0.id == lastSelectedCalendarId })
-        else { return writableCalendars.first }
+    private func perform(
+        errorTitle: String,
+        logMessage: StaticString,
+        _ operation: @escaping @MainActor () async throws -> Void
+    ) {
+        Task {
+            do {
+                try await operation()
+            } catch {
+                Logger.view.error("\(logMessage, privacy: .public): \(error.localizedDescription)")
+                alert = EventInteractionAlert(title: errorTitle, message: error.localizedDescription)
+            }
+        }
+    }
 
-        return lastSelectedCalendar
+    private func getDefaultWritableCalendar() -> UICalendar? {
+        let lastSelectedCalendarId = UserDefaults.shared.lastSelectedCalendarId
+        return writableCalendars.first { $0.id == lastSelectedCalendarId } ?? writableCalendars.first
     }
 }

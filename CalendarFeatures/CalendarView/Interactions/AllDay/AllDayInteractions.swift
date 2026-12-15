@@ -55,10 +55,10 @@ private struct AllDayInteractionsModifier: ViewModifier {
 
                         EventPlaceholderView(placeholder: placeholder)
                             .frame(height: placeholderHeight)
-                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                            .transition(EventPlaceholderView.transition)
                     }
                 }
-                .animation(.snappy(duration: 0.2), value: placeholder)
+                .animation(EventPlaceholderView.animation, value: placeholder)
                 .allowsHitTesting(false)
             }
             .onDrop(

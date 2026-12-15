@@ -46,12 +46,12 @@ struct MonthPlaceholderLayerView: View {
                             .frame(height: metrics.laneHeight)
                             .padding(.top, metrics.totalDayNumberHeight)
                             .padding(.horizontal, value: .micro)
-                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                            .transition(EventPlaceholderView.transition)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .animation(.snappy(duration: 0.2), value: interaction.placeholder)
+        .animation(EventPlaceholderView.animation, value: interaction.placeholder)
     }
 }
