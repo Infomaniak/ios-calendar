@@ -1,1 +1,2 @@
-- Bug fixes and improvements.
+Welcome to the first internal build of Infomaniak Calendar! Explore the app and share your feedback to help us improve it.
+Happy holidays to everyone!

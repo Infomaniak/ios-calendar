@@ -1,1 +1,2 @@
-- Correzioni di bug e miglioramenti.
+Benvenuto nella prima versione interna di Infomaniak Calendar! Scopri l'app e condividi il tuo feedback per aiutarci a migliorarla.
+Buone feste a tutti!

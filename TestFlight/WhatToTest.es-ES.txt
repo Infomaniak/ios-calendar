@@ -1,1 +1,2 @@
-- Corrección de errores y mejoras.
+¡Bienvenido a la primera versión interna de Infomaniak Calendar! Descubre la aplicación y comparte tus comentarios para ayudarnos a mejorarla.
+¡Felices fiestas a todos!
