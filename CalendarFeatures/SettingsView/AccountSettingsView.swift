@@ -38,7 +38,9 @@ public struct AccountSettingsView: View {
     @InjectService private var calendarSDK: CalendarCoreGraph
 
     @State private var isShowingLogOutAlert = false
+
     @State private var isVisible: Bool?
+
     @State private var delegate: AccountSettingsViewDelegate
     @State private var presentedAccountDeletionToken: ApiToken?
 
@@ -62,14 +64,12 @@ public struct AccountSettingsView: View {
         List {
             Section {
                 Toggle(CalendarResourcesStrings.showAccountToggle, isOn: isVisibleBinding)
-                    .font(.body)
                     .foregroundStyle(theme.color.contentPrimary)
                     .disabled(isVisible == nil)
 
                 Button(CalendarResourcesStrings.buttonDeleteAccount) {
                     presentedAccountDeletionToken = tokenStore.tokenFor(userId: user.id)?.apiToken
                 }
-                .font(.body)
                 .foregroundStyle(theme.color.contentPrimary)
                 .disabled(true) // Temporarily disable it until the 403 issue is resolved
                 .sheet(item: $presentedAccountDeletionToken) { userToken in
@@ -89,7 +89,7 @@ public struct AccountSettingsView: View {
                             .font(.title3)
                             .foregroundStyle(theme.color.contentPrimary)
                         Text(user.email)
-                            .font(.title3)
+                            .font(.callout)
                             .foregroundStyle(theme.color.contentSecondary)
                     }
                     .lineLimit(1)

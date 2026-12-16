@@ -30,24 +30,27 @@ public struct AccountsListContentView: View {
 
     @State private var isShowingNewAccountView = false
 
+    private var sortedCalendarAccounts: [CalendarAccount] {
+        return calendarAccounts.values
+            .sorted { $0.user.displayName < $1.user.displayName }
+    }
+
     public init() {}
 
     public var body: some View {
         List {
-            Section {
-                let accountsArray = calendarAccounts.values.sorted { $0.user.displayName < $1.user.displayName }
-
-                ForEach(accountsArray) { account in
+            ForEach(sortedCalendarAccounts) { account in
+                Section {
                     NavigationLink {
                         AccountSettingsView(user: account.user)
                     } label: {
                         AccountCellView(account: account)
                     }
-                    .listRowSeparator(account.id == accountsArray.last?.id ? .visible : .hidden, edges: .bottom)
-                    .listRowSeparator(.hidden, edges: .top)
-                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 }
+                .listSectionSpacing(.compact)
+            }
 
+            Section {
                 Button(CalendarResourcesStrings.buttonAddAccount) {
                     isShowingNewAccountView = true
                 }
