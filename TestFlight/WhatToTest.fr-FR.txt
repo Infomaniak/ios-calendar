@@ -1,2 +1,3 @@
 Bienvenue dans la première version interne d'Infomaniak Calendar ! Découvrez l'application et partagez vos retours pour nous aider à l'améliorer.
+
 Très bonnes fêtes à tous !
