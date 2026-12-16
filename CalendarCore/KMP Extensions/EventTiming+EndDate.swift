@@ -28,7 +28,7 @@ public extension EventTiming {
               let lastDay = calendar.date(from: allDay.endInclusive.toNSDateComponents()) else {
             return endInstantLocal().toNSDate()
         }
-        
+
         return lastDay
     }
 }
