@@ -40,11 +40,7 @@ public struct UpdateEventIntent {
 
     public func perform() async throws -> some ReturnsValue<EventEntity> {
         @InjectService var calendarSDK: CalendarCoreGraph
-        let occurrenceId = OccurrenceId.companion.parse(value: event.id)
-        guard let occurrence = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: occurrenceId),
-              let editData = try await calendarSDK.calendarManager.getEditData(occurrenceId: occurrenceId) else {
-            throw CalendarError.eventOccurrenceNotFound
-        }
+        let (occurrence, editData) = try await calendarSDK.calendarManager.getOccurrenceAndEditData(occurrenceId: event.id)
 
         let editionDraft = createEditionDraft(occurrence: occurrence, editData: editData)
 

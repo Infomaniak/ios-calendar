@@ -23,7 +23,7 @@ struct AllDayEventButton: View {
     let event: UIEventSummary
 
     var body: some View {
-        EventDetailsPopoverButton(event: event) {
+        EventDetailsPopoverButton(event: event, hasContextMenu: true) {
             Text(event.displayTitle)
                 .font(.caption.bold())
                 .lineLimit(1)
@@ -32,9 +32,12 @@ struct AllDayEventButton: View {
                 .padding(.trailing, value: .mini)
                 .eventCellStyle(event: event)
         }
+        .eventDraggable(event)
     }
 }
 
 #Preview {
     AllDayEventButton(event: .preview)
+        .environment(MainViewState())
+        .environment(EventInteractionModel())
 }

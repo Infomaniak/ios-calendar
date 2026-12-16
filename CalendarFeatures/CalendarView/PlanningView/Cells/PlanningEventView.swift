@@ -23,7 +23,7 @@ import SwiftUI
 
 public extension UIEventSummary {
     var additionalDurationHeight: CGFloat {
-        let duration = endDate.timeIntervalSince(startDate)
+        let duration = displayEndDate.timeIntervalSince(displayStartDate)
         let durationInMinutes = duration / 60
 
         guard durationInMinutes > PlanningEventView.UIConstants.minDuration else { return 0 }
@@ -48,7 +48,7 @@ struct PlanningEventView: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text(event.startDate ..< event.endDate, format: .eventTimeBounds)
+                Text(event.displayStartDate ..< event.displayEndDate, format: .eventTimeBounds)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .font(.caption2)
 

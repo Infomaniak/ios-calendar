@@ -71,7 +71,7 @@ enum DayEventsObserver {
             for eventDaySlices in daySlices.values {
                 for eventDaySlice in eventDaySlices {
                     let event = UIEventSummary(eventDaySlice: eventDaySlice)
-                    let day = event.startDate.startOfDay(calendar)
+                    let day = event.displayStartDate.startOfDay(calendar)
                     if event.isAllDay {
                         groupedEvents.allDayEvents[day, default: []].append(event)
                     } else {

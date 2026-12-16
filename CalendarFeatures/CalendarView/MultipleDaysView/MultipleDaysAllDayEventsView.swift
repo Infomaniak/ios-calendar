@@ -46,7 +46,7 @@ struct MultipleDaysAllDayEventsView: View {
                 ) { pagerDate in
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(layout.pageDates(for: pagerDate, calendar: calendar), id: \.self) { day in
-                            dayColumn(events: events[calendar.startOfDay(for: day)] ?? [])
+                            dayColumn(day: day, events: events[calendar.startOfDay(for: day)] ?? [])
                         }
                     }
                 }
@@ -57,7 +57,7 @@ struct MultipleDaysAllDayEventsView: View {
         }
     }
 
-    private func dayColumn(events: [UIEventSummary]) -> some View {
+    private func dayColumn(day: Date, events: [UIEventSummary]) -> some View {
         ScrollView {
             LazyVStack(spacing: IKPadding.micro) {
                 ForEach(events) { event in
@@ -69,6 +69,7 @@ struct MultipleDaysAllDayEventsView: View {
         .scrollIndicators(.hidden)
         .padding(.horizontal, MultipleDaysColumnView.Constants.eventsSpacing)
         .frame(maxWidth: .infinity, maxHeight: allDayListMetrics.listHeight(rowCount: visibleRowCount), alignment: .top)
+        .allDayInteractions(day: day, placeholderHeight: allDayListMetrics.rowHeight)
     }
 }
 

@@ -26,6 +26,7 @@ struct EventDetailsPopoverButton<Label: View>: View {
     @State private var isPresenting = false
 
     let event: UIEventSummary
+    var hasContextMenu = false
     @ViewBuilder let label: Label
 
     private var presentedEvent: Binding<UIEventSummary?> {
@@ -34,8 +35,9 @@ struct EventDetailsPopoverButton<Label: View>: View {
                 isPresenting && mainViewState.presentedEvent?.id == event.id ? event : nil
             },
             set: { newValue in
-                if newValue == nil {
-                    isPresenting = false
+                guard newValue == nil, isPresenting else { return }
+                isPresenting = false
+                if mainViewState.presentedEvent?.id == event.id {
                     mainViewState.presentedEvent = nil
                 }
             }
@@ -43,10 +45,16 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     var body: some View {
-        Button {
-            isPresenting = true
-            mainViewState.presentedEvent = event
-        } label: {
+        if hasContextMenu {
+            popoverButton
+                .eventContextMenu(event, onOpen: present)
+        } else {
+            popoverButton
+        }
+    }
+
+    private var popoverButton: some View {
+        Button(action: present) {
             label
         }
         .buttonStyle(.plain)
@@ -59,5 +67,10 @@ struct EventDetailsPopoverButton<Label: View>: View {
                 isPresenting = false
             }
         }
+    }
+
+    private func present() {
+        isPresenting = true
+        mainViewState.presentedEvent = event
     }
 }

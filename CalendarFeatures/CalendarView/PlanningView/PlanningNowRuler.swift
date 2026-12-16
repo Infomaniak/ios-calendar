@@ -25,13 +25,13 @@ enum PlanningNowRuler {
         guard let lastTimedIndex = timedIndices.last else { return nil }
 
         let ongoingIndex = timedIndices
-            .filter { events[$0].startDate <= now && now < events[$0].endDate }
-            .max { events[$0].startDate < events[$1].startDate }
+            .filter { events[$0].displayStartDate <= now && now < events[$0].displayEndDate }
+            .max { events[$0].displayStartDate < events[$1].displayStartDate }
         if let ongoingIndex {
             return ongoingIndex
         }
 
-        if let upcomingIndex = timedIndices.first(where: { events[$0].startDate > now }) {
+        if let upcomingIndex = timedIndices.first(where: { events[$0].displayStartDate > now }) {
             return upcomingIndex
         }
 

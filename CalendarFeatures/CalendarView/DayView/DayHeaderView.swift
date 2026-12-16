@@ -27,6 +27,8 @@ struct DayHeaderView: View {
     @Environment(\.calendar) private var calendar
     @Environment(\.esdsTheme) private var theme
 
+    @Environment(EventInteractionModel.self) private var interaction
+
     @AppStorage(UserDefaults.shared.key(.showWeekNumbers), store: .shared)
     private var showWeekNumbers = DefaultPreferences.showWeekNumbers
 
@@ -44,6 +46,10 @@ struct DayHeaderView: View {
 
     private var allDayListMetrics: AllDayEventsListMetrics {
         AllDayEventsListMetrics(eventTitleLineHeight: eventTitleLineHeight)
+    }
+
+    private var showsAllDayList: Bool {
+        return !events.isEmpty || interaction.isMovingAllDayEvent
     }
 
     private var isAllDayListScrollable: Bool {
@@ -75,7 +81,7 @@ struct DayHeaderView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if !events.isEmpty {
+            if showsAllDayList {
                 HStack(alignment: .top, spacing: 0) {
                     AllDayLabelView()
 
@@ -94,12 +100,13 @@ struct DayHeaderView: View {
                     }
                     .scrollDisabled(!isAllDayListScrollable)
                     .scrollIndicators(isAllDayListScrollable ? .automatic : .hidden)
-                    .frame(height: allDayListMetrics.listHeight(rowCount: eventPairs.count))
+                    .frame(height: allDayListMetrics.listHeight(rowCount: max(eventPairs.count, 1)))
+                    .allDayInteractions(day: date, placeholderHeight: allDayListMetrics.rowHeight)
                 }
                 .padding(.bottom, IKPadding.micro)
             }
         }
         .padding(.top, IKPadding.medium)
-        .padding(.bottom, events.isEmpty ? IKPadding.mini : 0)
+        .padding(.bottom, showsAllDayList ? 0 : IKPadding.mini)
     }
 }

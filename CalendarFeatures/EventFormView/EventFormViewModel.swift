@@ -72,12 +72,7 @@ final class EventFormViewModel {
     var canSave: Bool {
         guard validationErrors.isEmpty else { return false }
 
-        switch editionMode {
-        case .new:
-            return true
-        case .editDraft:
-            return isEdited
-        }
+        return editionMode.isCreation || isEdited
     }
 
     var selectedCalendar: UICalendar? {
@@ -104,11 +99,22 @@ final class EventFormViewModel {
         switch editionMode {
         case .new(let selectedDate):
             draft = EventDraft.new(selectedDate: selectedDate)
+            originalDraft = draft
+        case .prefilled(let prefilledDraft):
+            draft = prefilledDraft
+            originalDraft = EventDraft(
+                calendarId: prefilledDraft.calendarId,
+                allDay: prefilledDraft.allDay,
+                startDate: prefilledDraft.startDate,
+                startTimeZone: prefilledDraft.startTimeZone,
+                endDate: prefilledDraft.endDate,
+                endTimeZone: prefilledDraft.endTimeZone
+            )
         case .editDraft(let existingDraft, _):
             draft = existingDraft
+            originalDraft = existingDraft
         }
 
-        originalDraft = draft
         self.draft = draft
     }
 
@@ -306,7 +312,7 @@ final class EventFormViewModel {
     }
 
     private func selectDraftDefaultCalendarIfNecessary() {
-        guard case .new = editionMode, selectedCalendar == nil else {
+        guard editionMode.isCreation, selectedCalendar == nil else {
             return
         }
 
@@ -329,30 +335,14 @@ final class EventFormViewModel {
         return calendarAccounts[calendar.accountId]?.user
     }
 
-    private func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
-        guard case .new = editionMode else {
+    func updateOrganizerForSelectedCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
+        guard editionMode.isCreation else {
             return
         }
 
         if let currentUser = currentUser(in: calendarAccounts), let organizer = draft.organizer,
            organizer.email != currentUser.email.lowercased() {
-            replaceOrganizer(with: Organizer(user: currentUser))
-        }
-    }
-
-    private func replaceOrganizer(with newOrganizer: Organizer) {
-        guard let previousOrganizer = draft.organizer else { return }
-
-        let previousEmail = previousOrganizer.email.lowercased()
-        let newEmail = newOrganizer.email.lowercased()
-
-        guard previousEmail != newEmail else { return }
-
-        draft.organizer = newOrganizer
-
-        if !draft.attendees.contains(where: { $0.email.lowercased() == newEmail }),
-           let organizerIndex = draft.attendees.firstIndex(where: { $0.email.lowercased() == previousEmail }) {
-            draft.attendees[organizerIndex] = Attendee(organizer: newOrganizer)
+            draft.replaceOrganizer(with: Organizer(user: currentUser))
         }
     }
 }

@@ -21,14 +21,40 @@ import DesignSystem
 import SwiftUI
 
 struct DayEventView: View {
-    let event: UIEventSummary
+    let title: AttributedString
+    let location: String?
+    let timeBounds: Range<Date>
+    let duration: TimeInterval
+    let icons: EventIconsView
+    let cellStyle: EventCellStyle
     let pointsPerHour: CGFloat
     let maxVisibleHeight: CGFloat?
 
     init(event: UIEventSummary, pointsPerHour: CGFloat, maxVisibleHeight: CGFloat? = nil) {
-        self.event = event
+        title = event.displayTitle
+        location = event.location
+        timeBounds = event.displayStartDate ..< event.displayEndDate
+        duration = event.displayEndDate.timeIntervalSince(event.displayStartDate)
+        icons = EventIconsView(event: event)
+        cellStyle = EventCellStyle(event: event)
         self.pointsPerHour = pointsPerHour
         self.maxVisibleHeight = maxVisibleHeight
+    }
+
+    init(placeholder: EventPlaceholder, visibleDuration: TimeInterval, pointsPerHour: CGFloat) {
+        title = placeholder.title.formatted(.eventDisplayTitle.attributed)
+        location = placeholder.location
+        timeBounds = placeholder.start ..< placeholder.end
+        duration = visibleDuration
+        icons = EventIconsView(
+            hasLocation: placeholder.location != nil,
+            hasBookableRoom: placeholder.hasBookableRoom,
+            hasMeetRoom: placeholder.hasMeetRoom,
+            hasAttendees: placeholder.hasAttendees
+        )
+        cellStyle = EventCellStyle(event: placeholder)
+        self.pointsPerHour = pointsPerHour
+        maxVisibleHeight = nil
     }
 
     private var visibleContentHeight: CGFloat {
@@ -36,7 +62,6 @@ struct DayEventView: View {
     }
 
     private var cellFullHeight: CGFloat {
-        let duration = event.endDate.timeIntervalSince(event.startDate)
         let hours = duration / 3600
 
         let cappedHours = min(max(hours, 0.25), 24)
@@ -55,26 +80,26 @@ struct DayEventView: View {
         }
         .frame(maxHeight: visibleContentHeight, alignment: .top)
         .frame(height: cellFullHeight, alignment: .top)
-        .eventCellStyle(event: event)
+        .modifier(cellStyle)
     }
 
     private var largeCell: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top) {
-                Text(event.displayTitle)
+                Text(title)
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                EventIconsView(event: event)
+                icons
             }
 
-            if let location = event.location {
+            if let location {
                 Text(location)
                     .font(.caption2)
                     .lineLimit(1)
             }
 
-            Text(event.startDate ..< event.endDate, format: .eventTimeBounds)
+            Text(timeBounds, format: .eventTimeBounds)
                 .font(.caption2)
         }
         .padding(.vertical, 4)
@@ -84,14 +109,14 @@ struct DayEventView: View {
     private var mediumCell: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top) {
-                Text(event.displayTitle)
+                Text(title)
                     .font(.caption.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                EventIconsView(event: event)
+                icons
             }
 
-            if let location = event.location {
+            if let location {
                 Text(location)
                     .font(.caption2)
                     .lineLimit(1)
@@ -103,25 +128,25 @@ struct DayEventView: View {
 
     private var smallCell: some View {
         HStack(alignment: .top) {
-            Text(event.displayTitle)
+            Text(title)
                 .font(.caption.bold())
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            EventIconsView(event: event)
+            icons
         }
         .padding(.vertical, 4)
         .padding(.trailing, 8)
     }
 
     private var compactCell: some View {
-        Text(event.displayTitle)
+        Text(title)
             .font(.caption.bold())
             .padding(.vertical, 4)
             .padding(.trailing, 2)
     }
 
     private var ultraCompactCell: some View {
-        Text(event.displayTitle)
+        Text(title)
             .font(.caption.bold())
             .minimumScaleFactor(0.9)
             .padding(.vertical, 1)

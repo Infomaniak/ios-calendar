@@ -167,7 +167,26 @@ public extension EventDraft {
         )
     }
 
-    func toEventEditData(preserving originalData: EventEditData? = nil, meetRoom: MeetRoom? = nil) throws -> EventEditData {
+    mutating func replaceOrganizer(with newOrganizer: Organizer) {
+        guard let previousOrganizer = organizer else { return }
+
+        let previousEmail = previousOrganizer.email.lowercased()
+        let newEmail = newOrganizer.email.lowercased()
+
+        guard previousEmail != newEmail else { return }
+
+        organizer = newOrganizer
+
+        if !attendees.contains(where: { $0.email.lowercased() == newEmail }),
+           let organizerIndex = attendees.firstIndex(where: { $0.email.lowercased() == previousEmail }) {
+            attendees[organizerIndex] = Attendee(organizer: newOrganizer)
+        }
+    }
+
+    func toEventEditData(
+        preserving originalData: EventEditData? = nil,
+        meetRoom: MeetRoom? = nil
+    ) throws -> EventEditData {
         guard let calendarId, !calendarId.isEmpty else {
             throw EventDraftValidator.ValidationError.missingCalendar
         }

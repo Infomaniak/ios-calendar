@@ -30,4 +30,8 @@ public extension Calendar {
     func yearStart(for date: Date) -> Date {
         dateInterval(of: .year, for: date)?.start ?? startOfDay(for: date)
     }
+
+    func numberOfDays(from start: Date, to end: Date) -> Int {
+        dateComponents([.day], from: startOfDay(for: start), to: startOfDay(for: end)).day ?? 0
+    }
 }

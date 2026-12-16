@@ -77,16 +77,19 @@ struct DayContentView: View {
                 onCoveredIndicesChange: onCoveredIndicesChange
             ) {
                 ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                    EventDetailsPopoverButton(event: event) {
+                    EventDetailsPopoverButton(event: event, hasContextMenu: true) {
                         DayEventView(
                             event: event,
                             pointsPerHour: geometry.pointsPerHour,
                             maxVisibleHeight: coveredTextHeights[index]
                         )
                     }
-                    .eventuallyDateIntervalLayout(DateInterval(start: event.startDate, end: event.endDate))
+                    .eventDraggable(event)
+                    .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
                 }
             }
+            .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
+            .creationPage(rows: [[date]])
             .onAppear {
                 scrollToCorrectPosition(geometry)
             }
@@ -149,4 +152,5 @@ struct DayContentView: View {
 #Preview {
     DayContentView(date: .now, events: [.preview, .preview], allDayEvents: [])
         .environment(MainViewState())
+        .environment(EventInteractionModel())
 }
