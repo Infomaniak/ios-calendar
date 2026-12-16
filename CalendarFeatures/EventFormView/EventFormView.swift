@@ -23,6 +23,7 @@ import CalendarResources
 import DesignSystem
 import ESDSFoundation
 import ESDSSymbols
+import InfomaniakCoreUIResources
 import MultiplatformCalendar
 import OSLog
 import SwiftUI
@@ -63,17 +64,18 @@ public struct EventFormView: View {
     @Environment(\.esdsTheme) private var theme
 
     @State private var viewModel: EventFormViewModel
+
     @State private var expandedDatePickerId: EventFormViewModel.DatePickerId?
-    @State private var isShowingAttendeesList = false
-    @State private var isShowingCustomRecurrence = false
-    @State private var isShowingRecurrenceScope = false
     @State private var isSaving = false
     @State private var saveErrorMessage: CalendarError?
 
+    @State private var isShowingAttendeesList = false
+    @State private var isShowingCustomRecurrence = false
+    @State private var isShowingRecurrenceScope = false
+    @State private var isShowingDiscardConfirmation = false
+
     @State private var hasFocusedKeyboardOnce = false
     @FocusState private var isTitleFocused: Bool
-
-    private let isSheetRoot: Bool
 
     private var allDayBinding: Binding<Bool> {
         Binding(
@@ -95,8 +97,7 @@ public struct EventFormView: View {
         )
     }
 
-    public init(editionMode: EditionMode, isSheetRoot: Bool = false) {
-        self.isSheetRoot = isSheetRoot
+    public init(editionMode: EditionMode) {
         _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode))
     }
 
@@ -265,9 +266,22 @@ public struct EventFormView: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text(viewModel.editionMode.navigationTitle))
         .toolbarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden()
         .toolbar {
-            if isSheetRoot || viewModel.editionMode.isCreation {
-                CloseToolbarItem(action: dismiss.callAsFunction)
+            ToolbarItem(placement: .cancellationAction) {
+                CloseButton(action: requestDismissal)
+                    .confirmationDialog(
+                        CalendarResourcesStrings.discardEventChangesAlertTitle,
+                        isPresented: $isShowingDiscardConfirmation,
+                        titleVisibility: .visible
+                    ) {
+                        Button(
+                            CalendarResourcesStrings.buttonDiscardChanges,
+                            role: .destructive,
+                            action: dismiss.callAsFunction
+                        )
+                        Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
+                    }
             }
 
             ToolbarItem(placement: .confirmationAction) {
@@ -304,7 +318,7 @@ public struct EventFormView: View {
             }
         }
         .alert(error: $saveErrorMessage) {}
-        .interactiveDismissDisabled(viewModel.isEdited)
+        .interactiveDismissDisabled(viewModel.isEdited || isSaving)
     }
 
     private func dateBinding(for pickerId: EventFormViewModel.DatePickerId) -> Binding<Date> {
@@ -319,6 +333,16 @@ public struct EventFormView: View {
             get: { viewModel.draft[keyPath: pickerId.timeZoneKeyPath] ?? .current },
             set: { viewModel.setTimeZone($0, for: pickerId, calendar: calendar) }
         )
+    }
+
+    private func requestDismissal() {
+        guard !isSaving else { return }
+
+        if viewModel.isEdited {
+            isShowingDiscardConfirmation = true
+        } else {
+            dismiss()
+        }
     }
 
     private func didTapSave() {
