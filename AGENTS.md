@@ -75,6 +75,12 @@ tuist test # Or via Xcode Test Navigator
 - Localize all user-facing strings.
 - Never use `ci_scripts/` locally.
 
+### Release (Xcode Cloud)
+
+- `ci_scripts/` are Xcode Cloud hooks; they only run for commits titled `chore: Release build…` and require `SENTRY_URL`, `SENTRY_AUTH_TOKEN`, `SENTRY_PROJECT`, `GITHUB_LOCAL_TOKEN`, `KCHAT_WEBHOOK_URL` and `KCHAT_PRODUCT_ICON`.
+- After archiving, dSYMs are uploaded to Sentry, a `Beta-<version>-b<build>` GitHub prerelease is created and kChat is notified.
+- Update `TestFlight/WhatToTest.*.txt` before each release build.
+
 When writing code, always check that it compiles correctly with:
 `tuist build`
 
