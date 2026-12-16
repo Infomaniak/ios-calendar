@@ -160,8 +160,8 @@ struct EventInteractionModelTests {
     func aMultiDayPlaceholderIsDisplayedOnEachOfItsDays() throws {
         let monday = try #require(calendar.date(from: DateComponents(year: 2027, month: 1, day: 18)))
         let days = try (-1 ... 3).map { try #require(calendar.date(byAdding: .day, value: $0, to: monday)) }
-        let thursday = days[4]
-        let placeholder = EventPlaceholder(creationWithColors: .preview, isAllDay: true, start: monday, end: thursday)
+        let wednesday = days[3]
+        let placeholder = EventPlaceholder(creationWithColors: .preview, isAllDay: true, start: monday, end: wednesday)
 
         #expect(days.map { placeholder.overlaps(day: $0, calendar: calendar) } == [false, true, true, true, false])
     }
@@ -234,11 +234,12 @@ struct EventInteractionModelTests {
     private func makeAllDaySummary() -> UIEventSummary {
         let start = LocalDateTime(year: 2027, month: 1, day: 18, hour: 0, minute: 0, second: 0, nanosecond: 0)
         let end = LocalDateTime(year: 2027, month: 1, day: 21, hour: 0, minute: 0, second: 0, nanosecond: 0)
-        let summary = makeSummary(bounds: EventBoundsAllDay(start: start.date, end: end.date))
+        let lastDay = LocalDate(year: 2027, month: 1, day: 20)
+        let summary = makeSummary(bounds: EventBoundsAllDay(start: start.date, endInclusive: lastDay))
         return UIEventSummary(eventDaySlice: EventDaySlice(
             event: summary,
             startDate: start.date,
-            endDate: LocalDate(year: 2027, month: 1, day: 20),
+            endDate: lastDay,
             displayStart: start,
             displayEnd: end,
             startPosition: DaySpanPosition(index: 0, count: 3)

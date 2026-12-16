@@ -254,12 +254,12 @@ struct EventDraftValidatorTests {
     func allDayDraftUsesAllDayBounds() throws {
         var draft = makeDraft()
         draft.allDay = true
-        draft.endDate = draft.startDate.addingTimeInterval(86400)
+        draft.endDate = draft.startDate
         let timing = try draft.toEventEditData().timing
         let bounds = try #require(timing.bounds as? EventBoundsAllDay)
 
         #expect(timing.isAllDay)
-        #expect(bounds.start != bounds.end)
+        #expect(bounds.endInclusive == bounds.start)
     }
 
     @Test

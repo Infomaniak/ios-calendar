@@ -67,7 +67,7 @@ private struct TimelineInteractionsModifier: ViewModifier {
 
         switch phase {
         case .began:
-            interaction.beginCreation(at: start, calendar: calendar)
+            interaction.beginCreation(at: start)
         case .changed:
             interaction.updateCreation(to: start, calendar: calendar)
             autoScroller?.update(eventLayerY: location.y) { [interaction] eventLayerY in

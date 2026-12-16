@@ -36,7 +36,7 @@ public struct UITiming: Sendable, Hashable, Equatable {
 public extension UITiming {
     init(eventTiming: MultiplatformCalendar.EventTiming) {
         start = eventTiming.startInstantLocal().toNSDate()
-        end = eventTiming.endInstantLocal().toNSDate()
+        end = eventTiming.localEndDate
         startTimeZone = eventTiming.startTimeZone
         endTimeZone = eventTiming.endTimeZone
     }

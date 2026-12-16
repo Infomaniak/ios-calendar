@@ -202,7 +202,7 @@ struct EventMappingTests {
         #expect(floating.start == floatingTiming.startInstantLocal().toNSDate())
 
         let allDayTiming = EventTiming(
-            bounds: EventBoundsAllDay(start: start.date, end: end.date),
+            bounds: EventBoundsAllDay(start: start.date, endInclusive: end.date),
             recurrenceRule: nil,
             rDates: [],
             exDates: []
@@ -210,6 +210,7 @@ struct EventMappingTests {
         let allDay = UITiming(eventTiming: allDayTiming)
         #expect(allDay.startTimeZone == nil)
         #expect(allDay.endTimeZone == nil)
+        #expect(allDay.end == Foundation.Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 16)))
         #expect(allDayTiming.isAllDay)
     }
 
