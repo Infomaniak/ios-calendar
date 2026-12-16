@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarResources
 import DesignSystem
 import ESDSFoundation
@@ -110,6 +111,16 @@ public struct AccountCellView: View {
             displayName: displayName,
             email: email,
             avatarSize: avatarSize
+        )
+    }
+}
+
+public extension AccountCellView {
+    init(account: CalendarAccount) {
+        self.init(
+            rawAvatarURL: account.user.avatar,
+            displayName: account.user.displayName,
+            email: account.user.email
         )
     }
 }

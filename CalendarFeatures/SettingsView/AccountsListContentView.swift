@@ -41,11 +41,7 @@ public struct AccountsListContentView: View {
                     NavigationLink {
                         AccountSettingsView(user: account.user)
                     } label: {
-                        AccountCellView(
-                            rawAvatarURL: account.user.avatar,
-                            displayName: account.user.displayName,
-                            email: account.user.email
-                        )
+                        AccountCellView(account: account)
                     }
                     .listRowSeparator(account.id == accountsArray.last?.id ? .visible : .hidden, edges: .bottom)
                     .listRowSeparator(.hidden, edges: .top)
