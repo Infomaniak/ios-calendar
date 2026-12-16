@@ -77,8 +77,6 @@ public struct EventFormView: View {
     @State private var hasFocusedKeyboardOnce = false
     @FocusState private var isTitleFocused: Bool
 
-    private let isSheetRoot: Bool
-
     private var allDayBinding: Binding<Bool> {
         Binding(
             get: { viewModel.draft.allDay },
@@ -99,8 +97,7 @@ public struct EventFormView: View {
         )
     }
 
-    public init(editionMode: EditionMode, isSheetRoot: Bool = false) {
-        self.isSheetRoot = isSheetRoot
+    public init(editionMode: EditionMode) {
         _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode))
     }
 
@@ -269,25 +266,22 @@ public struct EventFormView: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text(viewModel.editionMode.navigationTitle))
         .toolbarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden()
         .toolbar {
-            if case .new = viewModel.editionMode {
-                ToolbarItem(placement: .cancellationAction) {
-                    CloseButton(action: requestDismissal)
-                        .confirmationDialog(
-                            CalendarResourcesStrings.discardEventChangesAlertTitle,
-                            isPresented: $isShowingDiscardConfirmation,
-                            titleVisibility: .visible
-                        ) {
-                            Button(
-                                CalendarResourcesStrings.buttonDiscardChanges,
-                                role: .destructive,
-                                action: dismiss.callAsFunction
-                            )
-                            Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
-                        }
-                }
-            } else if isSheetRoot {
-                CloseToolbarItem(action: dismiss.callAsFunction)
+            ToolbarItem(placement: .cancellationAction) {
+                CloseButton(action: requestDismissal)
+                    .confirmationDialog(
+                        CalendarResourcesStrings.discardEventChangesAlertTitle,
+                        isPresented: $isShowingDiscardConfirmation,
+                        titleVisibility: .visible
+                    ) {
+                        Button(
+                            CalendarResourcesStrings.buttonDiscardChanges,
+                            role: .destructive,
+                            action: dismiss.callAsFunction
+                        )
+                        Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
+                    }
             }
 
             ToolbarItem(placement: .confirmationAction) {

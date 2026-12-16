@@ -61,7 +61,7 @@ private struct EventInteractionsHostModifier: ViewModifier {
             }
             .sheet(item: $interaction.presentedForm, onDismiss: interaction.cancelCreation) { editionMode in
                 NavigationStack {
-                    EventFormView(editionMode: editionMode, isSheetRoot: true)
+                    EventFormView(editionMode: editionMode)
                 }
             }
             .confirmationDialog(
