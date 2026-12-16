@@ -39,11 +39,6 @@ public extension MultiplatformCalendar.AccountManager {
 
         WidgetCenter.shared.reloadAllTimelines()
 
-        if isVisible {
-            @InjectService var calendarSyncHelper: CalendarSyncHelper
-            await calendarSyncHelper.sync()
-        }
-
         @InjectService var eventAlarmNotification: EventAlarmNotificationsService
         await eventAlarmNotification.scheduleNotificationsForEventAlarms()
     }

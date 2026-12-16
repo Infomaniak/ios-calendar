@@ -56,43 +56,14 @@ struct CalendarListContentView: View {
     let sectionsByAccount: [Int: [UICalendarSection]]
     let hiddenAccountIds: Set<CalendarAccount.ID>
 
-    private func isExpandedBinding(for accountId: Int) -> Binding<Bool> {
-        Binding(
-            get: { expandedAccounts.ids.contains(accountId) },
-            set: { isExpanding in
-                var ids = expandedAccounts.ids.intersection(calendarAccounts.keys)
-                if isExpanding {
-                    ids.insert(accountId)
-                } else {
-                    ids.remove(accountId)
-                }
-                expandedAccounts.ids = ids
-            }
-        )
-    }
-
-    private func isSectionExpandedBinding(for sectionId: String) -> Binding<Bool> {
-        Binding(
-            get: { !collapsedSections.ids.contains(sectionId) },
-            set: { isExpanding in
-                let existingSectionIds = sectionsByAccount.values.flatMap { $0.map(\.id) }
-                var ids = collapsedSections.ids.intersection(existingSectionIds)
-                if isExpanding {
-                    ids.remove(sectionId)
-                } else {
-                    ids.insert(sectionId)
-                }
-                collapsedSections.ids = ids
-            }
-        )
+    private var sortedVisibleAccounts: [CalendarAccount] {
+        return calendarAccounts.values
+            .filter { !hiddenAccountIds.contains($0.id) }
+            .sorted { $0.id < $1.id }
     }
 
     var body: some View {
-        let sortedAccounts = calendarAccounts.values
-            .filter { !hiddenAccountIds.contains($0.id) }
-            .sorted { $0.id < $1.id }
-
-        ForEach(Array(sortedAccounts.enumerated()), id: \.element.id) { index, account in
+        ForEach(Array(sortedVisibleAccounts.enumerated()), id: \.element.id) { index, account in
             Section {
                 DisclosureGroup(isExpanded: isExpandedBinding(for: account.id)) {
                     let sections = sectionsByAccount[account.id, default: []]
@@ -127,6 +98,37 @@ struct CalendarListContentView: View {
 
     private func isVisible(_ calendar: UICalendar) -> Bool {
         visibilityOverrides[calendar.id] ?? calendar.isVisible
+    }
+
+    private func isExpandedBinding(for accountId: Int) -> Binding<Bool> {
+        Binding(
+            get: { expandedAccounts.ids.contains(accountId) },
+            set: { isExpanding in
+                var ids = expandedAccounts.ids.intersection(calendarAccounts.keys)
+                if isExpanding {
+                    ids.insert(accountId)
+                } else {
+                    ids.remove(accountId)
+                }
+                expandedAccounts.ids = ids
+            }
+        )
+    }
+
+    private func isSectionExpandedBinding(for sectionId: String) -> Binding<Bool> {
+        Binding(
+            get: { !collapsedSections.ids.contains(sectionId) },
+            set: { isExpanding in
+                let existingSectionIds = sectionsByAccount.values.flatMap { $0.map(\.id) }
+                var ids = collapsedSections.ids.intersection(existingSectionIds)
+                if isExpanding {
+                    ids.remove(sectionId)
+                } else {
+                    ids.insert(sectionId)
+                }
+                collapsedSections.ids = ids
+            }
+        )
     }
 
     private func toggleCalendar(calendar: UICalendar) {
