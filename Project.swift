@@ -112,6 +112,7 @@ let settingsView = Feature(
     additionalDependencies: [
         onboardingView,
         TargetDependency.target(name: "\(Constants.projectName)Resources"),
+        TargetDependency.external(name: "MultiplatformCalendar"),
         TargetDependency.external(name: "DesignSystem"),
         TargetDependency.external(name: "ESDSFoundation"),
         TargetDependency.external(name: "ESDSSymbols"),
