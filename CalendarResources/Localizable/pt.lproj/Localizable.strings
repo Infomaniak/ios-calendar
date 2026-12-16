@@ -470,6 +470,9 @@
 /* loco:6a8ffaf68264ef70e80f7612 */
 "shareLabel" = "Partilhar";
 
+/* loco:6b2268d2cf3c570f6b00afe9 */
+"showAccountToggle" = "Mostrar conta";
+
 /* loco:6b0d3691753d3aa3900f8222 */
 "showAsLabel" = "Mostrar como";
 
