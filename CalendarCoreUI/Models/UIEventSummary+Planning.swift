@@ -30,7 +30,6 @@ public extension Sequence<UIEventSummary> {
         }
     }
 
-    /// Filters Planning's ordered slices for one day, keeping all-day events until the next day's entry.
     func filterForUpcomingEventsWidget(at date: Date) -> [UIEventSummary] {
         filter { event in
             guard event.status != .cancelled else { return false }
