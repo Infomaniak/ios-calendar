@@ -31,7 +31,9 @@ extension View {
 
 private struct EventInteractionsHostModifier: ViewModifier {
     @Environment(\.calendar) private var calendar
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.undoManager) private var undoManager
+
     @Environment(MainViewState.self) private var mainViewState
 
     @State private var interaction = EventInteractionModel()
@@ -43,6 +45,11 @@ private struct EventInteractionsHostModifier: ViewModifier {
             .environment(interaction)
             .task {
                 await interaction.observeWritableCalendars()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active {
+                    interaction.cancelDrag()
+                }
             }
             .onChange(of: undoManager, initial: true) { _, newUndoManager in
                 interaction.undoManager = newUndoManager

@@ -35,6 +35,7 @@ enum TimelineViewConstants {
 
 struct TimelineContentView<EventContent: View, Overlay: View>: View {
     @Environment(\.calendar) private var calendar
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var currentMagnification: CGFloat = 1.0
     @State private var pointsPerHour = TimelineViewConstants.PointsPerHour.default
@@ -119,6 +120,11 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                 scrollPosition.wrappedValue.scrollTo(y: offset)
             }
             self.autoScroller = autoScroller
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                autoScroller?.stop()
+            }
         }
         .onDisappear {
             autoScroller?.stop()

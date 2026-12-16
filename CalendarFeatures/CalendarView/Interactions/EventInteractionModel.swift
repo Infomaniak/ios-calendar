@@ -119,6 +119,10 @@ final class EventInteractionModel {
         return moveSession != nil
     }
 
+    var isDragging: Bool {
+        return isMoving && !isCommittingMove
+    }
+
     init(moveEvent: @escaping EventMover = { change, occurrenceId, scope, calendar in
         try await MoveEventUseCase().execute(occurrenceId: occurrenceId, change: change, scope: scope, calendar: calendar)
     }) {
@@ -238,7 +242,7 @@ final class EventInteractionModel {
     }
 
     func keepMoveAlive() -> Bool {
-        guard isMoving, !isCommittingMove else {
+        guard isDragging else {
             return false
         }
 
@@ -256,9 +260,16 @@ final class EventInteractionModel {
         }
     }
 
+    func cancelDrag() {
+        EventDragTracker.end()
+        guard !isCommittingMove else { return }
+        clearMove()
+    }
+
     func drop(calendar: Foundation.Calendar) {
         let event = EventDragTracker.current
         EventDragTracker.end()
+        guard !isCommittingMove else { return }
         guard let event, event.canEdit, let placeholder, case .move = placeholder.kind,
               let change = moveChange(of: event, to: placeholder, calendar: calendar)
         else {

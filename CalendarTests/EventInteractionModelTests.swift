@@ -64,6 +64,46 @@ struct EventInteractionModelTests {
     private let calendar = Foundation.Calendar.current
 
     @Test
+    func cancellingADragStopsEdgePagingAndRejectsLateHoverUpdates() {
+        let event = makeSliceSummary()
+        let day = event.displayStartDate
+        let model = EventInteractionModel()
+        _ = EventDragTracker.begin(event)
+        defer { EventDragTracker.end() }
+        #expect(model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+        #expect(model.keepMoveAlive())
+
+        model.cancelDrag()
+
+        #expect(!model.isMoving)
+        #expect(model.placeholder == nil)
+        #expect(!model.keepMoveAlive())
+        #expect(!model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+    }
+
+    @Test
+    func cancellingADragAfterDropPreservesTheMoveUntilItFinishes() async throws {
+        let mover = FakeEventMover()
+        let model = EventInteractionModel { change, _, _, _ in
+            try await mover.move(change)
+        }
+        let event = makeSliceSummary()
+        let day = try #require(calendar.date(byAdding: .day, value: 1, to: event.displayStartDate))
+        _ = EventDragTracker.begin(event)
+        #expect(model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+        model.drop(calendar: calendar)
+
+        model.cancelDrag()
+
+        #expect(model.isCommittingMove)
+        #expect(!model.isDragging)
+        #expect(model.placeholder != nil)
+        await model.moveTask?.value
+        #expect(mover.changes.count == 1)
+        #expect(model.placeholder == nil)
+    }
+
+    @Test
     func draggingASliceMovesTheWholeOccurrenceWhereThePreviewShowsIt() throws {
         // Friday 22:00 to Saturday 03:00, dragged by its Saturday slice (00:00 to 03:00).
         let event = makeSliceSummary()

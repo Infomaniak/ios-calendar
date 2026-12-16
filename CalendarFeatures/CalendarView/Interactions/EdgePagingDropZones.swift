@@ -41,7 +41,7 @@ private struct EdgePagingDropZones: View {
     @Binding var date: Date
 
     var body: some View {
-        if interaction.isMoving {
+        if interaction.isDragging {
             HStack(spacing: 0) {
                 zone(direction: -1)
                 Spacer(minLength: 0)
@@ -67,6 +67,7 @@ private struct EdgePagingDropZones: View {
     }
 
     private func page(by value: Int) {
+        guard interaction.isDragging else { return }
         date = calendar.date(byAdding: component, value: value, to: date) ?? date
     }
 }
