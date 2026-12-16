@@ -27,6 +27,13 @@ struct MiniCalendarHeaderConfiguration: Equatable {
 
     let collapsed: Content
     let expanded: Content
+    let allowsSplitViewExpansion: Bool
+
+    init(collapsed: Content, expanded: Content, allowsSplitViewExpansion: Bool = false) {
+        self.collapsed = collapsed
+        self.expanded = expanded
+        self.allowsSplitViewExpansion = allowsSplitViewExpansion
+    }
 
     func content(isExpanded: Bool) -> Content {
         return isExpanded ? expanded : collapsed

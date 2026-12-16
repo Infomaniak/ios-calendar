@@ -29,10 +29,14 @@ struct MonthPickerView: View {
 
     @Binding var selectedDate: Date
 
+    var showsDivider = true
+
     var body: some View {
         VStack(spacing: IKPadding.small) {
-            Divider()
-                .padding(.horizontal, value: .small)
+            if showsDivider {
+                Divider()
+                    .padding(.horizontal, value: .small)
+            }
 
             if let months {
                 ScrollView(.horizontal) {

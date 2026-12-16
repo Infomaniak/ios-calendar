@@ -22,7 +22,7 @@ import SwiftUI
 struct MiniCalendarHeaderViewModifier: ViewModifier {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    @State private var isExpanded = false
+    @State private var isExpansionRequested = false
     @State private var barItems = [SafeAreaBarItem]()
     @State private var headerHeight: CGFloat = 0
 
@@ -35,8 +35,12 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
         horizontalSizeClass == .regular
     }
 
-    private var headerContent: MiniCalendarHeaderConfiguration.Content {
-        return configuration.content(isExpanded: isExpanded && !isSplitView)
+    private var canToggleExpansion: Bool {
+        !isSplitView || configuration.allowsSplitViewExpansion
+    }
+
+    private var isExpanded: Bool {
+        canToggleExpansion && isExpansionRequested
     }
 
     func body(content: Content) -> some View {
@@ -75,13 +79,7 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
         .toolbar {
             if #available(iOS 26.0, *) {
                 ToolbarItem(placement: .principal) {
-                    if isSplitView {
-                        AnimatedTitleView(date: selectedDate, isExpanded: false, showChevron: false)
-                    } else {
-                        Button(action: toggleExpansion) {
-                            AnimatedTitleView(date: selectedDate, isExpanded: isExpanded, showChevron: true)
-                        }
-                    }
+                    toolbarTitle
                 }
                 .sharedBackgroundVisibility(.hidden)
 
@@ -92,14 +90,8 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
                 .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .topBarLeading) {
-                    if isSplitView {
-                        AnimatedTitleView(date: selectedDate, isExpanded: false, showChevron: false)
-                    } else {
-                        Button(action: toggleExpansion) {
-                            AnimatedTitleView(date: selectedDate, isExpanded: isExpanded, showChevron: true)
-                        }
+                    toolbarTitle
                         .buttonStyle(.plain)
-                    }
                 }
             }
         }
@@ -110,11 +102,24 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
         }
     }
 
+    @ViewBuilder
+    private var toolbarTitle: some View {
+        let title = AnimatedTitleView(date: selectedDate, isExpanded: isExpanded, showChevron: canToggleExpansion)
+        if canToggleExpansion {
+            Button(action: toggleExpansion) {
+                title
+            }
+        } else {
+            title
+        }
+    }
+
     private func headerView(fixedVerticalSize: Bool) -> some View {
         VStack(spacing: 0) {
             MiniCalendarHeaderContentView(
                 selectedDate: $selectedDate,
-                content: headerContent,
+                content: configuration.content(isExpanded: isExpanded),
+                isSplitView: isSplitView,
                 pagerScrollSync: pagerScrollSync
             )
             .fixedSize(horizontal: false, vertical: fixedVerticalSize)
@@ -131,7 +136,7 @@ struct MiniCalendarHeaderViewModifier: ViewModifier {
 
     private func toggleExpansion() {
         withAnimation {
-            isExpanded.toggle()
+            isExpansionRequested.toggle()
         }
     }
 }
@@ -156,6 +161,7 @@ struct MiniCalendarHeaderContentView: View {
     @Binding var selectedDate: Date
 
     let content: MiniCalendarHeaderConfiguration.Content
+    let isSplitView: Bool
     let pagerScrollSync: CalendarPeriodPagerScrollSync
 
     var body: some View {
@@ -172,7 +178,7 @@ struct MiniCalendarHeaderContentView: View {
                 MultipleDaysHeaderView(layout: layout, date: selectedDate, pagerScrollSync: pagerScrollSync)
                     .id(layout)
             case .monthPicker:
-                MonthPickerView(selectedDate: $selectedDate)
+                MonthPickerView(selectedDate: $selectedDate, showsDivider: !isSplitView)
             }
         }
     }

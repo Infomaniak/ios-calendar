@@ -29,7 +29,7 @@ extension CalendarViewMode {
         case .threeDays:
             return MiniCalendarHeaderConfiguration(collapsed: .multipleDays(.threeDays), expanded: .miniCalendarAndMonthPicker)
         case .month:
-            return MiniCalendarHeaderConfiguration(collapsed: .none, expanded: .monthPicker)
+            return MiniCalendarHeaderConfiguration(collapsed: .none, expanded: .monthPicker, allowsSplitViewExpansion: true)
         }
     }
 }
