@@ -85,7 +85,7 @@ struct UpcomingEventsWidgetProvider: TimelineProvider {
 
             @InjectService var calendarSDK: CalendarCoreGraph
             let events = await calendarSDK.calendarManager.planningEvents(on: now, calendar: calendar)
-                .filterUpcomingAttending(at: now)
+                .filterForUpcomingEventsWidget(at: now)
             completion(UpcomingEventsWidgetEntry(date: now, calendar: calendar, events: events))
         }
     }
@@ -121,12 +121,16 @@ struct UpcomingEventsWidgetProvider: TimelineProvider {
 
                 let firstEntryDate = max(now, startOfDay)
                 let events = await calendarSDK.calendarManager.planningEvents(on: startOfDay, calendar: calendar)
-                    .filterUpcomingAttending(at: firstEntryDate)
-                let refreshDates = Set(events.map(\.displayEndDate).filter { $0 < endOfDay })
+                    .filterForUpcomingEventsWidget(at: firstEntryDate)
+                let refreshDates = Set(events.lazy.filter { !$0.isAllDay }.map(\.displayEndDate).filter { $0 < endOfDay })
 
                 entries.append(UpcomingEventsWidgetEntry(date: firstEntryDate, calendar: calendar, events: events))
                 entries += refreshDates.sorted().map { date in
-                    UpcomingEventsWidgetEntry(date: date, calendar: calendar, events: events.filterUpcomingAttending(at: date))
+                    UpcomingEventsWidgetEntry(
+                        date: date,
+                        calendar: calendar,
+                        events: events.filterForUpcomingEventsWidget(at: date)
+                    )
                 }
             }
 

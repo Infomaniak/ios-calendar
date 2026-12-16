@@ -67,19 +67,23 @@ struct UpcomingEventsTests {
         #expect(events.sortedForPlanning() == [allDay, event(8, 9), event(12, 13)])
     }
 
-    @Test func keepsOngoingAndUpcomingEvents() {
-        let allDay = event(0, 24, isAllDay: true)
+    @Test func keepsAllDayEventsFirstAndDropsOnlyEndedTimedEventsDuringTheDay() {
+        let allDay = event(0, 24, isAllDay: true, myStatus: .needsAction)
+        let allDayWithMidnightEnd = event(0, 0, isAllDay: true)
         let ongoing = event(9.5, 11)
         let upcoming = event(12, 13, myStatus: .accepted)
-        let events = [allDay, event(8, 9, myStatus: .accepted), ongoing, upcoming]
-        #expect(events.filterUpcomingAttending(at: hour(10)) == [allDay, ongoing, upcoming])
+        let events = [upcoming, allDay, event(8, 9, myStatus: .accepted), allDayWithMidnightEnd, ongoing]
+            .sortedForPlanning()
+            .filterForUpcomingEventsWidget(at: hour(10))
+        #expect(events == [allDay, allDayWithMidnightEnd, ongoing, upcoming])
+        #expect(events.filterForUpcomingEventsWidget(at: hour(11)) == [allDay, allDayWithMidnightEnd, upcoming])
     }
 
     @Test func dropsEventEndingNow() {
-        #expect([event(8, 10)].filterUpcomingAttending(at: hour(10)).isEmpty)
+        #expect([event(8, 10)].filterForUpcomingEventsWidget(at: hour(10)).isEmpty)
     }
 
-    @Test func keepsAcceptedEventsAndEventsWithoutGuests() {
+    @Test func keepsAcceptedTimedEventsAndTimedEventsWithoutGuests() {
         let personal = event(8, 9)
         let accepted = event(9, 10, myStatus: .accepted)
         let events = [
@@ -91,15 +95,16 @@ struct UpcomingEventsTests {
             event(12, 13, myStatus: .needsAction)
         ]
 
-        #expect(events.filterUpcomingAttending(at: hour(8)) == [personal, accepted])
+        #expect(events.filterForUpcomingEventsWidget(at: hour(8)) == [personal, accepted])
     }
 
     @Test func dropsCancelledEventsRegardlessOfAttendance() {
         let events = [
+            event(0, 24, isAllDay: true, isCancelled: true),
             event(8, 9, myStatus: .accepted, isCancelled: true),
             event(9, 10, isCancelled: true)
         ]
 
-        #expect(events.filterUpcomingAttending(at: hour(8)).isEmpty)
+        #expect(events.filterForUpcomingEventsWidget(at: hour(8)).isEmpty)
     }
 }

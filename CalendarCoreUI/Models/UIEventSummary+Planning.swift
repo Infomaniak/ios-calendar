@@ -30,9 +30,11 @@ public extension Sequence<UIEventSummary> {
         }
     }
 
-    func filterUpcomingAttending(at date: Date) -> [UIEventSummary] {
+    func filterForUpcomingEventsWidget(at date: Date) -> [UIEventSummary] {
         filter { event in
-            guard event.displayEndDate > date, event.status != .cancelled else { return false }
+            guard event.status != .cancelled else { return false }
+            if event.isAllDay { return true }
+            guard event.displayEndDate > date else { return false }
 
             let hasAccepted = event.myStatus == .accepted
             let requiresNoReply = event.myStatus == nil && !event.hasAttendees
