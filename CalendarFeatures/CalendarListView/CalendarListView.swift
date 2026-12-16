@@ -33,6 +33,7 @@ public struct CalendarListView: View {
     @Environment(\.calendarAccounts) private var calendarAccounts
 
     @State private var sectionsByAccount = [Int: [UICalendarSection]]()
+    @State private var hiddenAccountIds = Set<CalendarAccount.ID>()
 
     let isCompact: Bool
 
@@ -42,7 +43,7 @@ public struct CalendarListView: View {
 
     public var body: some View {
         List {
-            CalendarListContentView(sectionsByAccount: sectionsByAccount)
+            CalendarListContentView(sectionsByAccount: sectionsByAccount, hiddenAccountIds: hiddenAccountIds)
 
             Section {
                 AdaptativeNavigationLink(isCompact: isCompact) {
@@ -74,6 +75,9 @@ public struct CalendarListView: View {
         .task(id: calendarAccounts) {
             await observeCalendars()
         }
+        .task {
+            await observeHiddenAccountIds()
+        }
         .listSectionSpacing(.compact)
     }
 
@@ -81,6 +85,13 @@ public struct CalendarListView: View {
         @InjectService var calendarSDK: CalendarCoreGraph
         for await sections in calendarSDK.calendarManager.observeCalendars() {
             sectionsByAccount = Dictionary(grouping: sections.map { UICalendarSection(section: $0) }, by: \.accountId)
+        }
+    }
+
+    private func observeHiddenAccountIds() async {
+        @InjectService var calendarSDK: CalendarCoreGraph
+        for await hiddenAccountIds in calendarSDK.accountManager.observeHiddenAccountIds() {
+            self.hiddenAccountIds = hiddenAccountIds
         }
     }
 }

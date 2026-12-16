@@ -25,6 +25,7 @@ import InfomaniakCore
 import InfomaniakCoreSwiftUI
 import InfomaniakDI
 import InfomaniakLogin
+@preconcurrency import MultiplatformCalendar
 import OSLog
 import SwiftUI
 
@@ -32,16 +33,27 @@ public struct AccountSettingsView: View {
     @Environment(\.esdsTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
-    @InjectService private var accountManager: AccountManager
+    @InjectService private var accountManager: CalendarCore.AccountManager
     @InjectService private var tokenStore: TokenStore
+    @InjectService private var calendarSDK: CalendarCoreGraph
 
     @State private var isShowingLogOutAlert = false
+
+    @State private var isVisible: Bool?
+
     @State private var delegate: AccountSettingsViewDelegate
     @State private var presentedAccountDeletionToken: ApiToken?
 
-    private var user: UserProfile
-
+    private let user: UserProfile
     private let iconSize: CGFloat = 48
+
+    private var isVisibleBinding: Binding<Bool> {
+        Binding {
+            isVisible ?? true
+        } set: { newValue in
+            updateVisibility(newValue)
+        }
+    }
 
     public init(user: UserProfile) {
         self.user = user
@@ -51,17 +63,18 @@ public struct AccountSettingsView: View {
     public var body: some View {
         List {
             Section {
+                Toggle(CalendarResourcesStrings.showAccountToggle, isOn: isVisibleBinding)
+                    .foregroundStyle(theme.color.contentPrimary)
+                    .disabled(isVisible == nil)
+
                 Button(CalendarResourcesStrings.buttonDeleteAccount) {
                     presentedAccountDeletionToken = tokenStore.tokenFor(userId: user.id)?.apiToken
                 }
-                .font(.body)
                 .foregroundStyle(theme.color.contentPrimary)
                 .disabled(true) // Temporarily disable it until the 403 issue is resolved
-
-                Button(CalendarResourcesStrings.buttonLogOut, role: .destructive) {
-                    isShowingLogOutAlert = true
+                .sheet(item: $presentedAccountDeletionToken) { userToken in
+                    DeleteAccountView(token: userToken, delegate: delegate)
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
             } header: {
                 HStack(spacing: IKPadding.medium) {
                     AvatarView(
@@ -76,7 +89,7 @@ public struct AccountSettingsView: View {
                             .font(.title3)
                             .foregroundStyle(theme.color.contentPrimary)
                         Text(user.email)
-                            .font(.title3)
+                            .font(.callout)
                             .foregroundStyle(theme.color.contentSecondary)
                     }
                     .lineLimit(1)
@@ -84,19 +97,40 @@ public struct AccountSettingsView: View {
                 }
                 .padding(.vertical, value: .small)
             }
-            .sheet(item: $presentedAccountDeletionToken) { userToken in
-                DeleteAccountView(token: userToken, delegate: delegate)
+
+            Button(CalendarResourcesStrings.buttonLogOut, role: .destructive) {
+                isShowingLogOutAlert = true
             }
-            .navigationTitle(user.displayName)
-            .navigationBarTitleDisplayMode(.inline)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .logoutAlert(isPresented: $isShowingLogOutAlert, email: user.email, message: nil) {
+                await accountManager.removeAccountFor(userId: user.id)
+                dismiss()
+            }
         }
-        .logoutAlert(
-            isPresented: $isShowingLogOutAlert,
-            email: user.email,
-            message: nil
-        ) {
-            await accountManager.removeAccountFor(userId: user.id)
-            dismiss()
+        .navigationTitle(user.displayName)
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await observeVisibility()
+        }
+    }
+
+    private func observeVisibility() async {
+        for await hiddenAccountIds in calendarSDK.accountManager.observeHiddenAccountIds() {
+            isVisible = !hiddenAccountIds.contains(user.id)
+        }
+    }
+
+    private func updateVisibility(_ newValue: Bool) {
+        let previousValue = isVisible
+        isVisible = newValue
+
+        Task {
+            do {
+                try await calendarSDK.accountManager.updateAccountVisibility(userId: user.id, isVisible: newValue)
+            } catch {
+                Logger.general.error("Failed to update account visibility: \(error.localizedDescription)")
+                isVisible = previousValue
+            }
         }
     }
 }
@@ -127,7 +161,7 @@ extension ApiToken: @retroactive Identifiable {
 
 @MainActor
 final class AccountSettingsViewDelegate: DeleteAccountDelegate {
-    @LazyInjectService private var accountManager: AccountManager
+    @LazyInjectService private var accountManager: CalendarCore.AccountManager
 
     let userId: Int
 

@@ -54,6 +54,51 @@ struct CalendarListContentView: View {
     @State private var visibilityOverrides = [String: Bool]()
 
     let sectionsByAccount: [Int: [UICalendarSection]]
+    let hiddenAccountIds: Set<CalendarAccount.ID>
+
+    private var sortedVisibleAccounts: [CalendarAccount] {
+        return calendarAccounts.values
+            .filter { !hiddenAccountIds.contains($0.id) }
+            .sorted { $0.id < $1.id }
+    }
+
+    var body: some View {
+        ForEach(Array(sortedVisibleAccounts.enumerated()), id: \.element.id) { index, account in
+            Section {
+                DisclosureGroup(isExpanded: isExpandedBinding(for: account.id)) {
+                    let sections = sectionsByAccount[account.id, default: []]
+
+                    if sections.count == 1, let section = sections.first {
+                        CalendarRowsView(section: section, isVisible: isVisible, action: toggleCalendar)
+                    } else {
+                        ForEach(sections) { section in
+                            DisclosureGroup(isExpanded: isSectionExpandedBinding(for: section.id)) {
+                                CalendarRowsView(section: section, isVisible: isVisible, action: toggleCalendar)
+                                    .listRowLeadingInset()
+                            } label: {
+                                Text(section.organisationName ?? CalendarResourcesStrings.otherCalendarsSectionTitle)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(theme.color.contentSecondary)
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowLeadingInset(IKPadding.small)
+                    }
+                } label: {
+                    AccountCellView(account: account)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            } header: {
+                if index == 0 {
+                    Text(CalendarResourcesStrings.sectionCalendarHeader)
+                }
+            }
+        }
+    }
+
+    private func isVisible(_ calendar: UICalendar) -> Bool {
+        visibilityOverrides[calendar.id] ?? calendar.isVisible
+    }
 
     private func isExpandedBinding(for accountId: Int) -> Binding<Bool> {
         Binding(
@@ -84,50 +129,6 @@ struct CalendarListContentView: View {
                 collapsedSections.ids = ids
             }
         )
-    }
-
-    var body: some View {
-        let sortedAccounts = Array(calendarAccounts.values).sorted { $0.id < $1.id }
-
-        ForEach(Array(sortedAccounts.enumerated()), id: \.element.id) { index, account in
-            Section {
-                DisclosureGroup(isExpanded: isExpandedBinding(for: account.id)) {
-                    let sections = sectionsByAccount[account.id, default: []]
-
-                    if sections.count == 1, let section = sections.first {
-                        CalendarRowsView(section: section, isVisible: isVisible, action: toggleCalendar)
-                    } else {
-                        ForEach(sections) { section in
-                            DisclosureGroup(isExpanded: isSectionExpandedBinding(for: section.id)) {
-                                CalendarRowsView(section: section, isVisible: isVisible, action: toggleCalendar)
-                                    .listRowLeadingInset()
-                            } label: {
-                                Text(section.organisationName ?? CalendarResourcesStrings.otherCalendarsSectionTitle)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(theme.color.contentSecondary)
-                            }
-                        }
-                        .listRowSeparator(.hidden)
-                        .listRowLeadingInset(IKPadding.small)
-                    }
-                } label: {
-                    AccountCellView(
-                        rawAvatarURL: account.user.avatar,
-                        displayName: account.user.displayName,
-                        email: account.user.email
-                    )
-                }
-                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-            } header: {
-                if index == 0 {
-                    Text(CalendarResourcesStrings.sectionCalendarHeader)
-                }
-            }
-        }
-    }
-
-    private func isVisible(_ calendar: UICalendar) -> Bool {
-        visibilityOverrides[calendar.id] ?? calendar.isVisible
     }
 
     private func toggleCalendar(calendar: UICalendar) {
@@ -167,5 +168,5 @@ private extension View {
 }
 
 #Preview {
-    CalendarListContentView(sectionsByAccount: [0: [.preview]])
+    CalendarListContentView(sectionsByAccount: [0: [.preview]], hiddenAccountIds: [])
 }

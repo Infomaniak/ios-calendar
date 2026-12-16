@@ -19,37 +19,51 @@
 import CalendarCore
 import CalendarCoreUI
 import CalendarResources
+import InfomaniakDI
+@preconcurrency import MultiplatformCalendar
 import SwiftUI
 
 struct DefaultAlarmsSettingsView: View {
     @Environment(\.calendarAccounts) private var calendarAccounts
 
+    @State private var hiddenAccountIds = Set<CalendarAccount.ID>()
+
     private var accounts: [CalendarAccount] {
-        calendarAccounts.values.sorted { $0.user.displayName < $1.user.displayName }
+        calendarAccounts.values
+            .filter { !hiddenAccountIds.contains($0.id) }
+            .sorted { $0.user.displayName < $1.user.displayName }
     }
 
     var body: some View {
-        if accounts.count == 1, let account = accounts.first {
-            AccountDefaultAlarmsView(account: account, isShowingAccountHeader: false)
-        } else {
-            List {
-                ForEach(accounts) { account in
-                    Section {
-                        NavigationLink {
-                            AccountDefaultAlarmsView(account: account, isShowingAccountHeader: true)
-                        } label: {
-                            AccountCellView(
-                                rawAvatarURL: account.user.avatar,
-                                displayName: account.user.displayName,
-                                email: account.user.email
-                            )
+        ZStack {
+            if accounts.count == 1, let account = accounts.first {
+                AccountDefaultAlarmsView(account: account, isShowingAccountHeader: false)
+            } else {
+                List {
+                    ForEach(accounts) { account in
+                        Section {
+                            NavigationLink {
+                                AccountDefaultAlarmsView(account: account, isShowingAccountHeader: true)
+                            } label: {
+                                AccountCellView(account: account)
+                            }
                         }
                     }
                 }
+                .listSectionSpacing(.compact)
+                .navigationTitle(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel)
+                .navigationBarTitleDisplayMode(.inline)
             }
-            .listSectionSpacing(.compact)
-            .navigationTitle(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel)
-            .navigationBarTitleDisplayMode(.inline)
+        }
+        .task {
+            await observeAccountsVisibility()
+        }
+    }
+
+    private func observeAccountsVisibility() async {
+        @InjectService var calendarSDK: CalendarCoreGraph
+        for await hiddenAccountIds in calendarSDK.accountManager.observeHiddenAccountIds() {
+            self.hiddenAccountIds = hiddenAccountIds
         }
     }
 }
@@ -64,11 +78,7 @@ struct AccountDefaultAlarmsView: View {
         Form {
             if isShowingAccountHeader {
                 Section {
-                    AccountCellView(
-                        rawAvatarURL: account.user.avatar,
-                        displayName: account.user.displayName,
-                        email: account.user.email
-                    )
+                    AccountCellView(account: account)
                 }
             }
 

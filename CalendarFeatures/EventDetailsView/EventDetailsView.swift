@@ -254,7 +254,6 @@ public struct EventDetailsView: View {
                 await observeRoom()
             }
             .navigationBarTitleDisplayMode(.inline)
-            .listSectionSpacing(IKPadding.large)
             .contentMargins(.top, 0, for: .scrollContent)
             .safeAreaInset(edge: .bottom) {
                 if selectedStatus != nil {
