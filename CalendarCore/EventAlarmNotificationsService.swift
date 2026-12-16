@@ -118,8 +118,17 @@ public final class EventAlarmNotificationsService: Sendable {
 
     private func scheduleAlarms() async {
         let rangeOfEvents = Date.now ..< Date.now.addingTimeInterval(windowSize)
-        guard let upcomingAlarms = await upcomingAlarms(range: rangeOfEvents, limit: Self.maximumNotificationsToSchedule) else {
-            return
+        let upcomingAlarms: [UpcomingAlarm]
+        if UserDefaults.shared.areNotificationsEnabled {
+            guard let fetchedAlarms = await self.upcomingAlarms(
+                range: rangeOfEvents,
+                limit: Self.maximumNotificationsToSchedule
+            ) else {
+                return
+            }
+            upcomingAlarms = fetchedAlarms
+        } else {
+            upcomingAlarms = []
         }
 
         guard !Task.isCancelled else { return }

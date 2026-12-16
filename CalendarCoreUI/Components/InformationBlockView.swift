@@ -55,29 +55,53 @@ public extension InformationBlockView {
     }
 }
 
+public struct InformationBlockAction {
+    let title: String
+    let action: () -> Void
+
+    public init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
 public struct InformationBlockView: View {
     @Environment(\.esdsTheme) private var theme
 
     let state: State
     let text: String
+    let action: InformationBlockAction?
 
-    public init(state: State, text: String) {
+    public init(state: State, text: String, action: InformationBlockAction? = nil) {
         self.state = state
         self.text = text
+        self.action = action
     }
 
     public var body: some View {
-        HStack(spacing: IKPadding.medium) {
-            state.symbol.image
-                .font(.system(size: IKIconSize.large.rawValue))
-                .accessibilityHidden(true)
+        VStack(spacing: IKPadding.small) {
+            HStack(alignment: action == nil ? .center : .top, spacing: IKPadding.medium) {
+                state.symbol.image
+                    .font(.system(size: IKIconSize.large.rawValue))
+                    .accessibilityHidden(true)
 
-            Text(text)
-                .font(.body)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(text)
+                    .font(.body)
+                    .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(state.contentColor(theme: theme))
+
+            if let action {
+                Button(action: action.action) {
+                    Text(action.title)
+                        .font(.body.weight(.emphasized))
+                        .foregroundStyle(theme.color.contentPrimary)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
         }
-        .foregroundStyle(state.contentColor(theme: theme))
         .padding(value: .medium)
         .background(state.backgroundColor(theme: theme), in: theme.radius.threeXl)
         .overlay {
@@ -88,9 +112,17 @@ public struct InformationBlockView: View {
 }
 
 #Preview {
-    InformationBlockView(
-        state: .info,
-        text: "The limit is 100 guests."
-    )
+    VStack {
+        InformationBlockView(
+            state: .info,
+            text: "The limit is 100 guests."
+        )
+
+        InformationBlockView(
+            state: .info,
+            text: "Allow notifications in your device settings.",
+            action: InformationBlockAction(title: "Open system settings") {}
+        )
+    }
     .padding()
 }
