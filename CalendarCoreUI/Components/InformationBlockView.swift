@@ -55,18 +55,26 @@ public extension InformationBlockView {
     }
 }
 
+public struct InformationBlockAction {
+    let title: String
+    let action: () -> Void
+
+    public init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
 public struct InformationBlockView: View {
     @Environment(\.esdsTheme) private var theme
 
     let state: State
     let text: String
-    let actionTitle: String?
-    let action: (() -> Void)?
+    let action: InformationBlockAction?
 
-    public init(state: State, text: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+    public init(state: State, text: String, action: InformationBlockAction? = nil) {
         self.state = state
         self.text = text
-        self.actionTitle = actionTitle
         self.action = action
     }
 
@@ -81,8 +89,8 @@ public struct InformationBlockView: View {
                     .font(.body)
                     .multilineTextAlignment(.leading)
 
-                if let actionTitle, let action {
-                    Button(actionTitle, action: action)
+                if let action {
+                    Button(action.title, action: action.action)
                         .font(.body.weight(.semibold))
                         .buttonStyle(.borderless)
                         .foregroundStyle(state.contentColor(theme: theme))
@@ -110,8 +118,8 @@ public struct InformationBlockView: View {
         InformationBlockView(
             state: .info,
             text: "Allow notifications in your device settings.",
-            actionTitle: "Open system settings"
-        ) {}
+            action: InformationBlockAction(title: "Open system settings") {}
+        )
     }
     .padding()
 }
