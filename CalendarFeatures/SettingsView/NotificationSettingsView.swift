@@ -75,8 +75,10 @@ struct NotificationSettingsView: View {
                         InformationBlockView(
                             state: .info,
                             text: CalendarResourcesStrings.notificationSettingsPermissionDeniedDescription,
-                            actionTitle: CalendarResourcesStrings.buttonOpenSystemSettings,
-                            action: openSystemNotificationSettings
+                            action: InformationBlockAction(
+                                title: CalendarResourcesStrings.buttonOpenSystemSettings,
+                                action: openSystemNotificationSettings
+                            )
                         )
                     }
 
