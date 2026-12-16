@@ -79,26 +79,29 @@ public struct InformationBlockView: View {
     }
 
     public var body: some View {
-        HStack(alignment: action == nil ? .center : .top, spacing: IKPadding.medium) {
-            state.symbol.image
-                .font(.system(size: IKIconSize.large.rawValue))
-                .accessibilityHidden(true)
+        VStack(spacing: IKPadding.small) {
+            HStack(alignment: action == nil ? .center : .top, spacing: IKPadding.medium) {
+                state.symbol.image
+                    .font(.system(size: IKIconSize.large.rawValue))
+                    .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: IKPadding.small) {
                 Text(text)
                     .font(.body)
                     .multilineTextAlignment(.leading)
-
-                if let action {
-                    Button(action.title, action: action.action)
-                        .font(.body.weight(.semibold))
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(state.contentColor(theme: theme))
-                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(state.contentColor(theme: theme))
+
+            if let action {
+                Button(action: action.action) {
+                    Text(action.title)
+                        .font(.body.weight(.emphasized))
+                        .foregroundStyle(theme.color.contentPrimary)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
         }
-        .foregroundStyle(state.contentColor(theme: theme))
         .padding(value: .medium)
         .background(state.backgroundColor(theme: theme), in: theme.radius.threeXl)
         .overlay {
