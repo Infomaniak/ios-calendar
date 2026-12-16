@@ -54,6 +54,7 @@ struct CalendarListContentView: View {
     @State private var visibilityOverrides = [String: Bool]()
 
     let sectionsByAccount: [Int: [UICalendarSection]]
+    let hiddenAccountIds: Set<CalendarAccount.ID>
 
     private func isExpandedBinding(for accountId: Int) -> Binding<Bool> {
         Binding(
@@ -87,7 +88,9 @@ struct CalendarListContentView: View {
     }
 
     var body: some View {
-        let sortedAccounts = Array(calendarAccounts.values).sorted { $0.id < $1.id }
+        let sortedAccounts = calendarAccounts.values
+            .filter { !hiddenAccountIds.contains($0.id) }
+            .sorted { $0.id < $1.id }
 
         ForEach(Array(sortedAccounts.enumerated()), id: \.element.id) { index, account in
             Section {
@@ -111,11 +114,7 @@ struct CalendarListContentView: View {
                         .listRowLeadingInset(IKPadding.small)
                     }
                 } label: {
-                    AccountCellView(
-                        rawAvatarURL: account.user.avatar,
-                        displayName: account.user.displayName,
-                        email: account.user.email
-                    )
+                    AccountCellView(account: account)
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             } header: {
@@ -167,5 +166,5 @@ private extension View {
 }
 
 #Preview {
-    CalendarListContentView(sectionsByAccount: [0: [.preview]])
+    CalendarListContentView(sectionsByAccount: [0: [.preview]], hiddenAccountIds: [])
 }
