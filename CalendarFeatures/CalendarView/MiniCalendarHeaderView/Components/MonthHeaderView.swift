@@ -25,11 +25,12 @@ struct MonthHeaderView: View {
     @Environment(MiniCalendarViewModel.self) private var viewModel
 
     let referenceDate: Date
+    var spanInterval: DateInterval?
     @Binding var selectedDate: Date
 
     var body: some View {
         if let grid = MonthGrid(month: referenceDate, calendar: calendar) {
-            Grid(horizontalSpacing: IKPadding.micro, verticalSpacing: 0) {
+            Grid(horizontalSpacing: DayCellView.horizontalSpacing, verticalSpacing: 0) {
                 ForEach(grid.weeks, id: \.self) { week in
                     GridRow {
                         ForEach(week, id: \.self) { date in

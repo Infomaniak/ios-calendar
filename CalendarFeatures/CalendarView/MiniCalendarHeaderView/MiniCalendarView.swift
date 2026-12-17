@@ -58,16 +58,22 @@ public struct MiniCalendarView: View {
     @Binding var selectedDate: Date
 
     let displayMode: DisplayMode
+    let spanLayout: MultipleDaysLayout?
 
     public init(selectedDate: Binding<Date>, displayMode: DisplayMode) {
+        self.init(selectedDate: selectedDate, displayMode: displayMode, spanLayout: nil)
+    }
+
+    init(selectedDate: Binding<Date>, displayMode: DisplayMode, spanLayout: MultipleDaysLayout?) {
         _selectedDate = selectedDate
         self.displayMode = displayMode
+        self.spanLayout = spanLayout
     }
 
     public var body: some View {
         VStack(spacing: 0) {
             DayOfWeekView()
-            MiniCalendarDatesView(displayMode: displayMode, selectedDate: $selectedDate)
+            MiniCalendarDatesView(displayMode: displayMode, spanLayout: spanLayout, selectedDate: $selectedDate)
         }
         .modifier(MiniCalendarEventDotsModifier(
             referenceDate: displayMode.referenceDate(for: selectedDate, calendar: calendar)
@@ -76,7 +82,10 @@ public struct MiniCalendarView: View {
 }
 
 struct MiniCalendarDatesView: View {
+    @Environment(\.calendar) private var calendar
+
     let displayMode: MiniCalendarView.DisplayMode
+    var spanLayout: MultipleDaysLayout?
 
     @Binding var selectedDate: Date
 
@@ -84,6 +93,7 @@ struct MiniCalendarDatesView: View {
         VStack(spacing: 0) {
             MiniCalendarPager(
                 displayMode: displayMode,
+                spanInterval: spanLayout?.visibleInterval(for: selectedDate, calendar: calendar),
                 selectedDate: $selectedDate
             )
 

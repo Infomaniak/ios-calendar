@@ -112,7 +112,7 @@ enum MultipleDaysLayout: Hashable {
             .max() ?? 0
     }
 
-    private func visibleInterval(for selectedDate: Date, calendar: Calendar) -> DateInterval? {
+    func visibleInterval(for selectedDate: Date, calendar: Calendar) -> DateInterval? {
         switch self {
         case .paged(let component):
             return calendar.dateInterval(of: component, for: selectedDate)

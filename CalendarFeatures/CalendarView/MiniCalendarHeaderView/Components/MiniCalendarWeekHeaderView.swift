@@ -25,10 +25,11 @@ struct MiniCalendarWeekHeaderView: View {
     @Environment(MiniCalendarViewModel.self) private var viewModel
 
     let referenceDate: Date
+    var spanInterval: DateInterval?
     @Binding var selectedDate: Date
 
     var body: some View {
-        Grid(alignment: .center, horizontalSpacing: IKPadding.micro, verticalSpacing: 0) {
+        Grid(alignment: .center, horizontalSpacing: DayCellView.horizontalSpacing, verticalSpacing: 0) {
             GridRow {
                 ForEach(0 ..< 7, id: \.self) { column in
                     ZStack {

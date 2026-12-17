@@ -32,6 +32,8 @@ extension VerticalAlignment {
 
 struct DayCellView: View {
     static let maxHeight: CGFloat = 48
+    static let horizontalSpacing = IKPadding.micro
+    static let selectionInset = IKPadding.mini
 
     @Environment(\.calendar) private var calendar
 
@@ -60,7 +62,7 @@ struct DayCellView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .init(horizontal: .center, vertical: .textCenter))
         .frame(height: Self.maxHeight)
         .font(.body.weight(.semibold))
-        .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: IKPadding.mini)
+        .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: Self.selectionInset)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .animation(.default.speed(2.5), value: isSelected)
         .geometryGroup()

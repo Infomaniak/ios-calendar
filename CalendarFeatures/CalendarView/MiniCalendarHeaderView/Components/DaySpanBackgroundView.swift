@@ -57,7 +57,9 @@ struct DaySpanBackgroundView: View {
         interval: DateInterval?,
         calendar: Foundation.Calendar
     ) -> [ClosedRange<Int>?] {
-        guard let interval else { return Array(repeating: nil, count: rowCount) }
+        guard let interval else {
+            return Array(repeating: nil, count: rowCount)
+        }
 
         let spanStart = calendar.startOfDay(for: interval.start)
         let spanEnd = calendar.startOfDay(for: interval.end)
@@ -67,9 +69,11 @@ struct DaySpanBackgroundView: View {
                 guard let date = calendar.date(byAdding: .day, value: row * columnCount + column, to: gridStart) else {
                     return false
                 }
+
                 let day = calendar.startOfDay(for: date)
                 return spanStart <= day && day < spanEnd
             }
+
             guard let first = columns.first, let last = columns.last else { return nil }
             return first ... last
         }

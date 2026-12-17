@@ -23,11 +23,17 @@ extension CalendarViewMode {
     var miniCalendarHeaderConfiguration: MiniCalendarHeaderConfiguration {
         switch self {
         case .planning, .day:
-            return MiniCalendarHeaderConfiguration(collapsed: .week, expanded: .miniCalendarAndMonthPicker)
+            return MiniCalendarHeaderConfiguration(collapsed: .week, expanded: .miniCalendarAndMonthPicker())
         case .week:
-            return MiniCalendarHeaderConfiguration(collapsed: .multipleDays(.week), expanded: .miniCalendarAndMonthPicker)
+            return MiniCalendarHeaderConfiguration(
+                collapsed: .multipleDays(.week),
+                expanded: .miniCalendarAndMonthPicker(spanLayout: .week)
+            )
         case .threeDays:
-            return MiniCalendarHeaderConfiguration(collapsed: .multipleDays(.threeDays), expanded: .miniCalendarAndMonthPicker)
+            return MiniCalendarHeaderConfiguration(
+                collapsed: .multipleDays(.threeDays),
+                expanded: .miniCalendarAndMonthPicker(spanLayout: .threeDays)
+            )
         case .month:
             return MiniCalendarHeaderConfiguration(collapsed: .none, expanded: .monthPicker)
         }
