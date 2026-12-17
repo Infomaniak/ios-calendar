@@ -55,7 +55,7 @@ public struct MainView: View {
             await checkTwoFactorAuthenticationChallenges()
             await askForPermissions()
         }
-        .sceneLifecycle(willEnterForeground: willEnterForeground)
+        .sceneLifecycle(willEnterForeground: willEnterForeground, didEnterBackground: didEnterBackground)
         .onAppear {
             if let pendingAction = universalLinksState.pendingAction {
                 consume(pendingAction)
@@ -90,7 +90,11 @@ public struct MainView: View {
         Task {
             await checkTwoFactorAuthenticationChallenges()
             await askForPermissions()
+        }
+    }
 
+    private func didEnterBackground() {
+        Task {
             @InjectService var eventAlarmNotification: EventAlarmNotificationsService
             await eventAlarmNotification.scheduleNotificationsForEventAlarms()
         }

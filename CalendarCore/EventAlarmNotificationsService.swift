@@ -18,6 +18,7 @@
 
 import CalendarResources
 import Foundation
+import InfomaniakCore
 import InfomaniakDI
 import MultiplatformCalendar
 import OSLog
@@ -85,6 +86,18 @@ private actor RefreshActor {
     }
 }
 
+private final class CancelTaskOnExpiration: ExpiringActivityDelegate {
+    private let cancel: @Sendable () -> Void
+
+    init(cancel: @escaping @Sendable () -> Void) {
+        self.cancel = cancel
+    }
+
+    func backgroundActivityExpiring() {
+        cancel()
+    }
+}
+
 public final class EventAlarmNotificationsService: Sendable {
     private static let notificationIDPrefix = "event-alarm:"
     private static let maximumNotificationsToSchedule = 50
@@ -111,9 +124,23 @@ public final class EventAlarmNotificationsService: Sendable {
     }
 
     public func scheduleNotificationsForEventAlarms() async {
-        await refreshActor.run { [self] in
-            await scheduleAlarms()
+        let refreshTask = Task { [self] in
+            await refreshActor.run { [self] in
+                await scheduleAlarms()
+            }
         }
+
+        let expirationHandler = CancelTaskOnExpiration { refreshTask.cancel() }
+        let expiringActivity = ExpiringActivity(id: #function + UUID().uuidString, delegate: expirationHandler)
+        expiringActivity.start()
+
+        await withTaskCancellationHandler {
+            await refreshTask.value
+        } onCancel: {
+            refreshTask.cancel()
+        }
+
+        expiringActivity.endAll()
     }
 
     private func scheduleAlarms() async {
