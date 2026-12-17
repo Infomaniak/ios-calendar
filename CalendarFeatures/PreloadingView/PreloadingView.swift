@@ -58,6 +58,7 @@ public struct PreloadingView: View {
                     .tint(.white)
             }
         }
+        .ignoresSafeArea()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             infomaniakLogoImage
                 .padding(.bottom, value: .medium)
