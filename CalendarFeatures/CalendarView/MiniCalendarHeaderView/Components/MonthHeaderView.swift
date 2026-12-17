@@ -38,6 +38,16 @@ struct MonthHeaderView: View {
                     }
                 }
             }
+            .background {
+                DaySpanBackgroundView(
+                    rowColumns: DaySpanBackgroundView.rowColumns(
+                        gridStart: calendar.weekStart(for: grid.monthInterval.start),
+                        rowCount: grid.weeks.count,
+                        interval: spanInterval,
+                        calendar: calendar
+                    )
+                )
+            }
             .padding(.horizontal, value: .small)
         }
     }

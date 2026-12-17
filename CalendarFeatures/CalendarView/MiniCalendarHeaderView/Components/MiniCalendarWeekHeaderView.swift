@@ -48,6 +48,16 @@ struct MiniCalendarWeekHeaderView: View {
                 }
             }
         }
+        .background {
+            DaySpanBackgroundView(
+                rowColumns: DaySpanBackgroundView.rowColumns(
+                    gridStart: referenceDate,
+                    rowCount: 1,
+                    interval: spanInterval,
+                    calendar: calendar
+                )
+            )
+        }
         .padding(.horizontal, value: .small)
     }
 }
