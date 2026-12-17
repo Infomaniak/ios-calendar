@@ -197,6 +197,7 @@ let project = Project(
                 "\(Constants.projectName)/Resources/Assets.xcassets",
                 "\(Constants.projectName)/Resources/PrivacyInfo.xcprivacy",
                 "\(Constants.projectName)/Resources/Localizable/**/InfoPlist.strings",
+                "\(Constants.projectName)/Resources/Localizable/**/Localizable.strings",
                 "\(Constants.projectName)/Resources/AppIcon.icon/**"
             ],
             buildableFolders: [
