@@ -1,5 +1,5 @@
 {
-  "originHash" : "f920920b92016b1655e0c22d08ecf201ce6d7db0525cb5ac8e5f5d514ad19966",
+  "originHash" : "efa6f6902708d7863e6e0905f5efd6be92690406e736b089e7d35568634038dc",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -107,6 +107,15 @@
       "state" : {
         "revision" : "8296f4575d7568bb3c30c8acb4672b45a16bf481",
         "version" : "7.9.0"
+      }
+    },
+    {
+      "identity" : "ios-notifications",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Infomaniak/ios-notifications",
+      "state" : {
+        "revision" : "489f633523e8d88263288261f7ad00730522cea4",
+        "version" : "19.0.0"
       }
     },
     {

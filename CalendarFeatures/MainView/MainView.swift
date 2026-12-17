@@ -20,6 +20,7 @@ import CalendarCore
 import CalendarCoreUI
 import CalendarEventDetailsView
 import Contacts
+@preconcurrency import InAppTwoFactorAuthentication
 import InfomaniakDI
 @preconcurrency import MultiplatformCalendar
 import OSLog
@@ -50,6 +51,8 @@ public struct MainView: View {
         }
         .task(id: calendarAccounts) {
             syncAccountData()
+            registerDevices()
+            await checkTwoFactorAuthenticationChallenges()
             await askForPermissions()
         }
         .sceneLifecycle(willEnterForeground: willEnterForeground)
@@ -85,6 +88,7 @@ public struct MainView: View {
         syncAccountData()
 
         Task {
+            await checkTwoFactorAuthenticationChallenges()
             await askForPermissions()
 
             @InjectService var eventAlarmNotification: EventAlarmNotificationsService
@@ -107,6 +111,21 @@ public struct MainView: View {
         }
 
         await NotificationsHelper.askForPermissions()
+    }
+
+    private func registerDevices() {
+        Task {
+            @InjectService var accountManager: CalendarCore.AccountManager
+            await accountManager.registerDevicesIfNeeded()
+        }
+    }
+
+    private func checkTwoFactorAuthenticationChallenges() async {
+        @InjectService var accountManager: CalendarCore.AccountManager
+        let sessions = await accountManager.inAppTwoFactorAuthenticationSessions()
+
+        @InjectService var inAppTwoFactorAuthenticationManager: InAppTwoFactorAuthenticationManagerable
+        inAppTwoFactorAuthenticationManager.checkConnectionAttempts(using: sessions)
     }
 
     private func syncAccountData() {

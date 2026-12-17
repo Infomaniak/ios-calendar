@@ -32,6 +32,8 @@ struct CalendarApp: App {
     // periphery:ignore - Making sure the DI is registered at a very early stage of the app launch.
     private let dependencyInjectionHook = CalendarTargetAssembly()
 
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
+
     @State private var rootViewState = RootViewState()
     @State private var universalLinksState = UniversalLinksState()
 
