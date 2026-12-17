@@ -50,7 +50,7 @@ public struct UIEventSummary: Identifiable, Equatable, Hashable, Sendable {
             displayStartDate: eventDaySlice.displayStartInstant().toNSDate(),
             displayEndDate: eventDaySlice.displayEndInstant().toNSDate(),
             startDate: event.timing.startInstantLocal().toNSDate(),
-            endDate: event.timing.endInstantLocal().toNSDate(),
+            endDate: event.timing.localEndDate,
             isAllDay: eventDaySlice.isAllDay
         )
     }

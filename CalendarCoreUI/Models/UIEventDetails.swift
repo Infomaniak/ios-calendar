@@ -120,7 +120,7 @@ public extension UIEventDetails {
         location = EventLocation(location: event.location)
 
         startDate = event.timing.startInstantLocal().toNSDate()
-        endDate = event.timing.endInstantLocal().toNSDate()
+        endDate = event.timing.localEndDate
         isAllDay = event.timing.isAllDay
         timing = UITiming(eventTiming: event.timing)
 

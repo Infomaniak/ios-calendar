@@ -113,7 +113,7 @@ public extension EventEntity {
         self.calendar = calendar
         title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
         startDate = event.timing.startInstantLocal().toNSDate()
-        endDate = event.timing.endInstantLocal().toNSDate()
+        endDate = event.timing.localEndDate
         isAllDay = event.timing.isAllDay
         // The KMP recurrence rule is not mapped yet.
         recurrence = nil

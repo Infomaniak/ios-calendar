@@ -84,8 +84,8 @@ struct EventPlaceholder: Equatable, EventCellStylable {
     }
 
     func overlaps(day: Date, calendar: Foundation.Calendar) -> Bool {
-        guard let day = calendar.dateInterval(of: .day, for: day) else { return false }
-        return start < day.end && (end > day.start || start >= day.start)
+        guard let day = calendar.dateInterval(of: .day, for: day), start < day.end else { return false }
+        return isAllDay ? end >= day.start : end > day.start || start >= day.start
     }
 
     mutating func move(to newStart: Date, calendar: Foundation.Calendar) {

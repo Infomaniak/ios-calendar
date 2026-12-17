@@ -35,15 +35,14 @@ struct DayRow: View {
     let event: UIEventDetails
 
     private var isMultiDay: Bool {
-        let endDate = event.timing.end.addingTimeInterval(-1)
-        return !calendar.isDate(event.timing.start, inSameDayAs: endDate)
+        return !calendar.isDate(event.timing.start, inSameDayAs: event.timing.end)
     }
 
     private var eventDateRange: String {
         if event.isAllDay {
             if isMultiDay {
                 let start = event.timing.start.formatted(Self.allDateFormatStyle)
-                let end = event.timing.end.addingTimeInterval(-1).formatted(Self.allDateFormatStyle)
+                let end = event.timing.end.formatted(Self.allDateFormatStyle)
                 return "\(start) - \(end)"
             }
 
@@ -135,8 +134,7 @@ struct DayRow: View {
             timeZone: timeZone
         )
 
-        return (event.timing.start ..< event.timing.end)
-            .formatted(style)
+        return (event.timing.start ..< event.timing.end).formatted(style)
     }
 
     private func formattedDateTime(

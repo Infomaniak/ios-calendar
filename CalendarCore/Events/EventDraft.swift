@@ -118,7 +118,7 @@ public extension EventDraft {
             allDay: editData.timing.isAllDay,
             startDate: editData.timing.startInstantLocal().toNSDate(),
             startTimeZone: editData.timing.startTimeZone,
-            endDate: editData.timing.endInstantLocal().toNSDate(),
+            endDate: editData.timing.localEndDate,
             endTimeZone: editData.timing.endTimeZone,
             recurrence: EventRecurrence(timing: editData.timing),
             attendees: attendees,
@@ -218,7 +218,7 @@ public extension EventDraft {
         let end = try localDateTime(endDate, in: endZone)
         let bounds: any EventBounds
         if allDay {
-            bounds = EventBoundsAllDay(start: start.date, end: end.date)
+            bounds = EventBoundsAllDay(start: start.date, endInclusive: end.date)
         } else if startTimeZone == nil && endTimeZone == nil {
             bounds = EventBoundsFloating(start: start, end: end)
         } else {

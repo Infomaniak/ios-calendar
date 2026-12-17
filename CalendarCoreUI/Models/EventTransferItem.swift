@@ -38,8 +38,7 @@ public struct EventTransferItem: Codable, Sendable {
     public var plainTextDescription: String {
         let dates: String
         if isAllDay {
-            let lastDay = max(endDate.addingTimeInterval(-1), startDate)
-            dates = (startDate ..< lastDay).formatted(.interval.weekday(.wide).day().month(.wide).year())
+            dates = (startDate ..< endDate).formatted(.interval.weekday(.wide).day().month(.wide).year())
         } else {
             dates = (startDate ..< endDate).formatted(.interval.weekday(.wide).day().month(.wide).year().hour().minute())
         }

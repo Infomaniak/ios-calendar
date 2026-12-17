@@ -141,18 +141,12 @@ final class EventInteractionModel {
 
     // MARK: - Creation
 
-    func beginCreation(at start: Date, isAllDay: Bool = false, calendar: Foundation.Calendar) {
+    func beginCreation(at start: Date, isAllDay: Bool = false) {
         guard !isMoving else {
             return
         }
 
-        let end: Date
-        if isAllDay {
-            end = calendar.date(byAdding: .day, value: 1, to: start) ?? start
-        } else {
-            end = start.addingTimeInterval(UserDefaults.shared.defaultEventDuration.timeInterval)
-        }
-
+        let end = isAllDay ? start : start.addingTimeInterval(UserDefaults.shared.defaultEventDuration.timeInterval)
         placeholder = EventPlaceholder(
             creationWithColors: UIEventColor(customSource: getDefaultWritableCalendar()?.sourceColorArgb),
             isAllDay: isAllDay,

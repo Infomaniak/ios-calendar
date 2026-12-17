@@ -154,7 +154,7 @@ struct EventAlarmNotificationsServiceTests {
             firesAt: firesAt,
             title: "Séminaire",
             start: DateComponents(year: 2027, month: 1, day: 15),
-            end: DateComponents(year: 2027, month: 1, day: 16),
+            end: DateComponents(year: 2027, month: 1, day: 15),
             isAllDay: true
         ))
 
@@ -168,7 +168,7 @@ struct EventAlarmNotificationsServiceTests {
             firesAt: firesAt,
             location: "Rue du Rhône 1, 1204 Genève",
             start: DateComponents(year: 2027, month: 1, day: 15),
-            end: DateComponents(year: 2027, month: 1, day: 16),
+            end: DateComponents(year: 2027, month: 1, day: 15),
             isAllDay: true
         ))
 
@@ -351,7 +351,7 @@ private enum EventAlarmTestFixtures {
         let startDate = localDateTime(start)
         let endDate = localDateTime(end)
         let bounds: any EventBounds = isAllDay
-            ? EventBoundsAllDay(start: startDate.date, end: endDate.date)
+            ? EventBoundsAllDay(start: startDate.date, endInclusive: endDate.date)
             : EventBoundsFloating(start: startDate, end: endDate)
         let timing = EventTiming(
             bounds: bounds,

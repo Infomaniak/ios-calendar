@@ -126,11 +126,11 @@ struct MoveEventUseCaseTests {
         let newYork = try makeCalendar(timeZone: "America/New_York")
         let paris = try makeCalendar(timeZone: "Europe/Paris")
         let start = try #require(paris.date(from: DateComponents(year: 2026, month: 3, day: 5)))
-        var draft = try EventDraft(
+        var draft = EventDraft(
             allDay: true,
             startDate: start,
             startTimeZone: paris.timeZone,
-            endDate: #require(paris.date(byAdding: .day, value: 1, to: start)),
+            endDate: start,
             endTimeZone: paris.timeZone
         )
 
@@ -138,7 +138,7 @@ struct MoveEventUseCaseTests {
 
         let bounds = try #require(draft.sdkTiming().bounds as? EventBoundsAllDay)
         #expect(bounds.start == LocalDate(year: 2026, month: 3, day: 10))
-        #expect(bounds.end == LocalDate(year: 2026, month: 3, day: 11))
+        #expect(bounds.endInclusive == LocalDate(year: 2026, month: 3, day: 10))
     }
 
     @Test
@@ -153,17 +153,13 @@ struct MoveEventUseCaseTests {
             endTimeZone: paris.timeZone
         )
         let droppedDay = try #require(tokyo.date(from: DateComponents(year: 2026, month: 3, day: 10)))
-        let schedule = try EventSchedule(
-            isAllDay: true,
-            startDate: droppedDay,
-            endDate: #require(tokyo.date(byAdding: .day, value: 1, to: droppedDay))
-        )
+        let schedule = EventSchedule(isAllDay: true, startDate: droppedDay, endDate: droppedDay)
 
         draft.reschedule(schedule, calendar: tokyo)
 
         let bounds = try #require(draft.sdkTiming().bounds as? EventBoundsAllDay)
         #expect(bounds.start == LocalDate(year: 2026, month: 3, day: 10))
-        #expect(bounds.end == LocalDate(year: 2026, month: 3, day: 11))
+        #expect(bounds.endInclusive == LocalDate(year: 2026, month: 3, day: 10))
         #expect(draft.schedule(in: tokyo) == schedule)
     }
 

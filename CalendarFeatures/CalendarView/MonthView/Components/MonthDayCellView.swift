@@ -67,7 +67,7 @@ struct MonthDayCellView: View {
     private func handleCreationGesture(phase: CreationGesturePhase, location: CGPoint) {
         switch phase {
         case .began:
-            interaction.beginCreation(at: day, isAllDay: true, calendar: calendar)
+            interaction.beginCreation(at: day, isAllDay: true)
         case .changed, .ended:
             interaction.updateCreation(to: creationPage?.day(at: location) ?? day, calendar: calendar)
             if phase == .ended {
