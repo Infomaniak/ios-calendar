@@ -26,6 +26,7 @@ import InfomaniakLogin
 import InterAppLogin
 import Observation
 import OSLog
+import UIKit
 
 @MainActor
 @Observable
@@ -64,6 +65,7 @@ public final class LoginHandler: InfomaniakLoginDelegate {
             )
             try await accountManager.createAndSetCurrentAccount(code: result.code, codeVerifier: result.verifier)
             isLoggedIn = true
+            registerForRemoteNotifications()
 
             dimissHandler?()
         } catch {
@@ -114,6 +116,9 @@ public final class LoginHandler: InfomaniakLoginDelegate {
         }
 
         isLoggedIn = hasSuccessfulLogin
+        if hasSuccessfulLogin {
+            registerForRemoteNotifications()
+        }
         if hasSuccessfulLogin, error == nil {
             dimissHandler?()
         }
@@ -147,9 +152,14 @@ public final class LoginHandler: InfomaniakLoginDelegate {
         do {
             try await accountManager.createAndSetCurrentAccount(code: code, codeVerifier: codeVerifier)
             isLoggedIn = true
+            registerForRemoteNotifications()
         } catch {
             loginFailed(error: error)
         }
+    }
+
+    private func registerForRemoteNotifications() {
+        UIApplication.shared.registerForRemoteNotifications()
     }
 }
 

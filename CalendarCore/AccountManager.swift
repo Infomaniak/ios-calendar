@@ -18,9 +18,11 @@
 
 import DeviceAssociation
 import Foundation
+@preconcurrency import InAppTwoFactorAuthentication
 @preconcurrency import InfomaniakCore
 import InfomaniakDI
 import InfomaniakLogin
+import InfomaniakNotifications
 @preconcurrency import MultiplatformCalendar
 import OSLog
 
@@ -37,6 +39,7 @@ public actor AccountManager {
     @LazyInjectService private var deviceManager: DeviceManagerable
     @LazyInjectService private var calendarSDK: CalendarCoreGraph
     @LazyInjectService private var davCredentialsKeychainHelper: DavCredentialsKeychainHelper
+    @LazyInjectService private var notificationService: InfomaniakNotifications
 
     public private(set) var calendarAccounts: [UserId: CalendarAccount] = [:]
 
@@ -80,12 +83,71 @@ public actor AccountManager {
         try? await davCredentialsKeychainHelper.deleteCredentials(for: userId)
         await userProfileStore.removeUserProfile(id: userId)
         deviceManager.forgetLocalDeviceHash(forUserId: userId)
+        await notificationService.removeStoredTokenFor(userId: userId)
 
         calendarAccountsStreamContinuation.yield(Array(calendarAccounts.values))
         updatePrimaryCrashReportAccount()
 
         @InjectService var eventAlarmNotification: EventAlarmNotificationsService
         await eventAlarmNotification.scheduleNotificationsForEventAlarms()
+    }
+
+    public func registerDevicesIfNeeded() async {
+        await withTaskGroup(of: Void.self) { group in
+            for account in calendarAccounts.values {
+                group.addTask {
+                    await self.registerDeviceIfNeeded(token: account.token)
+                }
+            }
+        }
+    }
+
+    public func updateRemoteNotificationsToken(_ tokenData: Data) async {
+        let tokens = tokenStore.getAllTokens().values.map(\.apiToken)
+        await withTaskGroup(of: Void.self) { group in
+            for token in tokens {
+                group.addTask {
+                    // Because of a backend issue we can't register the notification token directly after the creation
+                    // or refresh of an API token. We wait at least 15 seconds before trying to register.
+                    try? await Task.sleep(for: .seconds(15))
+                    let apiFetcher = self.getApiFetcher(token: token)
+                    await self.notificationService.updateRemoteNotificationsToken(
+                        tokenData: tokenData,
+                        userApiFetcher: apiFetcher,
+                        updatePolicy: .always
+                    )
+                }
+            }
+        }
+    }
+
+    public func inAppTwoFactorAuthenticationSessions() -> sending [InAppTwoFactorAuthenticationSession] {
+        var sessions = [InAppTwoFactorAuthenticationSession]()
+        for account in calendarAccounts.values {
+            sessions.append(InAppTwoFactorAuthenticationSession(
+                user: account.user,
+                apiFetcher: getApiFetcher(token: account.token)
+            ))
+        }
+        return sessions
+    }
+
+    public func inAppTwoFactorAuthenticationSession(for userId: UserId) -> sending InAppTwoFactorAuthenticationSession? {
+        guard let account = calendarAccounts[userId] else { return nil }
+        return InAppTwoFactorAuthenticationSession(user: account.user, apiFetcher: getApiFetcher(token: account.token))
+    }
+
+    private func registerDeviceIfNeeded(token: ApiToken) async {
+        let apiFetcher = getApiFetcher(token: token)
+
+        do {
+            let device = try await deviceManager.getOrCreateCurrentDevice()
+            try await deviceManager.attachDeviceIfNeeded(device, to: token, apiFetcher: apiFetcher)
+        } catch {
+            Logger.general.error("Failed to attach device to token: \(error.localizedDescription)")
+        }
+
+        await notificationService.updateTopicsIfNeeded([Topic.twoFAPushChallenge], userApiFetcher: apiFetcher)
     }
 
     private func calendarAccountFor(token: ApiToken) async throws -> CalendarAccount {
@@ -119,7 +181,7 @@ public actor AccountManager {
         }
     }
 
-    private func getApiFetcher(token: ApiToken) -> ApiFetcher {
+    private nonisolated func getApiFetcher(token: ApiToken) -> ApiFetcher {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         decoder.keyDecodingStrategy = .convertFromSnakeCase

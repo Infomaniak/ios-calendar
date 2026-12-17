@@ -12,6 +12,7 @@ let packageSettings = PackageSettings(
         "ESDSCalendar": .framework,
         "ESDSSymbols": .framework,
         "Eventually": .framework,
+        "InAppTwoFactorAuthentication": .framework,
         "InfomaniakCoreCommonUI": .framework,
         "InfomaniakCoreSwiftUI": .framework,
         "InfomaniakCoreUIKit": .framework,
@@ -20,6 +21,7 @@ let packageSettings = PackageSettings(
         "InfomaniakDeviceCheck": .framework,
         "InfomaniakDI": .framework,
         "InfomaniakLogin": .framework,
+        "InfomaniakNotifications": .framework,
         "InterAppLogin": .framework,
         "NukeUI": .framework,
         "Nuke": .framework,
@@ -42,6 +44,7 @@ let package = Package(
         .package(url: "https://github.com/Infomaniak/ios-device-check", .upToNextMajor(from: "1.1.1")),
         .package(url: "https://github.com/Infomaniak/ios-features", .upToNextMajor(from: "14.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-login", .upToNextMajor(from: "7.8.0")),
+        .package(url: "https://github.com/Infomaniak/ios-notifications", .upToNextMajor(from: "19.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-onboarding", .upToNextMajor(from: "1.5.0")),
         .package(url: "https://github.com/Infomaniak/multiplatform-calendar", exact: "4.3.0")
     ]

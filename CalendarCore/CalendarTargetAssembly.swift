@@ -18,11 +18,13 @@
 
 import DeviceAssociation
 import Foundation
+import InAppTwoFactorAuthentication
 @preconcurrency import InfomaniakCore
 import InfomaniakCoreCommonUI
 import InfomaniakDeviceCheck
 import InfomaniakDI
 import InfomaniakLogin
+import InfomaniakNotifications
 import InterAppLogin
 import MultiplatformCalendar
 import OSLog
@@ -114,8 +116,14 @@ open class CalendarTargetAssembly: TargetAssembly {
                 return DeviceManager(
                     appGroupIdentifier: Self.sharedAppGroupName,
                     appMarketingVersion: version,
-                    capabilities: []
+                    capabilities: [.twoFactorAuthenticationChallengeApproval]
                 )
+            },
+            Factory(type: InAppTwoFactorAuthenticationManagerable.self) { _, _ in
+                InAppTwoFactorAuthenticationManager()
+            },
+            Factory(type: InfomaniakNotifications.self) { _, _ in
+                InfomaniakNotifications(appGroup: appGroupIdentifier)
             },
             Factory(type: AppGroupPathProvidable.self) { _, _ in
                 guard let provider = AppGroupPathProvider(

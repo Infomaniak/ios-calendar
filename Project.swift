@@ -152,6 +152,7 @@ let mainView = Feature(
         TargetDependency.external(name: "DesignSystem"),
         TargetDependency.external(name: "MultiplatformCalendar"),
         TargetDependency.external(name: "ESDSSymbols"),
+        TargetDependency.external(name: "InAppTwoFactorAuthentication"),
         TargetDependency.external(name: "InfomaniakDI"),
         TargetDependency.external(name: "InfomaniakCore")
     ]
@@ -213,11 +214,13 @@ let project = Project(
                 rootView.asDependency,
                 .target(name: "\(Constants.projectName)Widget"),
                 .external(name: "ESDSCalendar"),
+                .external(name: "InAppTwoFactorAuthentication"),
                 .external(name: "InfomaniakCore"),
                 .external(name: "InfomaniakCoreSwiftUI"),
                 .external(name: "InfomaniakCreateAccount"),
                 .external(name: "InfomaniakDI"),
                 .external(name: "InfomaniakLogin"),
+                .external(name: "InfomaniakNotifications"),
                 .external(name: "InterAppLogin")
             ],
             settings: .settings(base: Constants.baseSettings),
@@ -273,11 +276,13 @@ let project = Project(
                     .external(name: "AsyncAlgorithms"),
                     .external(name: "ESDSSymbols"),
                     .external(name: "DeviceAssociation"),
+                    .external(name: "InAppTwoFactorAuthentication"),
                     .external(name: "InfomaniakCore"),
                     .external(name: "InfomaniakCoreCommonUI"),
                     .external(name: "InfomaniakDI"),
                     .external(name: "InfomaniakDeviceCheck"),
                     .external(name: "InfomaniakLogin"),
+                    .external(name: "InfomaniakNotifications"),
                     .external(name: "InterAppLogin"),
                     .external(name: "MultiplatformCalendar")
                 ],
