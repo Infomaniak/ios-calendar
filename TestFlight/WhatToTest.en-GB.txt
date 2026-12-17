@@ -1,3 +1,11 @@
 Welcome to the first internal build of Infomaniak Calendar! Explore the app and share your feedback to help us improve it.
 
 Happy holidays to everyone!
+
+Since last version:
+- Full-day events now show and preserve their inclusive end date.
+- Event alarm notifications are refreshed when the app moves to the background.
+- You can approve two-factor authentication requests directly in the app.
+- The calendar toolbar has been improved to make controls easier to access on supported devices.
+- Confirmations for moving, deleting, and replying to events are now clearer.
+- The loading screen logo no longer shifts when the app launches.

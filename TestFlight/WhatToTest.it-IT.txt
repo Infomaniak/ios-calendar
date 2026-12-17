@@ -1,3 +1,11 @@
 Benvenuto nella prima versione interna di Infomaniak Calendar! Scopri l'app e condividi il tuo feedback per aiutarci a migliorarla.
 
 Buone feste a tutti!
+
+Dall’ultima versione:
+- Gli eventi di una giornata intera ora mostrano e mantengono correttamente la data di fine inclusiva.
+- Le notifiche dei promemoria degli eventi vengono aggiornate quando l’app passa in background.
+- Ora puoi approvare le richieste di autenticazione a due fattori direttamente nell’app.
+- La barra degli strumenti del calendario è stata migliorata per rendere i controlli più accessibili sui dispositivi supportati.
+- Le conferme per spostare, eliminare e rispondere agli eventi ora sono più chiare.
+- Il logo della schermata di caricamento non si sposta più all’avvio dell’app.
