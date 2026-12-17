@@ -18,7 +18,6 @@
 
 import CalendarCoreUI
 import ESDSFoundation
-import Eventually
 import SwiftUI
 
 struct MultipleDaysColumnView: View {
@@ -37,60 +36,29 @@ struct MultipleDaysColumnView: View {
         }
     }
 
-    @Environment(\.calendar) private var calendar
-
-    @State private var coveredTextHeights: [Int: CGFloat] = [:]
-
     let date: Date
-    let events: [UIEventSummary]
+    let layout: TimelineEventLayout?
     let pointsPerHour: CGFloat
-    let horizontalLayoutPointsPerHour: CGFloat
     let hPadding: CGFloat
 
     var body: some View {
-        EventuallyLayout(
-            startOfDay: calendar.startOfDay(for: date),
-            hourSlotHeight: pointsPerHour,
-            horizontalHourSlotHeight: horizontalLayoutPointsPerHour,
-            config: .init(
-                hSpacing: Constants.eventsSpacing,
-                hPadding: hPadding,
-                vSpacing: DayContentView.Constants.layoutVerticalSpacing
-            ),
-            onCoveredIndicesChange: onCoveredIndicesChange
-        ) {
-            ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                EventDetailsPopoverButton(event: event, hasContextMenu: true) {
-                    DayEventView(
-                        event: event,
-                        pointsPerHour: pointsPerHour,
-                        maxVisibleHeight: coveredTextHeights[index]
-                    )
-                }
-                .eventDraggable(event)
-                .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
+        TimelineEventsView(layout: layout, pointsPerHour: pointsPerHour, spacing: Constants.eventsSpacing, indent: hPadding)
+            .timelineInteractions(date: date, pointsPerHour: pointsPerHour)
+            .padding(.horizontal, Constants.eventsSpacing)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .trailing) {
+                Separator()
             }
-        }
-        .timelineInteractions(date: date, pointsPerHour: pointsPerHour)
-        .padding(.horizontal, Constants.eventsSpacing)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .trailing) {
-            Separator()
-        }
-    }
-
-    private func onCoveredIndicesChange(textHeights: [Int: CGFloat]) {
-        guard coveredTextHeights != textHeights else { return }
-        coveredTextHeights = textHeights
     }
 }
 
 #Preview {
     MultipleDaysColumnView(
         date: .now,
-        events: [.preview, .shortPreview],
+        layout: Calendar.current.dateInterval(of: .day, for: .now).map {
+            TimelineEventLayout(events: [.preview, .shortPreview], day: $0)
+        },
         pointsPerHour: 64,
-        horizontalLayoutPointsPerHour: 64,
         hPadding: 8
     )
     .environment(MainViewState())

@@ -32,7 +32,7 @@ struct MultipleDaysView: View {
     @Environment(EventInteractionModel.self) private var interaction
     @Environment(MainViewState.self) private var mainViewState
 
-    @State private var events = [Date: [UIEventSummary]]()
+    @State private var eventLayouts = [Date: TimelineEventLayout]()
     @State private var allDayEvents = [Date: [UIEventSummary]]()
 
     let layout: MultipleDaysLayout
@@ -48,7 +48,7 @@ struct MultipleDaysView: View {
 
         MultipleDaysContentView(
             layout: layout,
-            events: events,
+            eventLayouts: eventLayouts,
             pagerScrollSync: pagerScrollSync,
             todayScrollRequest: mainViewState.todayScrollRequest,
             selectedDate: $mainViewState.selectedDate
@@ -76,7 +76,7 @@ struct MultipleDaysView: View {
 
     private func observeEvents(in interval: DateInterval, calendar: Foundation.Calendar) async {
         await DayEventsObserver.observe(in: interval, calendar: calendar) { groupedEvents in
-            events = groupedEvents.events
+            eventLayouts = groupedEvents.layouts
             allDayEvents = groupedEvents.allDayEvents
         }
     }

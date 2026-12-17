@@ -37,7 +37,7 @@ struct DaysViewModelTests {
         let eventB = UIEventSummary.shortPreview
         let model = DaysViewModel()
         model.update(
-            DayGroupedEvents(allDayEvents: [dayA: [eventA], dayB: [eventB]]),
+            DayGroupedEvents(layouts: [:], allDayEvents: [dayA: [eventA], dayB: [eventB]]),
             for: dayA,
             in: interval
         )

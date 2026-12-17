@@ -11,7 +11,6 @@ let packageSettings = PackageSettings(
         "DeviceAssociation": .framework,
         "ESDSCalendar": .framework,
         "ESDSSymbols": .framework,
-        "Eventually": .framework,
         "InAppTwoFactorAuthentication": .framework,
         "InfomaniakCoreCommonUI": .framework,
         "InfomaniakCoreSwiftUI": .framework,
@@ -34,7 +33,6 @@ let package = Package(
     name: "Calendar",
     dependencies: [
         .package(url: "https://github.com/apple/swift-async-algorithms", .upToNextMajor(from: "1.1.0")),
-        .package(url: "https://github.com/Infomaniak/Eventually.git", branch: "main"),
         .package(url: "https://github.com/Infomaniak/ios-core", .upToNextMajor(from: "22.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-core-uikit", .upToNextMajor(from: "6.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-core-ui", .upToNextMajor(from: "30.2.0")),
