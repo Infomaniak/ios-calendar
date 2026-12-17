@@ -19,6 +19,7 @@
 import CalendarCore
 import CalendarCoreUI
 import CalendarResources
+import DesignSystem
 import ESDSSymbols
 import SwiftUI
 
@@ -118,6 +119,7 @@ public struct CalendarView: View {
                     mainViewState.showToday(calendar: calendar)
                 } label: {
                     TodayIconView()
+                        .frame(width: IKIconSize.large.rawValue, height: IKIconSize.large.rawValue)
                 }
             }
 
@@ -130,9 +132,22 @@ public struct CalendarView: View {
                     mainViewState.isShowingEventCreation = true
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.circle)
             }
         }
+        .adaptiveVisibleBottomBarBackground()
         .eventInteractionsHost()
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func adaptiveVisibleBottomBarBackground() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            toolbarBackground(.visible, for: .bottomBar)
+        }
     }
 }
 
