@@ -19,6 +19,7 @@
 import CalendarCore
 import CalendarCoreUI
 import CalendarResources
+import DesignSystem
 import ESDSSymbols
 import SwiftUI
 
@@ -108,6 +109,7 @@ public struct CalendarView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
             }
+            .adaptiveVerticalPreferredAxis()
 
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .bottomBar)
@@ -118,8 +120,10 @@ public struct CalendarView: View {
                     mainViewState.showToday(calendar: calendar)
                 } label: {
                     TodayIconView()
+                        .frame(width: IKIconSize.large.rawValue, height: IKIconSize.large.rawValue)
                 }
             }
+            .adaptiveVerticalPreferredAxis()
 
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.flexible, placement: .bottomBar)
@@ -130,9 +134,33 @@ public struct CalendarView: View {
                     mainViewState.isShowingEventCreation = true
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.circle)
             }
         }
+        .adaptiveVisibleBottomBarBackground()
         .eventInteractionsHost()
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func adaptiveVisibleBottomBarBackground() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            toolbarBackground(.visible, for: .bottomBar)
+        }
+    }
+}
+
+private extension ToolbarContent {
+    @ToolbarContentBuilder
+    func adaptiveVerticalPreferredAxis() -> some ToolbarContent {
+        if #available(iOS 27.1, *) {
+            axisBehavior(.verticalPreferred)
+        } else {
+            self
+        }
     }
 }
 
