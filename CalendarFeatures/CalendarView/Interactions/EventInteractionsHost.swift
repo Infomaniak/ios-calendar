@@ -20,6 +20,7 @@ import CalendarCore
 import CalendarCoreUI
 import CalendarEventFormView
 import CalendarResources
+import InfomaniakCoreUIResources
 import MultiplatformCalendar
 import SwiftUI
 
@@ -39,8 +40,6 @@ private struct EventInteractionsHostModifier: ViewModifier {
     @State private var interaction = EventInteractionModel()
 
     func body(content: Content) -> some View {
-        @Bindable var interaction = interaction
-
         content
             .environment(interaction)
             .task {
@@ -64,10 +63,9 @@ private struct EventInteractionsHostModifier: ViewModifier {
                     EventFormView(editionMode: editionMode)
                 }
             }
-            .confirmationDialog(
+            .alert(
                 CalendarResourcesStrings.editRecurringEventAlertTitle,
                 isPresented: isPresented($interaction.pendingMove, onDismiss: interaction.cancelPendingMove),
-                titleVisibility: .visible,
                 presenting: interaction.pendingMove
             ) { pendingMove in
                 Button(CalendarResourcesStrings.buttonThisEvent) {
@@ -79,13 +77,13 @@ private struct EventInteractionsHostModifier: ViewModifier {
                 Button(CalendarResourcesStrings.buttonAllEvents) {
                     interaction.commitMove(pendingMove, scope: .allOccurrences, calendar: calendar)
                 }
+                Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
             }
-            .confirmationDialog(
+            .alert(
                 interaction.pendingDeletion?.isRecurring == true
                     ? CalendarResourcesStrings.deleteRecurringEventAlertTitle
                     : CalendarResourcesStrings.deleteEventAlertTitle,
                 isPresented: isPresented($interaction.pendingDeletion),
-                titleVisibility: .visible,
                 presenting: interaction.pendingDeletion
             ) { event in
                 Button(CalendarResourcesStrings.buttonDeleteEvent, role: .destructive) {
@@ -99,11 +97,11 @@ private struct EventInteractionsHostModifier: ViewModifier {
                         interaction.delete(event, scope: .allOccurrences)
                     }
                 }
+                Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
             }
-            .confirmationDialog(
+            .alert(
                 CalendarResourcesStrings.replyRecurringEventAlertTitle,
                 isPresented: isPresented($interaction.pendingReply),
-                titleVisibility: .visible,
                 presenting: interaction.pendingReply
             ) { pendingReply in
                 Button(CalendarResourcesStrings.buttonThisEvent) {
@@ -112,6 +110,7 @@ private struct EventInteractionsHostModifier: ViewModifier {
                 Button(CalendarResourcesStrings.buttonAllEvents) {
                     interaction.reply(pendingReply.status, to: pendingReply.event, scope: .allOccurrences)
                 }
+                Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
             }
             .alert(
                 interaction.alert?.title ?? "",
