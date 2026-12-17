@@ -30,7 +30,7 @@ final class DaysViewModel {
         let isLoading: Bool
     }
 
-    private var events = [Date: [UIEventSummary]]()
+    private var layouts = [Date: TimelineEventLayout]()
     private var allDayEvents = [Date: [UIEventSummary]]()
     private var observedDay: Date?
     private var loadedInterval: DateInterval?
@@ -38,7 +38,7 @@ final class DaysViewModel {
     private var lastPresentedHeader: Header?
 
     func update(_ groupedEvents: DayGroupedEvents, for day: Date, in interval: DateInterval) {
-        events = groupedEvents.events
+        layouts = groupedEvents.layouts
         allDayEvents = groupedEvents.allDayEvents
         observedDay = day
         loadedInterval = interval
@@ -60,8 +60,8 @@ final class DaysViewModel {
         }
     }
 
-    func events(for date: Date, calendar: Foundation.Calendar) -> [UIEventSummary] {
-        return events[date.startOfDay(calendar)] ?? []
+    func layout(for date: Date, calendar: Foundation.Calendar) -> TimelineEventLayout? {
+        return layouts[date.startOfDay(calendar)]
     }
 
     func header(for day: Date) -> Header {

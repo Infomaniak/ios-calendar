@@ -20,7 +20,6 @@ import CalendarCore
 import CalendarCoreUI
 import DesignSystem
 import ESDSFoundation
-import Eventually
 import SwiftUI
 
 struct DayView: View {
@@ -30,16 +29,11 @@ struct DayView: View {
     let date: Date
 
     var body: some View {
-        DayContentView(date: date, events: daysViewModel.events(for: date, calendar: calendar))
+        DayContentView(date: date, layout: daysViewModel.layout(for: date, calendar: calendar))
     }
 }
 
 struct DayContentView: View {
-    enum Constants {
-        static let layoutHorizontalSpacing = IKPadding.micro
-        static let layoutVerticalSpacing: CGFloat = 1.5
-    }
-
     @Environment(\.calendar) private var calendar
     @Environment(MainViewState.self) private var mainViewState
 
@@ -49,10 +43,8 @@ struct DayContentView: View {
     @State private var scrollPosition = ScrollPosition()
     @State private var scrollOffset = CGFloat.zero
 
-    @State private var coveredTextHeights: [Int: CGFloat] = [:]
-
     let date: Date
-    let events: [UIEventSummary]
+    let layout: TimelineEventLayout?
 
     private var isSelected: Bool {
         return calendar.isDate(date, inSameDayAs: mainViewState.selectedDate)
@@ -60,29 +52,12 @@ struct DayContentView: View {
 
     var body: some View {
         TimelineContentView(scrollPosition: $scrollPosition, scrollOffset: $scrollOffset, date: date) { geometry in
-            EventuallyLayout(
-                startOfDay: geometry.startOfDay,
-                hourSlotHeight: geometry.pointsPerHour,
-                horizontalHourSlotHeight: geometry.horizontalLayoutPointsPerHour,
-                config: .init(
-                    hSpacing: Constants.layoutHorizontalSpacing,
-                    hPadding: 12,
-                    vSpacing: Constants.layoutVerticalSpacing
-                ),
-                onCoveredIndicesChange: onCoveredIndicesChange
-            ) {
-                ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                    EventDetailsPopoverButton(event: event, hasContextMenu: true) {
-                        DayEventView(
-                            event: event,
-                            pointsPerHour: geometry.pointsPerHour,
-                            maxVisibleHeight: coveredTextHeights[index]
-                        )
-                    }
-                    .eventDraggable(event)
-                    .eventuallyDateIntervalLayout(DateInterval(start: event.displayStartDate, end: event.displayEndDate))
-                }
-            }
+            TimelineEventsView(
+                layout: layout,
+                pointsPerHour: geometry.pointsPerHour,
+                spacing: IKPadding.micro,
+                indent: IKPadding.mini
+            )
             .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
             .creationPage(rows: [[date]])
             .onAppear {
@@ -126,11 +101,6 @@ struct DayContentView: View {
         }
     }
 
-    private func onCoveredIndicesChange(textHeights: [Int: CGFloat]) {
-        guard coveredTextHeights != textHeights else { return }
-        coveredTextHeights = textHeights
-    }
-
     private func scrollToCorrectPosition(_ geometry: TimelineGeometry) {
         if calendar.isDate(date, inSameDayAs: .now) {
             $scrollPosition.scrollTo(time: .now, in: geometry, calendar: calendar)
@@ -141,7 +111,12 @@ struct DayContentView: View {
 }
 
 #Preview {
-    DayContentView(date: .now, events: [.preview, .preview])
-        .environment(MainViewState())
-        .environment(EventInteractionModel())
+    DayContentView(
+        date: .now,
+        layout: Calendar.current.dateInterval(of: .day, for: .now).map {
+            TimelineEventLayout(events: [.preview, .shortPreview], day: $0)
+        }
+    )
+    .environment(MainViewState())
+    .environment(EventInteractionModel())
 }

@@ -20,15 +20,6 @@
       }
     },
     {
-      "identity" : "eventually",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Infomaniak/Eventually",
-      "state" : {
-        "branch" : "main",
-        "revision" : "add81b198c35efc49db8599acdee446414a9cca5"
-      }
-    },
-    {
       "identity" : "ios-core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/ios-core",

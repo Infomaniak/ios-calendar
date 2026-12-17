@@ -102,7 +102,6 @@ let calendarView = Feature(
         TargetDependency.external(name: "DesignSystem"),
         TargetDependency.external(name: "ESDSCalendar"),
         TargetDependency.external(name: "ESDSSymbols"),
-        TargetDependency.external(name: "Eventually"),
         TargetDependency.external(name: "InfomaniakCoreUIResources"),
         TargetDependency.external(name: "InfomaniakDI")
     ]
