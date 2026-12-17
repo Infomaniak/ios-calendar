@@ -32,6 +32,7 @@ public struct RegularMainView: View {
                     @Bindable var mainViewState = mainViewState
                     MiniCalendarView(selectedDate: $mainViewState.selectedDate, displayMode: .month)
                         .padding(.top, IKPadding.small)
+                        .ignoresSafeArea(.container, edges: .bottom)
                 }
         } detail: {
             NavigationStack {
