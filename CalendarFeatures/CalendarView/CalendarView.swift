@@ -109,6 +109,7 @@ public struct CalendarView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
             }
+            .adaptiveVerticalPreferredAxis()
 
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.fixed, placement: .bottomBar)
@@ -122,6 +123,7 @@ public struct CalendarView: View {
                         .frame(width: IKIconSize.large.rawValue, height: IKIconSize.large.rawValue)
                 }
             }
+            .adaptiveVerticalPreferredAxis()
 
             if #available(iOS 26.0, *) {
                 ToolbarSpacer(.flexible, placement: .bottomBar)
@@ -147,6 +149,17 @@ private extension View {
             self
         } else {
             toolbarBackground(.visible, for: .bottomBar)
+        }
+    }
+}
+
+private extension ToolbarContent {
+    @ToolbarContentBuilder
+    func adaptiveVerticalPreferredAxis() -> some ToolbarContent {
+        if #available(iOS 27.1, *) {
+            axisBehavior(.verticalPreferred)
+        } else {
+            self
         }
     }
 }
