@@ -24,8 +24,8 @@ import InfomaniakDI
 import MultiplatformCalendar
 
 struct DayGroupedEvents {
-    var events = [Date: [UIEventSummary]]()
-    var allDayEvents = [Date: [UIEventSummary]]()
+    let layouts: [Date: TimelineEventLayout]
+    let allDayEvents: [Date: [UIEventSummary]]
 }
 
 enum DayEventsObserver {
@@ -67,21 +67,32 @@ enum DayEventsObserver {
             end: interval.end.instant
         )._throttle(for: .milliseconds(500)) {
             guard !Task.isCancelled else { return }
-            var groupedEvents = DayGroupedEvents()
+            var timedEvents = [Date: [UIEventSummary]]()
+            var allDayEvents = [Date: [UIEventSummary]]()
             for eventDaySlices in daySlices.values {
                 for eventDaySlice in eventDaySlices {
                     let event = UIEventSummary(eventDaySlice: eventDaySlice)
                     let day = event.displayStartDate.startOfDay(calendar)
                     if event.isAllDay {
-                        groupedEvents.allDayEvents[day, default: []].append(event)
+                        allDayEvents[day, default: []].append(event)
                     } else {
-                        groupedEvents.events[day, default: []].append(event)
+                        timedEvents[day, default: []].append(event)
                     }
                 }
             }
 
+            var layouts = [Date: TimelineEventLayout]()
+            for (date, events) in timedEvents {
+                guard !Task.isCancelled else { return }
+                guard let day = calendar.dateInterval(of: .day, for: date) else {
+                    assertionFailure("Missing day interval for timeline")
+                    continue
+                }
+                layouts[date] = TimelineEventLayout(events: events, day: day)
+            }
+
             guard !Task.isCancelled else { return }
-            await onUpdate(groupedEvents)
+            await onUpdate(DayGroupedEvents(layouts: layouts, allDayEvents: allDayEvents))
         }
     }
 }

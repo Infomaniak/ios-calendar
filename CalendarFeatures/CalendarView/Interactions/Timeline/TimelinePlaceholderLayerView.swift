@@ -55,7 +55,7 @@ struct TimelinePlaceholderLayerView: View {
                 .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
                 .offset(
                     y: CGFloat(start.timeIntervalSince(day.start) / 3600) * pointsPerHour
-                        + DayContentView.Constants.layoutVerticalSpacing
+                        + TimelineEventLayout.verticalSpacing
                 )
                 .transition(EventPlaceholderView.transition)
             }

@@ -33,7 +33,7 @@ struct MultipleDaysContentView: View {
     @State private var hasPerformedInitialScroll = false
 
     let layout: MultipleDaysLayout
-    let events: [Date: [UIEventSummary]]
+    let eventLayouts: [Date: TimelineEventLayout]
     let pagerScrollSync: CalendarPeriodPagerScrollSync
     let todayScrollRequest: TodayScrollRequest?
 
@@ -68,9 +68,8 @@ struct MultipleDaysContentView: View {
                     ForEach(layout.pageDates(for: date, calendar: calendar), id: \.self) { day in
                         MultipleDaysColumnView(
                             date: day,
-                            events: events(for: day),
+                            layout: eventLayouts[calendar.startOfDay(for: day)],
                             pointsPerHour: geometry.pointsPerHour,
-                            horizontalLayoutPointsPerHour: geometry.horizontalLayoutPointsPerHour,
                             hPadding: layout.layoutHPadding
                         )
                     }
@@ -120,10 +119,6 @@ struct MultipleDaysContentView: View {
         }
     }
 
-    private func events(for date: Date) -> [UIEventSummary] {
-        return events[calendar.startOfDay(for: date)] ?? []
-    }
-
     private func scrollToInitialPosition(_ geometry: TimelineGeometry) {
         guard !hasPerformedInitialScroll else { return }
 
@@ -141,7 +136,7 @@ struct MultipleDaysContentView: View {
     @Previewable @State var pagerScrollSync = CalendarPeriodPagerScrollSync()
     MultipleDaysContentView(
         layout: .week,
-        events: [:],
+        eventLayouts: [:],
         pagerScrollSync: pagerScrollSync,
         todayScrollRequest: nil,
         selectedDate: $selectedDate

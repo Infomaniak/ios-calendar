@@ -25,8 +25,6 @@ enum TimelineViewConstants {
         static let `default`: CGFloat = 64
         static let maximum: CGFloat = 112
 
-        static let horizontalRelayoutStep: CGFloat = 8
-
         static func clamped(_ value: CGFloat) -> CGFloat {
             return min(max(value, minimum), maximum)
         }
@@ -37,7 +35,7 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
     @Environment(\.calendar) private var calendar
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var currentMagnification: CGFloat = 1.0
+    @GestureState private var pinch: MagnifyGesture.Value?
     @State private var pointsPerHour = TimelineViewConstants.PointsPerHour.default
     @State private var visibleHeight = CGFloat.zero
     @State private var autoScroller: TimelineAutoScroller?
@@ -61,45 +59,37 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
         return startOfNextDay.timeIntervalSince(startOfDay) / 3600
     }
 
-    private var effectivePointsPerHour: CGFloat {
-        return TimelineViewConstants.PointsPerHour.clamped(pointsPerHour * currentMagnification)
-    }
-
-    private var contentHeight: CGFloat {
-        return maximumElapsedHours * effectivePointsPerHour + TimelineBackgroundView.Constants.verticalInset * 2
-    }
-
     var body: some View {
+        let initial = TimelineGeometry(
+            pointsPerHour: pointsPerHour,
+            hours: maximumElapsedHours,
+            visibleHeight: visibleHeight
+        )
+        let zoom = pinch.map { initial.zoomed(by: $0.magnification, at: $0.startLocation.y, scrollOffset: scrollOffset) }
+        let geometry = zoom?.geometry ?? initial
         ScrollView {
-            GeometryReader { _ in
-                let geometry = TimelineGeometry(
-                    startOfDay: calendar.startOfDay(for: date),
-                    pointsPerHour: effectivePointsPerHour,
-                    contentHeight: contentHeight,
-                    visibleHeight: visibleHeight
+            ZStack(alignment: .topLeading) {
+                TimelineBackgroundView(
+                    date: date,
+                    pointsPerHour: geometry.pointsPerHour,
+                    leadingOffset: TimelineBackgroundView.Constants.leadingInset,
+                    verticalOffset: TimelineBackgroundView.Constants.verticalInset
                 )
+                .ignoresSafeArea(.container, edges: extendsHourDividersIntoSafeArea ? .trailing : [])
 
-                ZStack(alignment: .topLeading) {
-                    TimelineBackgroundView(
-                        date: date,
-                        pointsPerHour: geometry.pointsPerHour,
-                        leadingOffset: TimelineBackgroundView.Constants.leadingInset,
-                        verticalOffset: TimelineBackgroundView.Constants.verticalInset
-                    )
-                    .ignoresSafeArea(.container, edges: extendsHourDividersIntoSafeArea ? .trailing : [])
-
-                    eventContent(geometry)
-                        .padding(geometry.eventLayoutPadding)
-                        .environment(\.timelineAutoScroller, autoScroller)
-                }
-                .padding(.leading, leadingPadding)
-                .padding(.trailing, trailingPadding)
-                .overlay(alignment: .topLeading) {
-                    overlay(geometry)
-                        .allowsHitTesting(false)
-                }
+                eventContent(geometry)
+                    .padding(geometry.eventLayoutPadding)
+                    .environment(\.timelineAutoScroller, autoScroller)
             }
-            .frame(height: contentHeight)
+            .padding(.leading, leadingPadding)
+            .padding(.trailing, trailingPadding)
+            .overlay(alignment: .topLeading) {
+                overlay(geometry)
+                    .allowsHitTesting(false)
+            }
+            .frame(height: geometry.contentHeight)
+            .offset(y: zoom.map { scrollOffset - $0.scrollOffset } ?? 0)
+            .frame(height: initial.contentHeight, alignment: .top)
         }
         .contentMargins(.vertical, IKPadding.small, for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -108,13 +98,13 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
             visibleHeight = newHeight
             autoScroller?.visibleHeight = newHeight
         }
-        .onChange(of: contentHeight) { _, newContentHeight in
+        .onChange(of: initial.contentHeight) { _, newContentHeight in
             autoScroller?.contentHeight = newContentHeight
         }
         .onAppear {
             let autoScroller = TimelineAutoScroller()
             autoScroller.visibleHeight = visibleHeight
-            autoScroller.contentHeight = contentHeight
+            autoScroller.contentHeight = initial.contentHeight
             autoScroller.scrollOffset = scrollOffset
             autoScroller.scrollTo = { [scrollPosition = $scrollPosition] offset in
                 scrollPosition.wrappedValue.scrollTo(y: offset)
@@ -138,13 +128,16 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
             scrollOffset = offset
             autoScroller?.scrollOffset = offset
         }
-        .timelineZoom(
-            pointsPerHour: $pointsPerHour,
-            currentMagnification: $currentMagnification,
-            scrollPosition: $scrollPosition,
-            date: date,
-            scrollOffset: scrollOffset,
-            maximumElapsedHours: maximumElapsedHours
+        .highPriorityGesture(
+            MagnifyGesture()
+                .updating($pinch) { value, state, _ in
+                    state = value
+                }
+                .onEnded { value in
+                    let zoom = initial.zoomed(by: value.magnification, at: value.startLocation.y, scrollOffset: scrollOffset)
+                    pointsPerHour = zoom.geometry.pointsPerHour
+                    scrollPosition.scrollTo(y: zoom.scrollOffset)
+                }
         )
     }
 }

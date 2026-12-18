@@ -75,36 +75,24 @@ struct TimelineBackgroundView: View {
     }
 
     var body: some View {
-        Canvas { context, size in
-            let labelAreaWidth = leadingOffset - Constants.labelSpacing
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(hourMarks.enumerated()), id: \.element) { index, mark in
+                HStack(spacing: Constants.labelSpacing) {
+                    Text(mark, format: Constants.dateFormater)
+                        .font(Constants.labelFont)
+                        .foregroundStyle(theme.color.contentSecondary)
+                        .frame(width: leadingOffset - Constants.labelSpacing)
 
-            for (index, mark) in hourMarks.enumerated() {
-                guard let hourSymbol = context.resolveSymbol(id: mark) else { continue }
-
-                let yPosition = CGFloat(index) * pointsPerHour + verticalOffset
-                var path = Path()
-                path.move(to: CGPoint(x: leadingOffset, y: yPosition - Constants.indexHeight / 2))
-                path.addLine(to: CGPoint(x: size.width, y: yPosition - Constants.indexHeight / 2))
-                context.stroke(path, with: .color(theme.color.borderDim2), lineWidth: Constants.indexHeight)
-
-                context.draw(
-                    hourSymbol,
-                    in: CGRect(
-                        x: (labelAreaWidth - hourSymbol.size.width) / 2,
-                        y: yPosition - Constants.labelFontSize / 2,
-                        width: hourSymbol.size.width,
-                        height: hourSymbol.size.height
-                    )
-                )
-            }
-        } symbols: {
-            ForEach(hourMarks, id: \.self) { mark in
-                Text(mark, format: Self.Constants.dateFormater)
-                    .font(Self.Constants.labelFont)
-                    .foregroundStyle(theme.color.contentSecondary)
-                    .tag(mark)
+                    Rectangle()
+                        .fill(theme.color.borderDim2)
+                        .frame(height: Constants.indexHeight)
+                }
+                .frame(height: verticalOffset * 2)
+                .offset(y: CGFloat(index) * pointsPerHour)
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityHidden(true)
     }
 }
 
