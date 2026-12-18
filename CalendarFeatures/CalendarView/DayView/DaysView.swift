@@ -35,12 +35,30 @@ final class DaysViewModel {
     private var allDayEvents = [Date: [UIEventSummary]]()
     private var observedDay: Date?
     private var loadedInterval: DateInterval?
+    private var selectedDay: Date?
+    private var lastPresentedHeader: Header?
 
     func update(_ groupedEvents: DayGroupedEvents, for day: Date, in interval: DateInterval) {
         events = groupedEvents.events
         allDayEvents = groupedEvents.allDayEvents
         observedDay = day
         loadedInterval = interval
+
+        if let selectedDay {
+            if contains(selectedDay, in: interval) {
+                lastPresentedHeader = makeHeader(for: selectedDay, isLoading: false)
+            }
+        } else {
+            lastPresentedHeader = makeHeader(for: day, isLoading: false)
+        }
+    }
+
+    func select(day: Date) {
+        selectedDay = day
+
+        if let loadedInterval, contains(day, in: loadedInterval) {
+            lastPresentedHeader = makeHeader(for: day, isLoading: false)
+        }
     }
 
     func events(for date: Date, calendar: Foundation.Calendar) -> [UIEventSummary] {
@@ -48,10 +66,24 @@ final class DaysViewModel {
     }
 
     func header(for day: Date) -> Header {
-        if let observedDay, let loadedInterval, day < loadedInterval.start || day >= loadedInterval.end {
-            return Header(date: observedDay, events: allDayEvents[observedDay] ?? [], isLoading: true)
+        if let loadedInterval, contains(day, in: loadedInterval) {
+            return makeHeader(for: day, isLoading: false)
         }
-        return Header(date: day, events: allDayEvents[day] ?? [], isLoading: false)
+        if let lastPresentedHeader {
+            return Header(date: lastPresentedHeader.date, events: lastPresentedHeader.events, isLoading: true)
+        }
+        if let observedDay {
+            return makeHeader(for: observedDay, isLoading: true)
+        }
+        return makeHeader(for: day, isLoading: false)
+    }
+
+    private func makeHeader(for day: Date, isLoading: Bool) -> Header {
+        return Header(date: day, events: allDayEvents[day] ?? [], isLoading: isLoading)
+    }
+
+    private func contains(_ day: Date, in interval: DateInterval) -> Bool {
+        return day >= interval.start && day < interval.end
     }
 }
 
@@ -93,6 +125,9 @@ struct DaysView: View {
                     return nil
                 }
                 return .selection
+            }
+            .onChange(of: mainViewState.selectedDate) { _, selectedDate in
+                viewModel.select(day: selectedDate.startOfDay(calendar))
             }
             .task(id: mainViewState.selectedDate) {
                 await observeEventsAt(date: mainViewState.selectedDate, in: calendar)
