@@ -19,7 +19,6 @@
 import CalendarCalendarListView
 import CalendarCalendarView
 import CalendarCoreUI
-import DesignSystem
 import SwiftUI
 
 public struct RegularMainView: View {
@@ -30,10 +29,9 @@ public struct RegularMainView: View {
             CalendarListView(isCompact: false)
                 .bottomBar {
                     @Bindable var mainViewState = mainViewState
-                    MiniCalendarView(selectedDate: $mainViewState.selectedDate, displayMode: .month)
-                        .padding(.top, IKPadding.small)
-                        .ignoresSafeArea(.container, edges: .bottom)
+                    SidebarMiniCalendarView(selectedDate: $mainViewState.selectedDate)
                 }
+                .ignoresSafeArea(.container, edges: .bottom)
         } detail: {
             NavigationStack {
                 CalendarView()
