@@ -66,17 +66,22 @@ struct TimelineEventLayout {
         fileprivate let start: TimeInterval
         fileprivate let end: TimeInterval
         fileprivate var nextStart: TimeInterval
+        fileprivate var coveringStart: TimeInterval?
         fileprivate var column = Column(index: 0, count: 1)
         fileprivate var depth = 0
         fileprivate var rightNeighbor: Column?
+
+        fileprivate var occupiedRange: Range<Double> {
+            column.relativeStart ..< (rightNeighbor?.relativeStart ?? column.relativeRange.upperBound)
+        }
 
         fileprivate var titleEnd: TimeInterval {
             min(start + titleDuration, end)
         }
 
         func visibleHeight(pointsPerHour: CGFloat) -> CGFloat? {
-            guard nextStart < end else { return nil }
-            return (nextStart - start) / 3600 * pointsPerHour
+            guard let coveringStart else { return nil }
+            return (coveringStart - start) / 3600 * pointsPerHour
         }
 
         func frame(
@@ -135,6 +140,7 @@ struct TimelineEventLayout {
         Self.assignColumns(in: &placements, groups: groups)
         Self.assignDepths(in: &placements)
         Self.reserveOngoingColumns(in: &placements)
+        Self.assignCoveringStarts(in: &placements)
         self.placements = placements
     }
 
@@ -253,6 +259,19 @@ struct TimelineEventLayout {
             while let next = unassigned.integerGreaterThan(index), placements[next].start < placements[index].end {
                 placements[next].rightNeighbor = placements[index].column
                 unassigned.remove(next)
+            }
+        }
+    }
+
+    private static func assignCoveringStarts(in placements: inout [Placement]) {
+        for index in placements.indices where placements[index].nextStart < placements[index].end {
+            let range = placements[index].occupiedRange
+            for later in (index + 1) ..< placements.count {
+                guard placements[later].start < placements[index].end else { break }
+                if range.overlaps(placements[later].occupiedRange) {
+                    placements[index].coveringStart = placements[later].start
+                    break
+                }
             }
         }
     }
