@@ -76,7 +76,7 @@ struct TimelineEventLayout {
         }
 
         fileprivate var titleEnd: TimeInterval {
-            min(start + titleDuration, end)
+            start + titleDuration
         }
 
         func visibleHeight(pointsPerHour: CGFloat) -> CGFloat? {

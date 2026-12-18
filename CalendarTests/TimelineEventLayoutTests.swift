@@ -167,14 +167,14 @@ struct TimelineEventLayoutTests {
         #expect(bottom.scrollOffset == bottom.geometry.contentHeight - initial.visibleHeight)
     }
 
-    @Test func shortConsecutiveEventsAndSeparateGroupsUseFullWidth() {
-        let events = [event("a", 8, 9), event("b", 8, 9), event("c", 9, 9.05), event("d", 9.05, 10)]
+    @Test func shortConsecutiveEventsUseSeparateColumnsAtMinimumZoom() {
+        let events = [event("short", 9, 9.05), event("next", 9.05, 10), event("later", 10, 11)]
         let frames = TimelineEventLayout(events: events, day: day).placements.map { frame($0, scale: 48) }
+
+        #expect(frames[0].height >= 16)
+        #expect(frames[0].maxY > frames[1].minY)
         #expect(frames[0].maxX < frames[1].minX)
         #expect(frames[2].width == 60)
-        #expect(frames[2].height > 0)
-        #expect(frames[2].maxY < frames[3].minY)
-        #expect(frames[3].width == 60)
     }
 
     @Test func freeColumnIsPreferredToCoveringAnOngoingEvent() {
