@@ -92,6 +92,7 @@ struct TimelineBackgroundView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityHidden(true)
     }
 }
 
