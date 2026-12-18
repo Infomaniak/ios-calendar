@@ -41,6 +41,10 @@ struct TimelineEventLayout {
             Double(index) / Double(count)
         }
 
+        var relativeRange: Range<Double> {
+            relativeStart ..< Double(index + 1) / Double(count)
+        }
+
         func bounds(width: CGFloat, spacing: CGFloat, indent: CGFloat) -> ColumnBounds {
             let slot = width / CGFloat(count)
             let gap = min(spacing, max(slot - 4, 0))
@@ -153,6 +157,7 @@ struct TimelineEventLayout {
 
     private static func assignColumns(in placements: inout [Placement], groups: [Range<Int>]) {
         var columns = Array(repeating: 0, count: placements.count)
+        var ongoing = [Int]()
         var fullWidthEnd: TimeInterval = 0
 
         for group in groups {
@@ -176,16 +181,20 @@ struct TimelineEventLayout {
             }
 
             let first = group.lowerBound
+            ongoing.removeAll { placements[$0].end <= placements[first].start }
             let stacksFirst = canStackFirstCard(in: group, placements: placements)
             if stacksFirst {
                 placements[first].nextStart = placements[first + 1].start
             }
             if group.count > 1 {
                 let isNested = stacksFirst || placements[group.upperBound - 1].start < fullWidthEnd
+                let order = columnOrder(count: columnCount, occupied: ongoing.map { placements[$0].column.relativeRange })
                 for index in group.dropFirst(stacksFirst ? 1 : 0) {
-                    placements[index].column = Column(index: columns[index], count: columnCount, isNested: isNested)
+                    let column = stacksFirst ? columns[index] : order[columns[index]]
+                    placements[index].column = Column(index: column, count: columnCount, isNested: isNested)
                 }
             }
+            ongoing.append(contentsOf: group.filter { placements[$0].column.count > 1 })
             if placements[first].column.count == 1 {
                 fullWidthEnd = max(fullWidthEnd, placements[first].end)
             }
@@ -213,6 +222,22 @@ struct TimelineEventLayout {
             placements[index].depth = activeEnds[edge]?.count ?? 0
             activeEnds[edge, default: []].append(placements[index].end)
         }
+    }
+
+    private static func columnOrder(count: Int, occupied: [Range<Double>]) -> [Int] {
+        guard !occupied.isEmpty else { return Array(0 ..< count) }
+
+        var free = [Int]()
+        var stacked = [Int]()
+        for index in 0 ..< count {
+            let column = Column(index: index, count: count)
+            if occupied.contains(where: { $0.overlaps(column.relativeRange) }) {
+                stacked.append(index)
+            } else {
+                free.append(index)
+            }
+        }
+        return free + stacked
     }
 
     private static func reserveOngoingColumns(in placements: inout [Placement]) {
