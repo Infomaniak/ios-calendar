@@ -28,6 +28,10 @@ struct MonthHeaderView: View {
     var spanInterval: DateInterval?
     @Binding var selectedDate: Date
 
+    private var daySpan: DaySpan {
+        DaySpan(interval: spanInterval, calendar: calendar)
+    }
+
     var body: some View {
         if let grid = MonthGrid(month: referenceDate, calendar: calendar) {
             Grid(horizontalSpacing: DayCellView.horizontalSpacing, verticalSpacing: 0) {
@@ -40,14 +44,10 @@ struct MonthHeaderView: View {
                 }
             }
             .background {
-                DaySpanBackgroundView(
-                    rowColumns: DaySpanBackgroundView.rowColumns(
-                        gridStart: calendar.weekStart(for: grid.monthInterval.start),
-                        rowCount: grid.weeks.count,
-                        interval: spanInterval,
-                        calendar: calendar
-                    )
-                )
+                DaySpanBackgroundView(rowColumns: daySpan.rowColumns(
+                    gridStart: calendar.weekStart(for: grid.monthInterval.start),
+                    rowCount: grid.weeks.count
+                ))
             }
             .padding(.horizontal, value: .small)
         }
@@ -60,6 +60,7 @@ struct MonthHeaderView: View {
             DayCellView(
                 date: date,
                 isSelected: calendar.isDate(date, inSameDayAs: selectedDate),
+                isInSpan: daySpan.contains(date),
                 eventDots: viewModel.eventDots(for: date, calendar: calendar)
             )
             .opacity(calendar.isDate(date, equalTo: referenceDate, toGranularity: .month) ? 1 : 0.5)

@@ -39,6 +39,7 @@ struct DayCellView: View {
 
     let date: Date
     var isSelected = false
+    var isInSpan = false
     let eventDots: [Color]
 
     private var isToday: Bool {
@@ -46,7 +47,7 @@ struct DayCellView: View {
     }
 
     private var displayedEventDots: [Color] {
-        guard !(isSelected || isToday) else {
+        guard !(isSelected || isToday || isInSpan) else {
             return []
         }
         return eventDots

@@ -28,6 +28,10 @@ struct MiniCalendarWeekHeaderView: View {
     var spanInterval: DateInterval?
     @Binding var selectedDate: Date
 
+    private var daySpan: DaySpan {
+        DaySpan(interval: spanInterval, calendar: calendar)
+    }
+
     var body: some View {
         Grid(alignment: .center, horizontalSpacing: DayCellView.horizontalSpacing, verticalSpacing: 0) {
             GridRow {
@@ -40,6 +44,7 @@ struct MiniCalendarWeekHeaderView: View {
                                 DayCellView(
                                     date: dayDate,
                                     isSelected: calendar.isDate(dayDate, inSameDayAs: selectedDate),
+                                    isInSpan: daySpan.contains(dayDate),
                                     eventDots: viewModel.eventDots(for: dayDate, calendar: calendar)
                                 )
                             }
@@ -50,14 +55,7 @@ struct MiniCalendarWeekHeaderView: View {
             }
         }
         .background {
-            DaySpanBackgroundView(
-                rowColumns: DaySpanBackgroundView.rowColumns(
-                    gridStart: referenceDate,
-                    rowCount: 1,
-                    interval: spanInterval,
-                    calendar: calendar
-                )
-            )
+            DaySpanBackgroundView(rowColumns: daySpan.rowColumns(gridStart: referenceDate, rowCount: 1))
         }
         .padding(.horizontal, value: .small)
     }

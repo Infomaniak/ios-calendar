@@ -20,8 +20,6 @@ import ESDSFoundation
 import SwiftUI
 
 struct DaySpanBackgroundView: View {
-    private nonisolated static let columnCount = 7
-
     @Environment(\.esdsTheme) private var theme
 
     let rowColumns: [ClosedRange<Int>?]
@@ -29,7 +27,7 @@ struct DaySpanBackgroundView: View {
     var body: some View {
         GeometryReader { proxy in
             let spacing = DayCellView.horizontalSpacing
-            let columnCount = CGFloat(Self.columnCount)
+            let columnCount = CGFloat(DaySpan.columnCount)
             let columnWidth = (proxy.size.width - spacing * (columnCount - 1)) / columnCount
             let rowHeight = DayCellView.maxHeight
             let diameter = max(min(columnWidth, rowHeight) - DayCellView.selectionInset * 2, 0)
@@ -50,28 +48,44 @@ struct DaySpanBackgroundView: View {
         .animation(.default.speed(2.5), value: rowColumns)
         .accessibilityHidden(true)
     }
+}
 
-    nonisolated static func rowColumns(
-        gridStart: Date,
-        rowCount: Int,
-        interval: DateInterval?,
-        calendar: Foundation.Calendar
-    ) -> [ClosedRange<Int>?] {
-        guard let interval else {
+struct DaySpan {
+    static let columnCount = 7
+
+    private let start: Date?
+    private let end: Date?
+    private let calendar: Foundation.Calendar
+
+    init(interval: DateInterval?, calendar: Foundation.Calendar) {
+        self.calendar = calendar
+        if let interval {
+            start = calendar.startOfDay(for: interval.start)
+            end = calendar.startOfDay(for: interval.end)
+        } else {
+            start = nil
+            end = nil
+        }
+    }
+
+    func contains(_ date: Date) -> Bool {
+        guard let start, let end else { return false }
+
+        let day = calendar.startOfDay(for: date)
+        return start <= day && day < end
+    }
+
+    func rowColumns(gridStart: Date, rowCount: Int) -> [ClosedRange<Int>?] {
+        guard start != nil else {
             return Array(repeating: nil, count: rowCount)
         }
 
-        let spanStart = calendar.startOfDay(for: interval.start)
-        let spanEnd = calendar.startOfDay(for: interval.end)
-
         return (0 ..< rowCount).map { row in
-            let columns = (0 ..< columnCount).filter { column in
-                guard let date = calendar.date(byAdding: .day, value: row * columnCount + column, to: gridStart) else {
+            let columns = (0 ..< Self.columnCount).filter { column in
+                guard let date = calendar.date(byAdding: .day, value: row * Self.columnCount + column, to: gridStart) else {
                     return false
                 }
-
-                let day = calendar.startOfDay(for: date)
-                return spanStart <= day && day < spanEnd
+                return contains(date)
             }
 
             guard let first = columns.first, let last = columns.last else { return nil }
