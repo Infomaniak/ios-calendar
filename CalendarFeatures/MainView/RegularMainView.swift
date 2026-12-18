@@ -18,18 +18,22 @@
 
 import CalendarCalendarListView
 import CalendarCalendarView
+import CalendarCore
 import CalendarCoreUI
 import SwiftUI
 
 public struct RegularMainView: View {
     @Environment(MainViewState.self) private var mainViewState
 
+    @SceneStorage(SceneStorageKeys.selectedMode.rawValue)
+    private var selectedMode = DefaultSceneValues.selectedMode
+
     public var body: some View {
         NavigationSplitView {
             CalendarListView(isCompact: false)
                 .bottomBar {
                     @Bindable var mainViewState = mainViewState
-                    SidebarMiniCalendarView(selectedDate: $mainViewState.selectedDate)
+                    SidebarMiniCalendarView(selectedDate: $mainViewState.selectedDate, viewMode: selectedMode)
                 }
                 .ignoresSafeArea(.container, edges: .bottom)
         } detail: {

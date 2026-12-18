@@ -158,6 +158,11 @@ struct MiniCalendarHeaderContentView: View {
     let content: MiniCalendarHeaderConfiguration.Content
     let pagerScrollSync: CalendarPeriodPagerScrollSync
 
+    private var spanLayout: MultipleDaysLayout? {
+        guard case .miniCalendarAndMonthPicker(let spanLayout) = content else { return nil }
+        return spanLayout
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             switch content {
@@ -166,7 +171,8 @@ struct MiniCalendarHeaderContentView: View {
             case .week, .miniCalendarAndMonthPicker:
                 MiniCalendarView(
                     selectedDate: $selectedDate,
-                    displayMode: content == .week ? .week : .month
+                    displayMode: content == .week ? .week : .month,
+                    spanLayout: spanLayout
                 )
             case .multipleDays(let layout):
                 MultipleDaysHeaderView(layout: layout, date: selectedDate, pagerScrollSync: pagerScrollSync)

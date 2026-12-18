@@ -32,11 +32,14 @@ extension VerticalAlignment {
 
 struct DayCellView: View {
     static let maxHeight: CGFloat = 48
+    static let horizontalSpacing = IKPadding.micro
+    static let selectionInset = IKPadding.mini
 
     @Environment(\.calendar) private var calendar
 
     let date: Date
     var isSelected = false
+    var isInSpan = false
     let eventDots: [Color]
 
     private var isToday: Bool {
@@ -44,7 +47,7 @@ struct DayCellView: View {
     }
 
     private var displayedEventDots: [Color] {
-        guard !(isSelected || isToday) else {
+        guard !(isSelected || isToday || isInSpan) else {
             return []
         }
         return eventDots
@@ -60,7 +63,7 @@ struct DayCellView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .init(horizontal: .center, vertical: .textCenter))
         .frame(height: Self.maxHeight)
         .font(.body.weight(.semibold))
-        .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: IKPadding.mini)
+        .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: Self.selectionInset)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .animation(.default.speed(2.5), value: isSelected)
         .geometryGroup()

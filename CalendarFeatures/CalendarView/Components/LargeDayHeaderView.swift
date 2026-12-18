@@ -23,16 +23,10 @@ import ESDSFoundation
 import SwiftUI
 
 struct LargeDayHeaderView: View {
-    @Environment(\.calendar) private var calendar
     @Environment(\.esdsTheme) private var theme
-    @Environment(MainViewState.self) private var mainViewState
 
     let date: Date
     let isToday: Bool
-
-    private var isSelected: Bool {
-        calendar.isDate(date, inSameDayAs: mainViewState.selectedDate)
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,29 +40,19 @@ struct LargeDayHeaderView: View {
                 .padding(value: .micro)
                 .frame(maxWidth: .infinity)
                 .frame(height: DayCellView.maxHeight)
-                .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: IKPadding.mini)
+                .daySelectionStyle(isToday: isToday, isSelected: false, inset: IKPadding.mini)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide)))
         .accessibilityAddTraits(.isHeader)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
-    let tomorrow = Date.now.addingTimeInterval(86400)
-    VStack {
-        HStack {
-            LargeDayHeaderView(date: .now, isToday: true)
-            LargeDayHeaderView(date: tomorrow, isToday: false)
-        }
-        .environment(MainViewState())
-        HStack {
-            LargeDayHeaderView(date: .now, isToday: true)
-            LargeDayHeaderView(date: tomorrow, isToday: false)
-        }
-        .environment(MainViewState(selectedDate: tomorrow))
+    HStack {
+        LargeDayHeaderView(date: .now, isToday: true)
+        LargeDayHeaderView(date: .now.addingTimeInterval(86400), isToday: false)
     }
     .esdsTheme(.calendar)
 }

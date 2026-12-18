@@ -21,7 +21,7 @@ struct MiniCalendarHeaderConfiguration: Equatable {
         case none
         case week
         case multipleDays(MultipleDaysLayout)
-        case miniCalendarAndMonthPicker
+        case miniCalendarAndMonthPicker(spanLayout: MultipleDaysLayout? = nil)
         case monthPicker
     }
 

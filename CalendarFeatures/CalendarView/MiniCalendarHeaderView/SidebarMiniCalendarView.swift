@@ -33,6 +33,8 @@ public struct SidebarMiniCalendarView: View {
 
     @Binding private var selectedDate: Date
 
+    private let spanLayout: MultipleDaysLayout?
+
     private var restingHeight: CGFloat {
         isExpanded ? monthHeight : weekHeight
     }
@@ -47,8 +49,9 @@ public struct SidebarMiniCalendarView: View {
         return draggedHeight >= weekHeight + DayCellView.maxHeight
     }
 
-    public init(selectedDate: Binding<Date>) {
+    public init(selectedDate: Binding<Date>, viewMode: CalendarViewMode? = nil) {
         _selectedDate = selectedDate
+        spanLayout = viewMode?.spanLayout
     }
 
     public var body: some View {
@@ -57,7 +60,7 @@ public struct SidebarMiniCalendarView: View {
             DayOfWeekView()
 
             ZStack(alignment: .top) {
-                MiniCalendarDatesView(displayMode: .week, selectedDate: $selectedDate)
+                MiniCalendarDatesView(displayMode: .week, spanLayout: spanLayout, selectedDate: $selectedDate)
                     .padding(.bottom, value: .mini)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { weekHeight = $0 }
@@ -67,7 +70,7 @@ public struct SidebarMiniCalendarView: View {
                     .allowsHitTesting(!isExpanded && draggedHeight == nil)
                     .accessibilityHidden(isExpanded)
 
-                MiniCalendarDatesView(displayMode: .month, selectedDate: $selectedDate)
+                MiniCalendarDatesView(displayMode: .month, spanLayout: spanLayout, selectedDate: $selectedDate)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { monthHeight = $0 }
                     .animation(nil) { content in

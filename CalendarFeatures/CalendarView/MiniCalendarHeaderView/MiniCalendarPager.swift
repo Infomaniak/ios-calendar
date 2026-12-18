@@ -23,6 +23,7 @@ struct MiniCalendarPager: View {
     @Environment(\.calendar) private var calendar
 
     let displayMode: MiniCalendarView.DisplayMode
+    let spanInterval: DateInterval?
 
     @Binding var selectedDate: Date
 
@@ -36,10 +37,10 @@ struct MiniCalendarPager: View {
         ) { date in
             switch displayMode {
             case .month:
-                MonthHeaderView(referenceDate: date, selectedDate: $selectedDate)
+                MonthHeaderView(referenceDate: date, spanInterval: spanInterval, selectedDate: $selectedDate)
                     .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             case .week:
-                MiniCalendarWeekHeaderView(referenceDate: date, selectedDate: $selectedDate)
+                MiniCalendarWeekHeaderView(referenceDate: date, spanInterval: spanInterval, selectedDate: $selectedDate)
             }
         }
         .modifier(HeightModifier(height: height))

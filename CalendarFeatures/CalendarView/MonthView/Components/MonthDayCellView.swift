@@ -37,16 +37,12 @@ struct MonthDayCellView: View {
     let isInMonth: Bool
     let isToday: Bool
 
-    private var isSelected: Bool {
-        calendar.isDate(day, inSameDayAs: mainViewState.selectedDate)
-    }
-
     var body: some View {
         Button(action: selectDay) {
             Text(day, format: .dateTime.day())
                 .font(.caption.weight(.semibold))
                 .padding(value: .micro)
-                .daySelectionStyle(isToday: isToday, isSelected: isSelected)
+                .daySelectionStyle(isToday: isToday, isSelected: false)
                 .opacity(isInMonth ? 1 : 0.45)
                 .padding(value: .mini)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -56,7 +52,6 @@ struct MonthDayCellView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func selectDay() {

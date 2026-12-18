@@ -25,11 +25,16 @@ struct MonthHeaderView: View {
     @Environment(MiniCalendarViewModel.self) private var viewModel
 
     let referenceDate: Date
+    var spanInterval: DateInterval?
     @Binding var selectedDate: Date
+
+    private var daySpan: DaySpan {
+        DaySpan(interval: spanInterval, calendar: calendar)
+    }
 
     var body: some View {
         if let grid = MonthGrid(month: referenceDate, calendar: calendar) {
-            Grid(horizontalSpacing: IKPadding.micro, verticalSpacing: 0) {
+            Grid(horizontalSpacing: DayCellView.horizontalSpacing, verticalSpacing: 0) {
                 ForEach(grid.weeks, id: \.self) { week in
                     GridRow {
                         ForEach(week, id: \.self) { date in
@@ -37,6 +42,12 @@ struct MonthHeaderView: View {
                         }
                     }
                 }
+            }
+            .background {
+                DaySpanBackgroundView(rowColumns: daySpan.rowColumns(
+                    gridStart: calendar.weekStart(for: grid.monthInterval.start),
+                    rowCount: grid.weeks.count
+                ))
             }
             .padding(.horizontal, value: .small)
         }
@@ -49,6 +60,7 @@ struct MonthHeaderView: View {
             DayCellView(
                 date: date,
                 isSelected: calendar.isDate(date, inSameDayAs: selectedDate),
+                isInSpan: daySpan.contains(date),
                 eventDots: viewModel.eventDots(for: date, calendar: calendar)
             )
             .opacity(calendar.isDate(date, equalTo: referenceDate, toGranularity: .month) ? 1 : 0.5)
