@@ -38,16 +38,17 @@ struct LargeDayHeaderView: View {
         VStack(spacing: 0) {
             Text(date, format: .dateTime.weekday(.abbreviated))
                 .textCase(.uppercase)
-                .font(.caption2)
+                .font(.caption)
+                .foregroundStyle(isToday ? theme.color.contentBrand : theme.color.contentPrimary)
 
             Text(date, format: .dateTime.day())
-                .font(.title3.weight(.emphasized))
+                .font(.body.weight(.semibold))
                 .padding(value: .micro)
-                .daySelectionStyle(isToday: isToday, isSelected: isSelected)
+                .frame(maxWidth: .infinity)
+                .frame(height: DayCellView.maxHeight)
+                .daySelectionStyle(isToday: isToday, isSelected: isSelected, inset: IKPadding.mini)
         }
-        .foregroundStyle(isToday ? theme.color.contentBrand : theme.color.contentPrimary)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, value: .mini)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide)))
         .accessibilityAddTraits(.isHeader)
