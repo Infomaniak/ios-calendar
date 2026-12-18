@@ -57,8 +57,6 @@ public struct MiniCalendarView: View {
 
     @Binding var selectedDate: Date
 
-    @State private var viewModel = MiniCalendarViewModel()
-
     let displayMode: DisplayMode
 
     public init(selectedDate: Binding<Date>, displayMode: DisplayMode) {
@@ -69,6 +67,21 @@ public struct MiniCalendarView: View {
     public var body: some View {
         VStack(spacing: 0) {
             DayOfWeekView()
+            MiniCalendarDatesView(displayMode: displayMode, selectedDate: $selectedDate)
+        }
+        .modifier(MiniCalendarEventDotsModifier(
+            referenceDate: displayMode.referenceDate(for: selectedDate, calendar: calendar)
+        ))
+    }
+}
+
+struct MiniCalendarDatesView: View {
+    let displayMode: MiniCalendarView.DisplayMode
+
+    @Binding var selectedDate: Date
+
+    var body: some View {
+        VStack(spacing: 0) {
             MiniCalendarPager(
                 displayMode: displayMode,
                 selectedDate: $selectedDate
@@ -78,13 +91,22 @@ public struct MiniCalendarView: View {
                 MonthPickerView(selectedDate: $selectedDate)
             }
         }
-        .environment(viewModel)
-        .task(id: displayMode.referenceDate(for: selectedDate, calendar: calendar)) {
-            await updateCalendarDotsFor(
-                date: displayMode.referenceDate(for: selectedDate, calendar: calendar),
-                calendar: calendar
-            )
-        }
+    }
+}
+
+struct MiniCalendarEventDotsModifier: ViewModifier {
+    @Environment(\.calendar) private var calendar
+
+    @State private var viewModel = MiniCalendarViewModel()
+
+    let referenceDate: Date
+
+    func body(content: Content) -> some View {
+        content
+            .environment(viewModel)
+            .task(id: referenceDate) {
+                await updateCalendarDotsFor(date: referenceDate, calendar: calendar)
+            }
     }
 
     @concurrent
