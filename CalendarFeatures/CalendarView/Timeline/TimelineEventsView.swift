@@ -30,7 +30,7 @@ struct TimelineEventsView: View {
             ForEach(placements) { placement in
                 EventDetailsPopoverButton(event: placement.event, hasContextMenu: true) {
                     DayEventView(event: placement.event, maxVisibleHeight: placement.visibleHeight(pointsPerHour: pointsPerHour))
-                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
                         .clipped()
                         .contentShape(.rect)
                 }

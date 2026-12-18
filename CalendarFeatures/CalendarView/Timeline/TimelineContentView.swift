@@ -80,9 +80,6 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                 eventContent(geometry)
                     .padding(geometry.eventLayoutPadding)
                     .environment(\.timelineAutoScroller, autoScroller)
-                    .transaction(value: pinch?.magnification) { transaction in
-                        transaction.disablesAnimations = true
-                    }
             }
             .padding(.leading, leadingPadding)
             .padding(.trailing, trailingPadding)
