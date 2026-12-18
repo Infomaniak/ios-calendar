@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+@preconcurrency import Alamofire
 import DeviceAssociation
 import Foundation
 @preconcurrency import InAppTwoFactorAuthentication
@@ -26,12 +27,51 @@ import InfomaniakNotifications
 @preconcurrency import MultiplatformCalendar
 import OSLog
 
-public final class NoOpRefreshTokenDelegate: RefreshTokenDelegate {
-    public func didUpdateToken(newToken: ApiToken, oldToken: ApiToken) {}
-    public func didFailRefreshToken(_ token: ApiToken) {}
+/// The authenticator invokes this completion exactly once from its refresh task.
+private struct RefreshTokenCompletion: @unchecked Sendable {
+    private let completion: (Result<OAuthAuthenticator.Credential, Error>) -> Void
+
+    init(completion: @escaping (Result<OAuthAuthenticator.Credential, Error>) -> Void) {
+        self.completion = completion
+    }
+
+    func callAsFunction(_ result: Result<OAuthAuthenticator.Credential, Error>) {
+        completion(result)
+    }
 }
 
-public actor AccountManager {
+private final class CalendarAuthenticator: OAuthAuthenticator {
+    override func refresh(
+        _ credential: OAuthAuthenticator.Credential,
+        for session: Session,
+        completion: @escaping (Result<OAuthAuthenticator.Credential, Error>) -> Void
+    ) {
+        let refreshCompletion = RefreshTokenCompletion(completion: completion)
+        Task {
+            do {
+                @InjectService var networkLoginService: InfomaniakNetworkLoginable
+                let token = try await networkLoginService.refreshToken(token: credential)
+                self.refreshTokenDelegate?.didUpdateToken(newToken: token, oldToken: credential)
+                refreshCompletion(.success(token))
+            } catch {
+                if Self.isInvalidTokenError(error) {
+                    self.refreshTokenDelegate?.didFailRefreshToken(credential)
+                }
+                refreshCompletion(.failure(error))
+            }
+        }
+    }
+
+    private static func isInvalidTokenError(_ error: Error) -> Bool {
+        if case .noRefreshToken = error as? InfomaniakLoginError {
+            return true
+        }
+
+        return (error as NSError).domain == "invalid_grant"
+    }
+}
+
+public actor AccountManager: RefreshTokenDelegate {
     public typealias UserId = Int
 
     @LazyInjectService private var networkLoginService: InfomaniakNetworkLoginable
@@ -102,6 +142,27 @@ public actor AccountManager {
         }
     }
 
+    public func updateAccounts() async {
+        let didUpdateProfiles = await withTaskGroup(of: Bool.self) { group in
+            for userId in calendarAccounts.keys {
+                let added = group.addTaskUnlessCancelled {
+                    await self.refreshAccountProfile(for: userId)
+                }
+                guard added else { break }
+            }
+
+            var didUpdateProfile = false
+            for await didUpdate in group where didUpdate {
+                didUpdateProfile = true
+            }
+            return didUpdateProfile
+        }
+
+        if didUpdateProfiles {
+            calendarAccountsStreamContinuation.yield(Array(calendarAccounts.values))
+        }
+    }
+
     public func updateRemoteNotificationsToken(_ tokenData: Data) async {
         let tokens = tokenStore.getAllTokens().values.map(\.apiToken)
         await withTaskGroup(of: Void.self) { group in
@@ -150,6 +211,30 @@ public actor AccountManager {
         await notificationService.updateTopicsIfNeeded([Topic.twoFAPushChallenge], userApiFetcher: apiFetcher)
     }
 
+    private func refreshAccountProfile(for userId: UserId) async -> Bool {
+        guard !Task.isCancelled, let account = calendarAccounts[userId] else { return false }
+
+        do {
+            let user = try await userProfileStore.updateUserProfile(
+                with: getApiFetcher(token: account.token),
+                options: .all
+            )
+            guard let currentAccount = calendarAccounts[userId],
+                  currentAccount.token == account.token,
+                  currentAccount.user != user else { return false }
+
+            calendarAccounts[userId] = CalendarAccount(
+                token: currentAccount.token,
+                user: user,
+                davCredentials: currentAccount.davCredentials
+            )
+            return true
+        } catch {
+            Logger.general.error("Failed to refresh account profile: \(error.localizedDescription)")
+            return false
+        }
+    }
+
     private func calendarAccountFor(token: ApiToken) async throws -> CalendarAccount {
         let user = try await getOrCreateUserProfile(token: token)
         let davCredentials = try await getOrCreateDavCredentials(token: token)
@@ -188,7 +273,7 @@ public actor AccountManager {
         let apiFetcher = ApiFetcher(decoder: decoder)
         apiFetcher.createAuthenticatedSession(
             token,
-            authenticator: OAuthAuthenticator(refreshTokenDelegate: NoOpRefreshTokenDelegate()),
+            authenticator: CalendarAuthenticator(refreshTokenDelegate: self),
             additionalAdapters: [UserAgentAdapter()]
         )
 
@@ -208,5 +293,13 @@ public actor AccountManager {
 
     private func updatePrimaryCrashReportAccount() {
         CrashReportService.shared.setUser(accountIds: Array(calendarAccounts.keys))
+    }
+
+    public nonisolated func didUpdateToken(newToken: ApiToken, oldToken: ApiToken) {}
+
+    public nonisolated func didFailRefreshToken(_ token: ApiToken) {
+        Task {
+            await removeAccountFor(userId: token.userId)
+        }
     }
 }
