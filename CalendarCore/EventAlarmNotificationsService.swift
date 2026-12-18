@@ -48,12 +48,24 @@ public struct EventAlarmEventsProvider: EventAlarmEventsProviding {
 }
 
 public protocol EventAlarmNotificationCenter: Sendable {
+    func isAuthorizedToSchedule() async -> Bool
     func pendingNotificationRequests() async -> [UNNotificationRequest]
     func add(_ request: UNNotificationRequest) async throws
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) async
 }
 
-extension UNUserNotificationCenter: EventAlarmNotificationCenter {}
+extension UNUserNotificationCenter: EventAlarmNotificationCenter {
+    public func isAuthorizedToSchedule() async -> Bool {
+        switch await notificationSettings().authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            return true
+        case .denied, .notDetermined:
+            return false
+        @unknown default:
+            return false
+        }
+    }
+}
 
 private actor RefreshActor {
     private var runningTask: Task<Void, Never>?
@@ -144,6 +156,8 @@ public final class EventAlarmNotificationsService: Sendable {
     }
 
     private func scheduleAlarms() async {
+        guard await notificationCenter.isAuthorizedToSchedule() else { return }
+
         let rangeOfEvents = Date.now ..< Date.now.addingTimeInterval(windowSize)
         let upcomingAlarms: [UpcomingAlarm]
         if UserDefaults.shared.areNotificationsEnabled {
