@@ -88,6 +88,8 @@ public struct MainView: View {
         syncAccountData()
 
         Task {
+            @InjectService var accountManager: CalendarCore.AccountManager
+            await accountManager.updateAccounts()
             await checkTwoFactorAuthenticationChallenges()
             await askForPermissions()
         }
