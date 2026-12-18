@@ -27,7 +27,6 @@ final class DaysViewModel {
     struct Header: Hashable {
         let date: Date
         let events: [UIEventSummary]
-        // periphery:ignore - Read by the synthesized Hashable conformance.
         let isLoading: Bool
     }
 
@@ -105,6 +104,7 @@ struct DayPager: View {
         .additionalSafeAreaBarView(id: header.date, version: header) {
             DayHeaderView(events: header.events, date: header.date)
                 .padding(.horizontal, value: .medium)
+                .allowsHitTesting(!header.isLoading)
         }
     }
 }
