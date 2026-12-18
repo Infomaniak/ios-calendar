@@ -81,6 +81,21 @@ struct EventAlarmNotificationsServiceTests {
         #expect(snapshot.pendingRequestsCallCount == 0)
     }
 
+    @Test func skipsSchedulingWhenNotificationsAreNotAuthorized() async {
+        let notificationCenter = EventAlarmTestNotificationCenter(isAuthorized: false)
+        let eventsProvider = EventAlarmTestEventsProvider(upcomingAlarms: [
+            EventAlarmTestFixtures.upcomingAlarm(id: "alarm-id")
+        ])
+        let service = makeService(eventsProvider: eventsProvider, notificationCenter: notificationCenter)
+
+        await service.scheduleNotificationsForEventAlarms()
+
+        let snapshot = await notificationCenter.snapshot()
+        #expect(await eventsProvider.requests.isEmpty)
+        #expect(snapshot.addedRequests.isEmpty)
+        #expect(snapshot.pendingRequestsCallCount == 0)
+    }
+
     @Test func requestsAlarmsForConfiguredWindowAndLimit() async throws {
         let windowSize: TimeInterval = 7200
         let eventsProvider = EventAlarmTestEventsProvider(upcomingAlarms: [])
@@ -274,13 +289,19 @@ private actor EventAlarmTestNotificationCenter: EventAlarmNotificationCenter {
         let pendingRequestsCallCount: Int
     }
 
+    private let isAuthorized: Bool
     private let pendingRequests: [UNNotificationRequest]
     private var addedRequests = [UNNotificationRequest]()
     private var removedIdentifiers = [String]()
     private var pendingRequestsCallCount = 0
 
-    init(pendingRequests: [UNNotificationRequest] = []) {
+    init(isAuthorized: Bool = true, pendingRequests: [UNNotificationRequest] = []) {
+        self.isAuthorized = isAuthorized
         self.pendingRequests = pendingRequests
+    }
+
+    func isAuthorizedToSchedule() -> Bool {
+        isAuthorized
     }
 
     func pendingNotificationRequests() -> [UNNotificationRequest] {
