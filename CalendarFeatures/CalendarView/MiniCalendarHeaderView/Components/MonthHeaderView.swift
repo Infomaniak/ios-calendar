@@ -27,65 +27,33 @@ struct MonthHeaderView: View {
     let referenceDate: Date
     @Binding var selectedDate: Date
 
-    private let maximumRowCount = 6
-
-    private var monthStart: Date {
-        calendar.monthStart(for: referenceDate)
-    }
-
-    private var gridStart: Date {
-        calendar.weekStart(for: monthStart)
-    }
-
-    private var rowCount: Int {
-        guard let monthEnd = calendar.dateInterval(of: .month, for: monthStart)?.end else {
-            return 1
-        }
-
-        let dayCount = calendar.dateComponents([.day], from: gridStart, to: monthEnd).day ?? 0
-        return min(max((dayCount + 6) / 7, 4), maximumRowCount)
-    }
-
     var body: some View {
-        Grid(alignment: .center, horizontalSpacing: IKPadding.micro, verticalSpacing: 0) {
-            ForEach(0 ..< maximumRowCount, id: \.self) { row in
-                GridRow {
-                    ForEach(0 ..< 7, id: \.self) { column in
-                        let dayIndex = row * 7 + column
-                        cell(row: row, dayIndex: dayIndex)
+        if let grid = MonthGrid(month: referenceDate, calendar: calendar) {
+            Grid(horizontalSpacing: IKPadding.micro, verticalSpacing: 0) {
+                ForEach(grid.weeks, id: \.self) { week in
+                    GridRow {
+                        ForEach(week, id: \.self) { date in
+                            cell(for: date)
+                        }
                     }
                 }
             }
+            .padding(.horizontal, value: .small)
         }
-        .padding(.horizontal, value: .small)
     }
 
-    private func cell(row: Int, dayIndex: Int) -> some View {
-        ZStack {
-            if row >= rowCount {
-                DayCellView(date: gridStart, eventDots: [])
-                    .hidden()
-                    .accessibilityHidden(true)
-            } else if let dayDate = calendar.date(byAdding: .day, value: dayIndex, to: gridStart) {
-                Button {
-                    selectedDate = calendar.startOfDay(for: dayDate)
-                } label: {
-                    DayCellView(
-                        date: dayDate,
-                        isSelected: calendar.isDate(dayDate, inSameDayAs: selectedDate),
-                        eventDots: viewModel.eventDots(for: dayDate, calendar: calendar)
-                    )
-                    .opacity(
-                        calendar.isDate(
-                            dayDate,
-                            equalTo: monthStart,
-                            toGranularity: .month
-                        ) ? 1 : 0.5
-                    )
-                }
-                .buttonStyle(.plain)
-            }
+    private func cell(for date: Date) -> some View {
+        Button {
+            selectedDate = calendar.startOfDay(for: date)
+        } label: {
+            DayCellView(
+                date: date,
+                isSelected: calendar.isDate(date, inSameDayAs: selectedDate),
+                eventDots: viewModel.eventDots(for: date, calendar: calendar)
+            )
+            .opacity(calendar.isDate(date, equalTo: referenceDate, toGranularity: .month) ? 1 : 0.5)
         }
+        .buttonStyle(.plain)
     }
 }
 
