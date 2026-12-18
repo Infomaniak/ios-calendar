@@ -18,32 +18,61 @@
 
 import CalendarCore
 import CalendarCoreUI
+import DesignSystem
 import Observation
 import SwiftUI
 
 @Observable
 final class DaysViewModel {
-    var events = [Date: [UIEventSummary]]()
-    var allDayEvents = [Date: [UIEventSummary]]()
+    struct Header: Hashable {
+        let date: Date
+        let events: [UIEventSummary]
+        // periphery:ignore - Read by the synthesized Hashable conformance.
+        let isLoading: Bool
+    }
+
+    private var events = [Date: [UIEventSummary]]()
+    private var allDayEvents = [Date: [UIEventSummary]]()
+    private var observedDay: Date?
+    private var loadedInterval: DateInterval?
+
+    func update(_ groupedEvents: DayGroupedEvents, for day: Date, in interval: DateInterval) {
+        events = groupedEvents.events
+        allDayEvents = groupedEvents.allDayEvents
+        observedDay = day
+        loadedInterval = interval
+    }
 
     func events(for date: Date, calendar: Foundation.Calendar) -> [UIEventSummary] {
         return events[date.startOfDay(calendar)] ?? []
     }
 
-    func allDayEvents(for date: Date, calendar: Foundation.Calendar) -> [UIEventSummary] {
-        return allDayEvents[date.startOfDay(calendar)] ?? []
+    func header(for day: Date) -> Header {
+        if let observedDay, let loadedInterval, day < loadedInterval.start || day >= loadedInterval.end {
+            return Header(date: observedDay, events: allDayEvents[observedDay] ?? [], isLoading: true)
+        }
+        return Header(date: day, events: allDayEvents[day] ?? [], isLoading: false)
     }
 }
 
 struct DayPager: View {
+    @Environment(\.calendar) private var calendar
+    @Environment(DaysViewModel.self) private var viewModel
+
     @Binding var selectedDate: Date
 
     var body: some View {
+        let header = viewModel.header(for: calendar.startOfDay(for: selectedDate))
+
         CalendarPeriodPager(
             component: .day,
             date: $selectedDate
         ) { date in
             DayView(date: date)
+        }
+        .additionalSafeAreaBarView(id: header.date, version: header) {
+            DayHeaderView(events: header.events, date: header.date)
+                .padding(.horizontal, value: .medium)
         }
     }
 }
@@ -75,11 +104,10 @@ struct DaysView: View {
         let startDate = calendar.date(byAdding: .day, value: -3, to: centerDate) ?? centerDate
         let endDate = calendar.date(byAdding: .day, value: 3, to: centerDate) ?? centerDate
 
-        await DayEventsObserver
-            .observe(in: DateInterval(start: startDate, end: endDate), calendar: calendar) { [viewModel] groupedEvents in
-                viewModel.events = groupedEvents.events
-                viewModel.allDayEvents = groupedEvents.allDayEvents
-            }
+        let interval = DateInterval(start: startDate, end: endDate)
+        await DayEventsObserver.observe(in: interval, calendar: calendar) { [viewModel] groupedEvents in
+            viewModel.update(groupedEvents, for: centerDate, in: interval)
+        }
     }
 }
 

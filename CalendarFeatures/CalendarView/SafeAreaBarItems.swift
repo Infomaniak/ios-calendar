@@ -44,16 +44,14 @@ extension View {
     /// - Parameters:
     ///   - id: Identity of the bar item.
     ///   - version: Changes whenever the bar content must be refreshed.
-    ///   - isActive: Only active items are shown, e.g. the visible page of a pager.
     func additionalSafeAreaBarView<ID: Hashable, Version: Hashable, BarContent: View>(
         id: ID,
         version: Version,
-        isActive: Bool = true,
         @ViewBuilder content: () -> BarContent
     ) -> some View {
         preference(
             key: SafeAreaBarItemsKey.self,
-            value: isActive ? [SafeAreaBarItem(id: id, version: version, content: AnyView(content()))] : []
+            value: [SafeAreaBarItem(id: id, version: version, content: AnyView(content()))]
         )
     }
 }

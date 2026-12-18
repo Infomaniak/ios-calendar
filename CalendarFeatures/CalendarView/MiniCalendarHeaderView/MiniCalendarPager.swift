@@ -19,6 +19,7 @@
 import SwiftUI
 
 struct MiniCalendarPager: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
 
     let displayMode: MiniCalendarView.DisplayMode
@@ -26,6 +27,9 @@ struct MiniCalendarPager: View {
     @Binding var selectedDate: Date
 
     var body: some View {
+        let weekCount = calendar.range(of: .weekOfMonth, in: .month, for: selectedDate)?.count ?? 1
+        let height = CGFloat(displayMode == .month ? weekCount : 1) * DayCellView.maxHeight
+
         CalendarPeriodPager(
             component: displayMode.referenceDateInterval,
             date: displayedDate
@@ -33,11 +37,23 @@ struct MiniCalendarPager: View {
             switch displayMode {
             case .month:
                 MonthHeaderView(referenceDate: date, selectedDate: $selectedDate)
+                    .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             case .week:
                 MiniCalendarWeekHeaderView(referenceDate: date, selectedDate: $selectedDate)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .modifier(HeightModifier(height: height))
+        .animation(reduceMotion || displayMode == .week ? nil : .smooth, value: weekCount)
+    }
+
+    /// Both containers measure the pager, so they need its interpolated height on every frame.
+    @Animatable
+    struct HeightModifier: ViewModifier {
+        var height: CGFloat
+
+        func body(content: Content) -> some View {
+            content.frame(height: height, alignment: .top)
+        }
     }
 
     /// Derived from `selectedDate`, which stays the single source of truth: paging moves the selection.

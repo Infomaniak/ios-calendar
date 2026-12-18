@@ -30,11 +30,7 @@ struct DayView: View {
     let date: Date
 
     var body: some View {
-        DayContentView(
-            date: date,
-            events: daysViewModel.events(for: date, calendar: calendar),
-            allDayEvents: daysViewModel.allDayEvents(for: date, calendar: calendar)
-        )
+        DayContentView(date: date, events: daysViewModel.events(for: date, calendar: calendar))
     }
 }
 
@@ -57,7 +53,6 @@ struct DayContentView: View {
 
     let date: Date
     let events: [UIEventSummary]
-    let allDayEvents: [UIEventSummary]
 
     private var isSelected: Bool {
         return calendar.isDate(date, inSameDayAs: mainViewState.selectedDate)
@@ -115,10 +110,6 @@ struct DayContentView: View {
             guard isSelected else { return }
             storedScrollPosition = Double(newValue)
         }
-        .additionalSafeAreaBarView(id: date, version: allDayEvents, isActive: isSelected) {
-            DayHeaderView(events: allDayEvents, date: date)
-                .padding(.horizontal, value: .medium)
-        }
     }
 
     @ViewBuilder
@@ -150,7 +141,7 @@ struct DayContentView: View {
 }
 
 #Preview {
-    DayContentView(date: .now, events: [.preview, .preview], allDayEvents: [])
+    DayContentView(date: .now, events: [.preview, .preview])
         .environment(MainViewState())
         .environment(EventInteractionModel())
 }
