@@ -3,9 +3,8 @@ Bienvenue dans la première version interne d'Infomaniak Calendar ! Découvrez l
 Très bonnes fêtes à tous !
 
 Depuis la dernière version :
-- Les événements sur une journée entière affichent et conservent désormais correctement leur date de fin incluse.
-- Les notifications de rappel des événements sont actualisées lorsque l’application passe en arrière-plan.
-- Vous pouvez approuver les demandes d’authentification à deux facteurs directement dans l’application.
-- La barre d’outils du calendrier a été améliorée pour faciliter l’accès aux commandes sur les appareils compatibles.
-- Les confirmations de déplacement, de suppression et de réponse aux événements sont désormais plus claires.
-- Le logo de l’écran de chargement ne se déplace plus au lancement de l’application.
+- Le mini-calendrier latéral est plus facile à parcourir avec le balayage et une hauteur adaptée aux semaines affichées.
+- Votre période sélectionnée est désormais mise en évidence dans le mini-calendrier latéral, avec des indicateurs d’événements plus clairs.
+- Les comptes expirés sont déconnectés en toute sécurité et leurs informations sont actualisées au retour dans l’application.
+- Les rappels d’événements ne sont planifiés que lorsque l’autorisation des notifications est accordée.
+- Le calendrier conserve l’en-tête du jour sélectionné et une disposition stable pendant le chargement du contenu.

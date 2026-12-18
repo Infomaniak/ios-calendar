@@ -3,9 +3,8 @@
 ¡Felices fiestas a todos!
 
 Desde la última versión:
-- Los eventos de día completo ahora muestran y conservan correctamente la fecha de finalización inclusiva.
-- Las notificaciones de recordatorio se actualizan cuando la aplicación pasa a segundo plano.
-- Ahora puedes aprobar solicitudes de autenticación en dos pasos directamente en la aplicación.
-- Hemos mejorado la barra de herramientas del calendario para facilitar el acceso a los controles en los dispositivos compatibles.
-- Las confirmaciones para mover, eliminar y responder a eventos ahora son más claras.
-- El logotipo de la pantalla de carga ya no se desplaza al iniciar la aplicación.
+- El minicalendario lateral es más fácil de explorar: puedes deslizarlo y su altura se adapta a las semanas visibles.
+- El periodo seleccionado ahora aparece resaltado en el minicalendario lateral y los indicadores de eventos son más claros.
+- Las cuentas caducadas se desconectan de forma segura y los datos de la cuenta se actualizan al volver a la aplicación.
+- Los recordatorios de eventos solo se programan cuando se concede el permiso de notificaciones.
+- El calendario mantiene estable el encabezado del día seleccionado y su diseño mientras se carga el contenido.
