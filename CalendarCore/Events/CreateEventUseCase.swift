@@ -23,11 +23,13 @@ import WidgetKit
 public struct CreateEventUseCase: Sendable {
     public init() {}
 
-    public func execute(draft: EventDraft) async throws {
+    @discardableResult
+    public func execute(draft: EventDraft) async throws -> OccurrenceId {
         try await execute(draft: draft, preserving: nil)
     }
 
-    func execute(draft: EventDraft, preserving originalData: EventEditData?) async throws {
+    @discardableResult
+    func execute(draft: EventDraft, preserving originalData: EventEditData?) async throws -> OccurrenceId {
         let errors = EventDraftValidator().validate(draft)
         guard errors.isEmpty else {
             throw EventDraftValidator.ValidationErrors(errors: errors)
@@ -35,11 +37,12 @@ public struct CreateEventUseCase: Sendable {
 
         @InjectService var calendarSDK: CalendarCoreGraph
         let meetRoom = try await calendarSDK.calendarManager.meetRoom(for: draft)
-        try await calendarSDK.calendarManager.createEvent(data: draft.toEventEditData(
-            preserving: originalData,
-            meetRoom: meetRoom
-        ))
+        let occurrenceId = try await calendarSDK.calendarManager.createEvent(
+            data: draft.toEventEditData(preserving: originalData, meetRoom: meetRoom),
+            notifyAttendees: true
+        )
 
         WidgetCenter.shared.reloadAllTimelines()
+        return occurrenceId
     }
 }

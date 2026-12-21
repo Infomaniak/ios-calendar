@@ -44,6 +44,6 @@ let package = Package(
         .package(url: "https://github.com/Infomaniak/ios-login", .upToNextMajor(from: "7.8.0")),
         .package(url: "https://github.com/Infomaniak/ios-notifications", .upToNextMajor(from: "19.0.0")),
         .package(url: "https://github.com/Infomaniak/ios-onboarding", .upToNextMajor(from: "1.5.0")),
-        .package(url: "https://github.com/Infomaniak/multiplatform-calendar", exact: "5.0.0")
+        .package(url: "https://github.com/Infomaniak/multiplatform-calendar", exact: "6.0.0")
     ]
 )
