@@ -62,7 +62,7 @@ struct CalendarNotificationSettingsView: View {
             @InjectService var calendarSDK: CalendarCoreGraph
             do {
                 try await calendarSDK.settingsManager.setCalendarNotificationsEnabled(calendarId: calendar.id, enabled: newValue)
-                CalendarMatomoEvent.settings(.changeNotifications).track()
+                Matomo.Settings.changeNotifications.track()
                 rescheduleEventAlarmNotifications()
             } catch {
                 isEnabled = previousValue

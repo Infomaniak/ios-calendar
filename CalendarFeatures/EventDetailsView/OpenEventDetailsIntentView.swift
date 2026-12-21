@@ -33,9 +33,9 @@ public struct OpenEventDetailsIntentView: View {
     @State private var errorMessage: String?
 
     private let occurrenceId: String
-    private let trackingOrigin: CalendarMatomoEvent.ViewOrigin?
+    private let trackingOrigin: CalendarViewMode?
 
-    public init(occurrenceId: String, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
+    public init(occurrenceId: String, trackingOrigin: CalendarViewMode? = nil) {
         self.occurrenceId = occurrenceId
         self.trackingOrigin = trackingOrigin
     }

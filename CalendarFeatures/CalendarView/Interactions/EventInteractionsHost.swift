@@ -46,8 +46,8 @@ private struct EventInteractionsHostModifier: ViewModifier {
         content
             .environment(interaction)
             .onChange(of: selectedMode, initial: true) { _, selectedMode in
-                interaction.trackingOrigin = selectedMode.matomoOrigin
-                CalendarMatomoEvent.calendarView(selectedMode.matomoView).track()
+                interaction.trackingOrigin = selectedMode
+                Matomo.CalendarView(mode: selectedMode).track()
             }
             .task {
                 await interaction.observeWritableCalendars()
@@ -145,34 +145,6 @@ private struct EventInteractionsHostModifier: ViewModifier {
             guard !isPresented, item.wrappedValue != nil else { return }
             item.wrappedValue = nil
             onDismiss?()
-        }
-    }
-}
-
-private extension CalendarViewMode {
-    var matomoView: CalendarMatomoEvent.CalendarView {
-        switch self {
-        case .day:
-            .day
-        case .threeDays, .week:
-            .multiDays
-        case .month:
-            .month
-        case .planning:
-            .planning
-        }
-    }
-
-    var matomoOrigin: CalendarMatomoEvent.ViewOrigin {
-        switch self {
-        case .day:
-            .day
-        case .threeDays, .week:
-            .multiDays
-        case .month:
-            .month
-        case .planning:
-            .planning
         }
     }
 }

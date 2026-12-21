@@ -92,8 +92,8 @@ final class EventInteractionModel {
     private(set) var isCommittingMove = false
 
     var presentedForm: EditionMode?
-    var trackingOrigin: CalendarMatomoEvent.ViewOrigin = .day
-    var presentedFormTrackingOrigin: CalendarMatomoEvent.ViewOrigin = .day
+    var trackingOrigin: CalendarViewMode = .day
+    var presentedFormTrackingOrigin: CalendarViewMode = .day
 
     var pendingMove: PendingEventMove?
     var pendingDeletion: UIEventSummary?
@@ -303,7 +303,9 @@ final class EventInteractionModel {
         enqueueMove { [self] in
             do {
                 let result = try await moveEvent(change, event.occurrenceId, scope, calendar)
-                CalendarMatomoEvent.eventAction(origin: origin, action: .move).track()
+                if origin != .planning {
+                    Matomo.EventAction(mode: origin, kind: .move).track()
+                }
                 if !event.isRecurring {
                     registerUndo(
                         occurrenceId: event.occurrenceId,
@@ -426,7 +428,7 @@ final class EventInteractionModel {
         let calendarId = event.canEdit ? nil : getDefaultWritableCalendar()?.id
         perform(errorTitle: CalendarResourcesStrings.createEventTitle, logMessage: "Failed to duplicate event") {
             try await DuplicateEventUseCase().execute(occurrenceId: event.occurrenceId, calendarId: calendarId)
-            CalendarMatomoEvent.eventQuickAction(.duplicate).track()
+            Matomo.EventQuickAction.duplicate.track()
         }
     }
 
@@ -435,7 +437,7 @@ final class EventInteractionModel {
         let origin = trackingOrigin
         perform(errorTitle: CalendarResourcesStrings.deleteEventErrorTitle, logMessage: "Failed to delete event") {
             try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
-            CalendarMatomoEvent.eventAction(origin: origin, action: .delete).track()
+            Matomo.EventAction(mode: origin, kind: .delete).track()
         }
     }
 

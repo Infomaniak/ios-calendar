@@ -56,7 +56,7 @@ struct MonthHeaderView: View {
 
     private func cell(for date: Date) -> some View {
         Button {
-            CalendarMatomoEvent.calendarNavigation(.selectDate).track()
+            Matomo.CalendarNavigation.selectDate.track()
             selectedDate = calendar.startOfDay(for: date)
         } label: {
             DayCellView(

@@ -79,7 +79,7 @@ public struct CalendarListView: View {
             await observeHiddenAccountIds()
         }
         .onAppear {
-            CalendarMatomoEvent.calendarList(.open).track()
+            Matomo.CalendarList.open.track()
         }
         .listSectionSpacing(.compact)
     }

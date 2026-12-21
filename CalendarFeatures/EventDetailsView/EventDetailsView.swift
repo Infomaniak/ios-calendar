@@ -50,7 +50,7 @@ public struct EventDetailsView: View {
     @State private var hasBottomSafeArea = false
 
     private let event: UIEventDetails
-    private let trackingOrigin: CalendarMatomoEvent.ViewOrigin?
+    private let trackingOrigin: CalendarViewMode?
 
     private var uniqueAttendees: [UIAttendee] {
         var seenEmails = Set<String>()
@@ -74,7 +74,7 @@ public struct EventDetailsView: View {
         event.description?.isEmpty == false || !event.attachments.isEmpty
     }
 
-    public init(event: UIEventDetails, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
+    public init(event: UIEventDetails, trackingOrigin: CalendarViewMode? = nil) {
         self.event = event
         self.trackingOrigin = trackingOrigin
         _selectedStatus = State(initialValue: event.user?.status)
@@ -349,7 +349,7 @@ public struct EventDetailsView: View {
             do {
                 try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
                 if let trackingOrigin {
-                    CalendarMatomoEvent.eventAction(origin: trackingOrigin, action: .delete).track()
+                    Matomo.EventAction(mode: trackingOrigin, kind: .delete).track()
                 }
                 dismiss()
             } catch {

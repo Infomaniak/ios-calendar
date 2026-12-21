@@ -62,7 +62,7 @@ struct CalendarPicker: View {
         ForEach(calendars) { calendar in
             Button {
                 calendarId = calendar.id
-                CalendarMatomoEvent.calendarList(.select).track()
+                Matomo.CalendarList.select.track()
             } label: {
                 ColorDotLabel(calendar: calendar)
             }

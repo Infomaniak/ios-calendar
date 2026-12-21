@@ -104,7 +104,7 @@ public struct AccountSettingsView: View {
             .frame(maxWidth: .infinity, alignment: .center)
             .logoutAlert(isPresented: $isShowingLogOutAlert, email: user.email, message: nil) {
                 await accountManager.removeAccountFor(userId: user.id)
-                CalendarMatomoEvent.account(.remove).track()
+                Matomo.Account.remove.track()
                 dismiss()
             }
         }

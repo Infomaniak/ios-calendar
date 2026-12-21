@@ -72,7 +72,7 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     private func present() {
-        CalendarMatomoEvent.eventAction(origin: interaction.trackingOrigin, action: .open).track()
+        Matomo.EventAction(mode: interaction.trackingOrigin, kind: .open).track()
         isPresenting = true
         mainViewState.presentedEvent = event
     }

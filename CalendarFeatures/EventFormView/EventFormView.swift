@@ -100,7 +100,7 @@ public struct EventFormView: View {
         )
     }
 
-    public init(editionMode: EditionMode, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
+    public init(editionMode: EditionMode, trackingOrigin: CalendarViewMode? = nil) {
         _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode, trackingOrigin: trackingOrigin))
     }
 
@@ -383,7 +383,7 @@ public struct EventFormView: View {
         }
     }
 
-    private func trackFormAction(_ action: CalendarMatomoEvent.FormAction) {
+    private func trackFormAction(_ action: Matomo.FormAction) {
         switch action {
         case .open:
             guard !didTrackOpen else { return }
@@ -393,12 +393,7 @@ public struct EventFormView: View {
             didTrackCancel = true
         }
 
-        switch viewModel.editionMode {
-        case .new, .prefilled:
-            CalendarMatomoEvent.eventCreationForm(action).track()
-        case .editDraft:
-            CalendarMatomoEvent.eventEditForm(action).track()
-        }
+        Matomo.EventForm(isCreation: viewModel.editionMode.isCreation, action: action).track()
     }
 
     private func focusTitleIfNecessary() {

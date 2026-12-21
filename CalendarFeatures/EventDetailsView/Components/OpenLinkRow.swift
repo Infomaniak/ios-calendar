@@ -63,7 +63,7 @@ struct OpenLinkRow: View {
             }
             .buttonStyle(.plain)
             .simultaneousGesture(TapGesture().onEnded {
-                CalendarMatomoEvent.eventDetails(.openLink).track()
+                Matomo.EventDetails.openLink.track()
             })
 
             ShareLink(item: linkURL) {

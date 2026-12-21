@@ -194,16 +194,16 @@ public struct SettingsView: View {
         .navigationTitle(CalendarResourcesStrings.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: appTheme) { _, _ in
-            CalendarMatomoEvent.settings(.changeTheme).track()
+            Matomo.Settings.changeTheme.track()
         }
         .onChange(of: firstWeekday) { _, _ in
-            CalendarMatomoEvent.settings(.changeFirstDayOfWeek).track()
+            Matomo.Settings.changeFirstDayOfWeek.track()
         }
         .onChange(of: defaultEventDuration) { _, _ in
-            CalendarMatomoEvent.settings(.changeDefaultEventDuration).track()
+            Matomo.Settings.changeDefaultEventDuration.track()
         }
         .onChange(of: customTimeZoneIdentifier) { _, _ in
-            CalendarMatomoEvent.settings(.changeTimeZone).track()
+            Matomo.Settings.changeTimeZone.track()
         }
     }
 }

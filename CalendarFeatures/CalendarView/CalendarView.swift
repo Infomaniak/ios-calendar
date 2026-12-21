@@ -117,7 +117,7 @@ public struct CalendarView: View {
 
             ToolbarItem(placement: .bottomBar) {
                 Button {
-                    CalendarMatomoEvent.calendarNavigation(.goToToday).track()
+                    Matomo.CalendarNavigation.goToToday.track()
                     mainViewState.showToday(calendar: calendar)
                 } label: {
                     TodayIconView()

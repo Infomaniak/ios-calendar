@@ -40,7 +40,7 @@ struct MiniCalendarWeekHeaderView: View {
                     ZStack {
                         if let dayDate = calendar.date(byAdding: .day, value: column, to: referenceDate) {
                             Button {
-                                CalendarMatomoEvent.calendarNavigation(.selectDate).track()
+                                Matomo.CalendarNavigation.selectDate.track()
                                 selectedDate = calendar.startOfDay(for: dayDate)
                             } label: {
                                 DayCellView(

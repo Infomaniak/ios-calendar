@@ -146,7 +146,7 @@ public struct EditableAttendeesList: View {
         }
 
         do {
-            CalendarMatomoEvent.attendeePicker(.search).track()
+            Matomo.AttendeePicker.search.track()
             @InjectService var calendarSDK: CalendarCoreGraph
             let results = try await calendarSDK.contactsManager.search(query: query)
             guard !Task.isCancelled else { return }
@@ -230,7 +230,7 @@ public struct EditableAttendeesList: View {
             searchedAttendees = nil
             isSearching = false
         }
-        CalendarMatomoEvent.attendeePicker(.select).track()
+        Matomo.AttendeePicker.select.track()
 
         if newAttendee.contact == nil {
             Task { await fillMissingContact(email: newAttendee.email, name: newAttendee.displayName) }
@@ -244,7 +244,7 @@ public struct EditableAttendeesList: View {
         guard !offsets.isEmpty else { return }
         attendees.remove(atOffsets: offsets)
         for _ in offsets {
-            CalendarMatomoEvent.attendeePicker(.remove).track()
+            Matomo.AttendeePicker.remove.track()
         }
     }
 
