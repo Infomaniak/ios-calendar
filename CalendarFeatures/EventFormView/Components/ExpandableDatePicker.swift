@@ -42,6 +42,7 @@ struct ExpandableDatePicker<ID: Hashable>: View {
     let id: ID
     let label: String
     let canSelectHour: Bool
+    var onExpand: () -> Void = {}
 
     private var dateFormatStyle: Date.FormatStyle {
         Date.FormatStyle(timeZone: timeZone).year().month().day()
@@ -134,6 +135,7 @@ struct ExpandableDatePicker<ID: Hashable>: View {
         if expandedPickerId == id, expandedComponent == newComponent {
             collapse()
         } else {
+            onExpand()
             expandedComponent = newComponent
             expandedPickerId = id
         }

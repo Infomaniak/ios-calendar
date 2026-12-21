@@ -56,6 +56,12 @@ public enum EditionMode: Hashable, Identifiable {
     }
 }
 
+enum EventFormField: Hashable {
+    case title
+    case meetRoom
+    case description
+}
+
 public struct EventFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.calendar) private var calendar
@@ -75,7 +81,7 @@ public struct EventFormView: View {
     @State private var isShowingDiscardConfirmation = false
 
     @State private var hasFocusedKeyboardOnce = false
-    @FocusState private var isTitleFocused: Bool
+    @FocusState private var focusedField: EventFormField?
 
     private var allDayBinding: Binding<Bool> {
         Binding(
@@ -108,7 +114,7 @@ public struct EventFormView: View {
                     EventColorPicker(selectedColor: $viewModel.draft.colorArgb, calendarId: viewModel.draft.calendarId)
                     TextField(CalendarResourcesStrings.eventTitle, text: $viewModel.draft.title)
                         .fontWeight(.bold)
-                        .focused($isTitleFocused)
+                        .focused($focusedField, equals: .title)
                 }
             } footer: {
                 if viewModel.validationErrors.contains(.titleTooLong) {
@@ -129,7 +135,8 @@ public struct EventFormView: View {
                     timeZone: timeZoneBinding(for: .start),
                     id: .start,
                     label: CalendarResourcesStrings.startLabel,
-                    canSelectHour: !viewModel.draft.allDay
+                    canSelectHour: !viewModel.draft.allDay,
+                    onExpand: dismissKeyboard
                 )
 
                 ExpandableDatePicker(
@@ -138,7 +145,8 @@ public struct EventFormView: View {
                     timeZone: timeZoneBinding(for: .end),
                     id: .end,
                     label: CalendarResourcesStrings.endLabel,
-                    canSelectHour: !viewModel.draft.allDay
+                    canSelectHour: !viewModel.draft.allDay,
+                    onExpand: dismissKeyboard
                 )
 
                 EventRecurrenceRowView(recurrence: recurrenceBinding)
@@ -175,7 +183,7 @@ public struct EventFormView: View {
             }
 
             Section {
-                KMeetRoomRowView(viewModel: viewModel)
+                KMeetRoomRowView(viewModel: viewModel, focusedField: $focusedField)
                 LocationPickerButton(location: $viewModel.draft.location, request: viewModel.locationAvailabilityRequest)
             }
 
@@ -187,6 +195,7 @@ public struct EventFormView: View {
                         .accessibilityHidden(true)
 
                     TextField(CalendarResourcesStrings.descriptionTitle, text: $viewModel.draft.description, axis: .vertical)
+                        .focused($focusedField, equals: .description)
                 }
             } footer: {
                 if viewModel.validationErrors.contains(.descriptionTooLong) {
@@ -382,8 +391,12 @@ public struct EventFormView: View {
 
         hasFocusedKeyboardOnce = true
         withAnimation {
-            isTitleFocused = true
+            focusedField = .title
         }
+    }
+
+    private func dismissKeyboard() {
+        focusedField = nil
     }
 }
 
