@@ -19,13 +19,7 @@
 import CalendarCoreUI
 import Foundation
 
-struct TimelineEventLayout {
-    static let verticalSpacing: CGFloat = 1.5
-    private static let minimumDuration: TimeInterval = 15 * 60
-
-    /// Keep nearby titles side by side even at the smallest timeline scale.
-    private static let titleDuration: TimeInterval = 20 * 3600 / TimelineViewConstants.PointsPerHour.minimum
-
+extension TimelineEventLayout {
     fileprivate struct ColumnBounds {
         let x: CGFloat
         let width: CGFloat
@@ -63,6 +57,7 @@ struct TimelineEventLayout {
         }
 
         let event: UIEventSummary
+
         fileprivate let start: TimeInterval
         fileprivate let end: TimeInterval
         fileprivate var nextStart: TimeInterval
@@ -84,12 +79,7 @@ struct TimelineEventLayout {
             return (coveringStart - start) / 3600 * pointsPerHour
         }
 
-        func frame(
-            width: CGFloat,
-            pointsPerHour: CGFloat,
-            spacing: CGFloat,
-            indent: CGFloat
-        ) -> CGRect {
+        func frame(width: CGFloat, pointsPerHour: CGFloat, spacing: CGFloat, indent: CGFloat) -> CGRect {
             var availableWidth = width
             if let rightNeighbor {
                 let neighbor = rightNeighbor.bounds(width: width, spacing: spacing, indent: indent)
@@ -104,6 +94,7 @@ struct TimelineEventLayout {
             let available = (max(nextStart, end) - start) * scale
             let padding = min(verticalSpacing, available / 4)
             let height = min(preferredHeight(duration: end - start, pointsPerHour: pointsPerHour), available - 2 * padding)
+
             return CGRect(
                 x: bounds.x + leadingPadding,
                 y: start * scale + padding,
@@ -112,12 +103,15 @@ struct TimelineEventLayout {
             )
         }
     }
+}
+
+struct TimelineEventLayout {
+    static let verticalSpacing: CGFloat = 1.5
+
+    private static let minimumDuration: TimeInterval = 15 * 60
+    private static let titleDuration: TimeInterval = 20 * 3600 / TimelineViewConstants.PointsPerHour.minimum
 
     let placements: [Placement]
-
-    static func preferredHeight(duration: TimeInterval, pointsPerHour: CGFloat) -> CGFloat {
-        max(max(duration, minimumDuration) / 3600 * pointsPerHour - 2 * verticalSpacing, 16)
-    }
 
     init(events: [UIEventSummary], day: DateInterval) {
         var placements = events.compactMap { event -> Placement? in
@@ -144,6 +138,10 @@ struct TimelineEventLayout {
         self.placements = placements
     }
 
+    static func preferredHeight(duration: TimeInterval, pointsPerHour: CGFloat) -> CGFloat {
+        max(max(duration, minimumDuration) / 3600 * pointsPerHour - 2 * verticalSpacing, 16)
+    }
+
     /// Only concurrent titles share width. A long event can span several independent groups.
     private static func titleGroups(in placements: [Placement]) -> [Range<Int>] {
         var groups = [Range<Int>]()
@@ -158,6 +156,7 @@ struct TimelineEventLayout {
             groups.append(first ..< upper)
             first = upper
         }
+
         return groups
     }
 
