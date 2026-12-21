@@ -261,10 +261,6 @@ public struct EventFormView: View {
             trackFormAction(.open)
             focusTitleIfNecessary()
         }
-        .onDisappear {
-            guard !didSave else { return }
-            trackFormAction(.cancel)
-        }
         .task {
             await viewModel.observeCalendars()
         }
@@ -349,6 +345,7 @@ public struct EventFormView: View {
         if viewModel.isEdited {
             isShowingDiscardConfirmation = true
         } else {
+            trackFormAction(.cancel)
             dismiss()
         }
     }

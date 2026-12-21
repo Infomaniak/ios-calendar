@@ -62,8 +62,9 @@ struct OpenLinkRow: View {
                     .background(theme.color.backgroundBrand.opacity(0.1), in: .capsule)
             }
             .buttonStyle(.plain)
-            .simultaneousGesture(TapGesture().onEnded {
+            .environment(\.openURL, OpenURLAction { _ in
                 Matomo.EventDetails.openLink.track()
+                return .systemAction
             })
 
             ShareLink(item: linkURL) {
