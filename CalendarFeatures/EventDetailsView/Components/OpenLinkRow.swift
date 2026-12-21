@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarResources
 import DesignSystem
@@ -61,6 +62,9 @@ struct OpenLinkRow: View {
                     .background(theme.color.backgroundBrand.opacity(0.1), in: .capsule)
             }
             .buttonStyle(.plain)
+            .simultaneousGesture(TapGesture().onEnded {
+                CalendarMatomoEvent.eventDetails(.openLink).track()
+            })
 
             ShareLink(item: linkURL) {
                 ESDSSymbols.squareArrowOutUpRight.image

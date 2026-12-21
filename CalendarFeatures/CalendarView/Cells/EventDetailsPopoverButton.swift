@@ -16,12 +16,14 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarEventDetailsView
 import SwiftUI
 
 struct EventDetailsPopoverButton<Label: View>: View {
     @Environment(MainViewState.self) private var mainViewState
+    @Environment(EventInteractionModel.self) private var interaction
 
     @State private var isPresenting = false
 
@@ -59,7 +61,7 @@ struct EventDetailsPopoverButton<Label: View>: View {
         }
         .buttonStyle(.plain)
         .popover(item: presentedEvent) { event in
-            OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
+            OpenEventDetailsIntentView(occurrenceId: event.occurrenceId, trackingOrigin: interaction.trackingOrigin)
                 .selfSizingPopover(idealWidth: 400)
         }
         .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
@@ -70,6 +72,7 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     private func present() {
+        CalendarMatomoEvent.eventAction(origin: interaction.trackingOrigin, action: .open).track()
         isPresenting = true
         mainViewState.presentedEvent = event
     }

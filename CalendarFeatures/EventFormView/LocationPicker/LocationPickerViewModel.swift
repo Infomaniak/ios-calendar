@@ -114,6 +114,7 @@ final class LocationPickerViewModel {
         guard !query.isEmpty else { return }
         do {
             try await Task.sleep(for: searchDelay)
+            CalendarMatomoEvent.locationPicker(.search).track()
             let places = try await placesService.search(query: query)
             guard !Task.isCancelled, searchQuery == query else { return }
             self.places = places

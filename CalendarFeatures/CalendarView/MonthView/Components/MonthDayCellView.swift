@@ -55,6 +55,7 @@ struct MonthDayCellView: View {
     }
 
     private func selectDay() {
+        CalendarMatomoEvent.calendarNavigation(.selectDate).track()
         selectedMode = .day
         mainViewState.selectedDate = day
     }

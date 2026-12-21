@@ -73,6 +73,7 @@ public struct MainView: View {
     private func consume(_ action: UniversalLinksState.UniversalLinkAction) {
         switch action {
         case .goTo(.event(let occurrenceId)):
+            CalendarMatomoEvent.widget(.openEvent).track()
             mainViewState.presentedEvent = nil
             presentedOccurrenceId = PresentedOccurrenceId(id: occurrenceId)
         case .goTo(.newEvent):

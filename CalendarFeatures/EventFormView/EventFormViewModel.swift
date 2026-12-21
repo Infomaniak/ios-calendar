@@ -60,6 +60,7 @@ final class EventFormViewModel {
     private var originalDraft: EventDraft
 
     let editionMode: EditionMode
+    private let trackingOrigin: CalendarMatomoEvent.ViewOrigin?
 
     var validationErrors: Set<EventDraftValidator.ValidationError> {
         EventDraftValidator().validate(draft)
@@ -92,8 +93,9 @@ final class EventFormViewModel {
         return max(draft.endDate.timeIntervalSince(draft.startDate), 0)
     }
 
-    init(editionMode: EditionMode) {
+    init(editionMode: EditionMode, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
         self.editionMode = editionMode
+        self.trackingOrigin = trackingOrigin
 
         let draft: EventDraft
         switch editionMode {
@@ -122,12 +124,18 @@ final class EventFormViewModel {
         switch action {
         case .new:
             try await CreateEventUseCase().execute(draft: draft)
+            if let trackingOrigin {
+                CalendarMatomoEvent.eventAction(origin: trackingOrigin, action: .create).track()
+            }
         case .editDraft(let occurrenceId, let scope):
             try await UpdateEventUseCase().execute(
                 occurrenceId: occurrenceId,
                 scope: scope,
                 draft: draft
             )
+            if let trackingOrigin {
+                CalendarMatomoEvent.eventAction(origin: trackingOrigin, action: .edit).track()
+            }
         }
 
         UserDefaults.shared.lastSelectedCalendarId = draft.calendarId

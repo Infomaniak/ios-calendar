@@ -92,6 +92,8 @@ final class EventInteractionModel {
     private(set) var isCommittingMove = false
 
     var presentedForm: EditionMode?
+    var trackingOrigin: CalendarMatomoEvent.ViewOrigin = .day
+    var presentedFormTrackingOrigin: CalendarMatomoEvent.ViewOrigin = .day
 
     var pendingMove: PendingEventMove?
     var pendingDeletion: UIEventSummary?
@@ -171,6 +173,7 @@ final class EventInteractionModel {
             startDate: placeholder.start,
             endDate: placeholder.end
         )
+        presentedFormTrackingOrigin = trackingOrigin
         presentedForm = .prefilled(draft: draft)
     }
 
@@ -295,10 +298,12 @@ final class EventInteractionModel {
         scope: RecurrenceScope,
         calendar: Foundation.Calendar
     ) {
+        let origin = trackingOrigin
         pendingMove = nil
         enqueueMove { [self] in
             do {
                 let result = try await moveEvent(change, event.occurrenceId, scope, calendar)
+                CalendarMatomoEvent.eventAction(origin: origin, action: .move).track()
                 if !event.isRecurring {
                     registerUndo(
                         occurrenceId: event.occurrenceId,
@@ -403,11 +408,13 @@ final class EventInteractionModel {
     // MARK: - Menu actions
 
     func edit(_ event: UIEventSummary, calendarAccounts: [CalendarAccount.ID: CalendarAccount]) {
+        let origin = trackingOrigin
         perform(errorTitle: CalendarResourcesStrings.editEventTitle, logMessage: "Failed to load event edit data") { [self] in
             @InjectService var calendarSDK: CalendarCoreGraph
             let (occurrence, editData) = try await calendarSDK.calendarManager
                 .getOccurrenceAndEditData(occurrenceId: event.occurrenceId)
             let email = calendarAccounts[Int(occurrence.accountIdValue)]?.user.email
+            presentedFormTrackingOrigin = origin
             presentedForm = .editDraft(
                 draft: EventDraft(event: occurrence, editData: editData),
                 editingEvent: UIEventDetails(event: occurrence, userEmail: email)
@@ -419,13 +426,16 @@ final class EventInteractionModel {
         let calendarId = event.canEdit ? nil : getDefaultWritableCalendar()?.id
         perform(errorTitle: CalendarResourcesStrings.createEventTitle, logMessage: "Failed to duplicate event") {
             try await DuplicateEventUseCase().execute(occurrenceId: event.occurrenceId, calendarId: calendarId)
+            CalendarMatomoEvent.eventQuickAction(.duplicate).track()
         }
     }
 
     func delete(_ event: UIEventSummary, scope: RecurrenceScope) {
         pendingDeletion = nil
+        let origin = trackingOrigin
         perform(errorTitle: CalendarResourcesStrings.deleteEventErrorTitle, logMessage: "Failed to delete event") {
             try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
+            CalendarMatomoEvent.eventAction(origin: origin, action: .delete).track()
         }
     }
 

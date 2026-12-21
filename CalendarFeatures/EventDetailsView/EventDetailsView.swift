@@ -50,6 +50,7 @@ public struct EventDetailsView: View {
     @State private var hasBottomSafeArea = false
 
     private let event: UIEventDetails
+    private let trackingOrigin: CalendarMatomoEvent.ViewOrigin?
 
     private var uniqueAttendees: [UIAttendee] {
         var seenEmails = Set<String>()
@@ -73,8 +74,9 @@ public struct EventDetailsView: View {
         event.description?.isEmpty == false || !event.attachments.isEmpty
     }
 
-    public init(event: UIEventDetails) {
+    public init(event: UIEventDetails, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
         self.event = event
+        self.trackingOrigin = trackingOrigin
         _selectedStatus = State(initialValue: event.user?.status)
     }
 
@@ -245,7 +247,10 @@ public struct EventDetailsView: View {
                 Text(replyErrorMessage)
             }
             .navigationDestination(item: $editedEventDraft) { editedEventDraft in
-                EventFormView(editionMode: .editDraft(draft: editedEventDraft, editingEvent: event))
+                EventFormView(
+                    editionMode: .editDraft(draft: editedEventDraft, editingEvent: event),
+                    trackingOrigin: trackingOrigin
+                )
             }
             .onChange(of: event.user?.status) { _, newStatus in
                 selectedStatus = newStatus
@@ -343,6 +348,9 @@ public struct EventDetailsView: View {
         Task {
             do {
                 try await DeleteEventUseCase().execute(occurrenceId: event.occurrenceId, scope: scope)
+                if let trackingOrigin {
+                    CalendarMatomoEvent.eventAction(origin: trackingOrigin, action: .delete).track()
+                }
                 dismiss()
             } catch {
                 Logger.view.error("Failed to delete event: \(error.localizedDescription)")

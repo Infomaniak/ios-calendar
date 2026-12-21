@@ -78,6 +78,9 @@ public struct CalendarListView: View {
         .task {
             await observeHiddenAccountIds()
         }
+        .onAppear {
+            CalendarMatomoEvent.calendarList(.open).track()
+        }
         .listSectionSpacing(.compact)
     }
 

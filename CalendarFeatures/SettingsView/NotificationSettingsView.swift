@@ -58,6 +58,7 @@ struct NotificationSettingsView: View {
             areNotificationsEnabled
         } set: { isEnabled in
             isNotificationsEnabled = isEnabled
+            CalendarMatomoEvent.settings(.changeNotifications).track()
             rescheduleEventAlarmNotifications()
         }
     }
@@ -184,6 +185,7 @@ struct NotificationSettingsView: View {
                     accountId: Int64(accountId),
                     enabled: enabled
                 )
+                CalendarMatomoEvent.settings(.changeNotifications).track()
                 rescheduleEventAlarmNotifications()
             } catch {
                 accountNotificationsEnabled[accountId] = previousValue

@@ -43,10 +43,12 @@ struct LocationPickerView: View {
     var body: some View {
         List {
             LocationPlacesSection(viewModel: viewModel, query: search) { location in
+                CalendarMatomoEvent.locationPicker(.select).track()
                 onSelect(location)
                 dismiss()
             }
             LocationRoomsSection(viewModel: viewModel, query: search) { room in
+                CalendarMatomoEvent.locationPicker(.select).track()
                 onSelect(room.location)
                 dismiss()
             }

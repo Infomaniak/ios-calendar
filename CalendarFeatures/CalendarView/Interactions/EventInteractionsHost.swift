@@ -37,11 +37,18 @@ private struct EventInteractionsHostModifier: ViewModifier {
 
     @Environment(MainViewState.self) private var mainViewState
 
+    @SceneStorage(SceneStorageKeys.selectedMode.rawValue)
+    private var selectedMode = DefaultSceneValues.selectedMode
+
     @State private var interaction = EventInteractionModel()
 
     func body(content: Content) -> some View {
         content
             .environment(interaction)
+            .onChange(of: selectedMode, initial: true) { _, selectedMode in
+                interaction.trackingOrigin = selectedMode.matomoOrigin
+                CalendarMatomoEvent.calendarView(selectedMode.matomoView).track()
+            }
             .task {
                 await interaction.observeWritableCalendars()
             }
@@ -56,11 +63,12 @@ private struct EventInteractionsHostModifier: ViewModifier {
             .onChange(of: mainViewState.isShowingEventCreation, initial: true) { _, isShowing in
                 guard isShowing else { return }
                 mainViewState.isShowingEventCreation = false
+                interaction.presentedFormTrackingOrigin = interaction.trackingOrigin
                 interaction.presentedForm = .new(selectedDate: mainViewState.selectedDate)
             }
             .sheet(item: $interaction.presentedForm, onDismiss: interaction.cancelCreation) { editionMode in
                 NavigationStack {
-                    EventFormView(editionMode: editionMode)
+                    EventFormView(editionMode: editionMode, trackingOrigin: interaction.presentedFormTrackingOrigin)
                 }
             }
             .alert(
@@ -97,6 +105,7 @@ private struct EventInteractionsHostModifier: ViewModifier {
                         interaction.delete(event, scope: .allOccurrences)
                     }
                 }
+
                 Button(CoreUILocalizable.buttonCancel, role: .cancel) {}
             }
             .alert(
@@ -136,6 +145,34 @@ private struct EventInteractionsHostModifier: ViewModifier {
             guard !isPresented, item.wrappedValue != nil else { return }
             item.wrappedValue = nil
             onDismiss?()
+        }
+    }
+}
+
+private extension CalendarViewMode {
+    var matomoView: CalendarMatomoEvent.CalendarView {
+        switch self {
+        case .day:
+            .day
+        case .threeDays, .week:
+            .multiDays
+        case .month:
+            .month
+        case .planning:
+            .planning
+        }
+    }
+
+    var matomoOrigin: CalendarMatomoEvent.ViewOrigin {
+        switch self {
+        case .day:
+            .day
+        case .threeDays, .week:
+            .multiDays
+        case .month:
+            .month
+        case .planning:
+            .planning
         }
     }
 }

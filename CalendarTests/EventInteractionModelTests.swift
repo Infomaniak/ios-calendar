@@ -82,6 +82,18 @@ struct EventInteractionModelTests {
     }
 
     @Test
+    func creationFormKeepsTheViewOriginThatOpenedIt() {
+        let model = EventInteractionModel()
+        model.trackingOrigin = .multiDays
+
+        model.beginCreation(at: .now)
+        model.endCreation()
+        model.trackingOrigin = .day
+
+        #expect(model.presentedFormTrackingOrigin == .multiDays)
+    }
+
+    @Test
     func cancellingADragAfterDropPreservesTheMoveUntilItFinishes() async throws {
         let mover = FakeEventMover()
         let model = EventInteractionModel { change, _, _, _ in

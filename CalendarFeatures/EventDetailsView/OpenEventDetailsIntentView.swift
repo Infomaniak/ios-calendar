@@ -33,15 +33,17 @@ public struct OpenEventDetailsIntentView: View {
     @State private var errorMessage: String?
 
     private let occurrenceId: String
+    private let trackingOrigin: CalendarMatomoEvent.ViewOrigin?
 
-    public init(occurrenceId: String) {
+    public init(occurrenceId: String, trackingOrigin: CalendarMatomoEvent.ViewOrigin? = nil) {
         self.occurrenceId = occurrenceId
+        self.trackingOrigin = trackingOrigin
     }
 
     public var body: some View {
         Group {
             if let resolvedEvent {
-                EventDetailsView(event: resolvedEvent)
+                EventDetailsView(event: resolvedEvent, trackingOrigin: trackingOrigin)
             } else {
                 NavigationStack {
                     Group {
