@@ -19,7 +19,7 @@
 import Foundation
 @preconcurrency import MultiplatformCalendar
 
-public struct EventAlarmDraft: Sendable, Hashable, Identifiable, Comparable {
+public struct EventAlarmDraft: EditableAlarm {
     public enum ID: Sendable, Hashable {
         public static func == (lhs: EventAlarmDraft.ID, rhs: EventAlarmDraft.ID) -> Bool {
             switch (lhs, rhs) {
@@ -49,10 +49,14 @@ public struct EventAlarmDraft: Sendable, Hashable, Identifiable, Comparable {
     public let action: UIAlarmAction
     public let trigger: UIAlarmTrigger
 
-    public init(id: ID = .new(UUID()), action: UIAlarmAction, trigger: UIAlarmTrigger) {
+    public init(id: ID, action: UIAlarmAction, trigger: UIAlarmTrigger) {
         self.id = id
         self.action = action
         self.trigger = trigger
+    }
+
+    public init(action: UIAlarmAction, trigger: UIAlarmTrigger) {
+        self.init(id: .new(UUID()), action: action, trigger: trigger)
     }
 
     public init(action: UIAlarmAction = .display, offset: AlarmOffset) {
@@ -70,20 +74,8 @@ public struct EventAlarmDraft: Sendable, Hashable, Identifiable, Comparable {
         )
     }
 
-    public static func < (lhs: EventAlarmDraft, rhs: EventAlarmDraft) -> Bool {
-        if lhs.action != rhs.action {
-            return lhs.action < rhs.action
-        }
-        switch (lhs.trigger, rhs.trigger) {
-        case (.relative(let left, _), .relative(let right, _)):
-            return left < right
-        case (.absolute(let left), .absolute(let right)):
-            return left < right
-        case (.relative, .absolute):
-            return true
-        case (.absolute, .relative):
-            return false
-        }
+    public func with(action: UIAlarmAction, trigger: UIAlarmTrigger) -> EventAlarmDraft {
+        EventAlarmDraft(id: id, action: action, trigger: trigger)
     }
 }
 

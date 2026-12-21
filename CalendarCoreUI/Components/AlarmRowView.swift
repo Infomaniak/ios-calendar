@@ -32,9 +32,9 @@ public struct AlarmRowView: View {
         action = alarm.action
     }
 
-    public init(alarmDraft: EventAlarmDraft, isAllDay: Bool = false) {
-        labelText = alarmDraft.label(isAllDay: isAllDay)
-        action = alarmDraft.action
+    public init(editableAlarm: some EditableAlarm, isAllDay: Bool = false) {
+        labelText = editableAlarm.label(isAllDay: isAllDay)
+        action = editableAlarm.action
     }
 
     public var body: some View {

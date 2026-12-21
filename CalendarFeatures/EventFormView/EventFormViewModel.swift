@@ -53,7 +53,8 @@ final class EventFormViewModel {
 
     private(set) var calendarSections = [UICalendarSection]()
     private var calendarsById = [String: UICalendar]()
-    private var defaultAlarms: DefaultAlarms?
+    private var defaultEventAlarms = [EventAlarmDraft]()
+    private var defaultAllDayEventAlarms = [EventAlarmDraft]()
     private var defaultAlarmsAccountId: CalendarAccount.ID?
 
     var draft: EventDraft
@@ -148,7 +149,7 @@ final class EventFormViewModel {
         }
 
         draft.allDay = allDay
-        draft.alarms = defaultAlarms?.alarms(allDay: allDay) ?? []
+        draft.alarms = defaultAlarms(allDay: allDay)
     }
 
     func didChangeCalendar(calendarAccounts: [CalendarAccount.ID: CalendarAccount]) async {
@@ -157,29 +158,37 @@ final class EventFormViewModel {
     }
 
     private func updateDefaultAlarmsForSelectedCalendar() async {
-        guard let accountId = selectedCalendar?.accountId, accountId != defaultAlarmsAccountId else { return }
+        guard let calendar = selectedCalendar, calendar.accountId != defaultAlarmsAccountId else { return }
 
-        let accountDefaultAlarms = await TemporaryDefaultAlarmsManager().defaultAlarms(accountId: accountId)
+        let defaultAlarmsStore = DefaultAlarmsStore()
+        let eventAlarms = await defaultAlarmsStore.eventAlarms(calendarId: calendar.id)
+        let allDayEventAlarms = defaultAlarmsStore.allDayEventAlarms(accountId: calendar.accountId)
 
-        guard !Task.isCancelled, selectedCalendar?.accountId == accountId else { return }
+        guard !Task.isCancelled, selectedCalendar?.accountId == calendar.accountId else { return }
 
-        let previousAlarms = defaultAlarms?.alarms(allDay: draft.allDay) ?? []
-        let newAlarms = accountDefaultAlarms.alarms(allDay: draft.allDay)
-        defaultAlarms = accountDefaultAlarms
+        applyDefaultAlarms(eventAlarms: eventAlarms, allDayEventAlarms: allDayEventAlarms, accountId: calendar.accountId)
+    }
+
+    func applyDefaultAlarms(
+        eventAlarms: [EventAlarmDraft],
+        allDayEventAlarms: [EventAlarmDraft],
+        accountId: CalendarAccount.ID
+    ) {
+        defaultEventAlarms = eventAlarms
+        defaultAllDayEventAlarms = allDayEventAlarms
         defaultAlarmsAccountId = accountId
 
-        guard case .new = editionMode, !Self.haveSameSettings(previousAlarms, newAlarms) else { return }
+        guard case .new = editionMode else { return }
 
+        let newAlarms = defaultAlarms(allDay: draft.allDay)
         if originalDraft.alarms == draft.alarms {
             originalDraft.alarms = newAlarms
         }
         draft.alarms = newAlarms
     }
 
-    private static func haveSameSettings(_ lhs: [EventAlarmDraft], _ rhs: [EventAlarmDraft]) -> Bool {
-        lhs.count == rhs.count && zip(lhs.sorted(), rhs.sorted()).allSatisfy {
-            $0.action == $1.action && $0.trigger == $1.trigger
-        }
+    private func defaultAlarms(allDay: Bool) -> [EventAlarmDraft] {
+        allDay ? defaultAllDayEventAlarms : defaultEventAlarms
     }
 
     func setRecurrence(_ recurrence: EventRecurrence) {

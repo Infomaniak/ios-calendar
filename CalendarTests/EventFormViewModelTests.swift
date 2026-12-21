@@ -481,66 +481,35 @@ struct EventFormViewModelTests {
 
     @Test
     func newEventAppliesAccountDefaultAlarmsAndAllDayToggleSwapsThem() async {
-        let manager = TemporaryDefaultAlarmsManager()
-        let previousDefaultAlarms = await manager.defaultAlarms(accountId: 1)
-
         let eventAlarm = EventAlarmDraft(action: .display, offset: .tenMinutesBefore)
         let allDayAlarm = EventAlarmDraft(action: .email, trigger: AllDayAlarmOffset.oneDayBefore.trigger)
-        await manager.setDefaultAlarms(
-            DefaultAlarms(eventAlarms: [eventAlarm], allDayEventAlarms: [allDayAlarm]),
-            accountId: 1
-        )
-
         let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
         await viewModel.updateCalendarSections([makeSection([makeCalendar(id: "first")])])
-        await viewModel.didChangeCalendar(calendarAccounts: [:])
+        viewModel.applyDefaultAlarms(eventAlarms: [eventAlarm], allDayEventAlarms: [allDayAlarm], accountId: 1)
 
-        #expect(viewModel.draft.alarms.map(\.trigger) == [eventAlarm.trigger])
+        #expect(viewModel.draft.alarms == [eventAlarm])
         #expect(!viewModel.isEdited)
 
         viewModel.setAllDay(true)
-        #expect(viewModel.draft.alarms.map(\.action) == [.email])
-        #expect(viewModel.draft.alarms.map(\.trigger) == [allDayAlarm.trigger])
+        #expect(viewModel.draft.alarms == [allDayAlarm])
 
         viewModel.setAllDay(false)
-        #expect(viewModel.draft.alarms.map(\.trigger) == [eventAlarm.trigger])
-
-        await manager.setDefaultAlarms(previousDefaultAlarms, accountId: 1)
+        #expect(viewModel.draft.alarms == [eventAlarm])
     }
 
     @Test
-    func changingCalendarAccountResetsAlarmsOnlyWhenDefaultAlarmsDiffer() async {
-        let manager = TemporaryDefaultAlarmsManager()
-        let accountIds = [-101, -102, -103]
-
+    func changingCalendarAccountResetsAlarmsToItsDefaultAlarms() {
         let tenMinutes = EventAlarmDraft(action: .display, offset: .tenMinutesBefore)
         let oneHour = EventAlarmDraft(action: .email, offset: .oneHourBefore)
-        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [tenMinutes], allDayEventAlarms: []), accountId: -101)
-        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [tenMinutes], allDayEventAlarms: []), accountId: -102)
-        await manager.setDefaultAlarms(DefaultAlarms(eventAlarms: [oneHour], allDayEventAlarms: []), accountId: -103)
 
         let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
-        await viewModel.updateCalendarSections(accountIds.map {
-            makeSection([makeCalendar(id: "\($0)", accountId: $0)], accountId: $0)
-        })
-        viewModel.draft.calendarId = "-101"
-        await viewModel.didChangeCalendar(calendarAccounts: [:])
-        #expect(viewModel.draft.alarms.map(\.trigger) == [tenMinutes.trigger])
+        viewModel.applyDefaultAlarms(eventAlarms: [tenMinutes], allDayEventAlarms: [], accountId: 1)
+        #expect(viewModel.draft.alarms == [tenMinutes])
 
-        let userAlarm = EventAlarmDraft(action: .email, offset: .oneDayBefore)
-        viewModel.draft.alarms.append(userAlarm)
+        viewModel.draft.alarms.append(EventAlarmDraft(action: .email, offset: .oneDayBefore))
 
-        viewModel.draft.calendarId = "-102"
-        await viewModel.didChangeCalendar(calendarAccounts: [:])
-        #expect(viewModel.draft.alarms.contains(userAlarm))
-
-        viewModel.draft.calendarId = "-103"
-        await viewModel.didChangeCalendar(calendarAccounts: [:])
-        #expect(viewModel.draft.alarms.map(\.trigger) == [oneHour.trigger])
-
-        for accountId in accountIds {
-            await manager.setDefaultAlarms(.empty, accountId: accountId)
-        }
+        viewModel.applyDefaultAlarms(eventAlarms: [oneHour], allDayEventAlarms: [], accountId: 2)
+        #expect(viewModel.draft.alarms == [oneHour])
     }
 
     @Test
@@ -584,7 +553,7 @@ struct EventFormViewModelTests {
         )
     }
 
-    private func makeAlarmRows(viewModel: EventFormViewModel) -> EventAlarmTypeRowsView {
+    private func makeAlarmRows(viewModel: EventFormViewModel) -> EventAlarmTypeRowsView<EventAlarmDraft> {
         EventAlarmTypeRowsView(
             alarms: Binding(get: { viewModel.draft.alarms }, set: { viewModel.draft.alarms = $0 }),
             action: .email,
