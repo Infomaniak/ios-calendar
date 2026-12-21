@@ -34,6 +34,8 @@ struct KMeetRoomRowView: View {
 
     @Bindable var viewModel: EventFormViewModel
 
+    var focusedField: FocusState<EventFormField?>.Binding
+
     private var text: Binding<String> {
         Binding(
             get: { viewModel.draft.meetRoomUrl ?? "" },
@@ -124,6 +126,7 @@ struct KMeetRoomRowView: View {
             .textContentType(.URL)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .focused(focusedField, equals: .meetRoom)
             .foregroundStyle(theme.color.contentSecondary)
     }
 
@@ -152,7 +155,9 @@ struct KMeetRoomRowView: View {
 }
 
 #Preview {
+    @Previewable @FocusState var focusedField: EventFormField?
+
     Form {
-        KMeetRoomRowView(viewModel: EventFormViewModel(editionMode: .new(selectedDate: .now)))
+        KMeetRoomRowView(viewModel: EventFormViewModel(editionMode: .new(selectedDate: .now)), focusedField: $focusedField)
     }
 }
