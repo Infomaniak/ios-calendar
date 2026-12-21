@@ -37,7 +37,6 @@ struct TimelineEventsView: View {
                 .eventDraggable(placement.event)
             }
         }
-        .clipped()
     }
 }
 
