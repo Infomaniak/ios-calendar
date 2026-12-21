@@ -52,33 +52,30 @@ struct DayContentView: View {
 
     var body: some View {
         TimelineContentView(scrollPosition: $scrollPosition, scrollOffset: $scrollOffset, date: date) { geometry in
-            TimelineEventsView(
-                layout: layout,
-                pointsPerHour: geometry.pointsPerHour,
-                spacing: IKPadding.micro,
-                indent: IKPadding.mini
-            )
-            .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
-            .creationPage(rows: [[date]])
-            .onAppear {
-                scrollToCorrectPosition(geometry)
-            }
-            .onChange(of: geometry.visibleHeight) { oldHeight, newHeight in
-                guard oldHeight == 0, newHeight > 0 else { return }
-                scrollToCorrectPosition(geometry)
-            }
-            .onChange(of: mainViewState.selectedDate) { oldSelectedDate, selectedDate in
-                guard calendar.isDate(date, inSameDayAs: selectedDate),
-                      !calendar.isDate(date, inSameDayAs: oldSelectedDate) else { return }
-                scrollToCorrectPosition(geometry)
-            }
-            .onChange(of: mainViewState.todayScrollRequest) { _, request in
-                guard let request, calendar.isDate(date, inSameDayAs: request.date) else { return }
-                $scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
-            }
+            TimelineEventsView(layout: layout, pointsPerHour: geometry.pointsPerHour, spacing: IKPadding.micro, indent: 12)
+                .timelineInteractions(date: date, pointsPerHour: geometry.pointsPerHour)
+                .creationPage(rows: [[date]])
+                .onAppear {
+                    scrollToCorrectPosition(geometry)
+                }
+                .onChange(of: geometry.visibleHeight) { oldHeight, newHeight in
+                    guard oldHeight == 0, newHeight > 0 else { return }
+                    scrollToCorrectPosition(geometry)
+                }
+                .onChange(of: mainViewState.selectedDate) { oldSelectedDate, selectedDate in
+                    guard calendar.isDate(date, inSameDayAs: selectedDate),
+                          !calendar.isDate(date, inSameDayAs: oldSelectedDate)
+                    else { return }
+
+                    scrollToCorrectPosition(geometry)
+                }
+                .onChange(of: mainViewState.todayScrollRequest) { _, request in
+                    guard let request, calendar.isDate(date, inSameDayAs: request.date) else { return }
+                    $scrollPosition.scrollTo(time: request.date, in: geometry, calendar: calendar)
+                }
         } overlay: { geometry in
             TimelineView(.everyMinute) { timeline in
-                timelineIndicator(date: timeline.date, geometry: geometry)
+                timelineIndicator(date: timeline.date, calendar: calendar, geometry: geometry)
             }
         }
         .onChange(of: scrollOffset) { _, newValue in
@@ -88,15 +85,13 @@ struct DayContentView: View {
     }
 
     @ViewBuilder
-    private func timelineIndicator(date: Date, geometry: TimelineGeometry) -> some View {
-        let localCalendar = calendar
-
+    private func timelineIndicator(date: Date, calendar: Calendar, geometry: TimelineGeometry) -> some View {
         if calendar.isDate(self.date, inSameDayAs: date) {
             TimelineIndicatorView(date: date)
                 .padding(.leading, value: .medium)
                 .visualEffect { content, proxy in
                     content
-                        .offset(y: -proxy.size.height / 2 + geometry.yPosition(for: date, calendar: localCalendar))
+                        .offset(y: -proxy.size.height / 2 + geometry.yPosition(for: date, calendar: calendar))
                 }
         }
     }

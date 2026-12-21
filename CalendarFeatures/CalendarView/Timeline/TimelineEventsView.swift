@@ -24,15 +24,15 @@ struct TimelineEventsView: View {
     let spacing: CGFloat
     let indent: CGFloat
 
+    private var placements: [TimelineEventLayout.Placement] {
+        return layout?.placements ?? []
+    }
+
     var body: some View {
-        let placements = layout?.placements ?? []
         TimelineCardsLayout(placements: placements, pointsPerHour: pointsPerHour, spacing: spacing, indent: indent) {
             ForEach(placements) { placement in
                 EventDetailsPopoverButton(event: placement.event, hasContextMenu: true) {
                     DayEventView(event: placement.event, maxVisibleHeight: placement.visibleHeight(pointsPerHour: pointsPerHour))
-                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
-                        .clipped()
-                        .contentShape(.rect)
                 }
                 .eventDraggable(placement.event)
             }
