@@ -24,20 +24,18 @@ struct DayEventView: View {
     let title: AttributedString
     let location: String?
     let timeBounds: Range<Date>
-    let duration: TimeInterval
     let icons: EventIconsView
     let cellStyle: EventCellStyle
-    let pointsPerHour: CGFloat
+    let height: CGFloat?
     let maxVisibleHeight: CGFloat?
 
-    init(event: UIEventSummary, pointsPerHour: CGFloat, maxVisibleHeight: CGFloat? = nil) {
+    init(event: UIEventSummary, maxVisibleHeight: CGFloat?) {
         title = event.displayTitle
         location = event.location
         timeBounds = event.displayStartDate ..< event.displayEndDate
-        duration = event.displayEndDate.timeIntervalSince(event.displayStartDate)
         icons = EventIconsView(event: event)
         cellStyle = EventCellStyle(event: event)
-        self.pointsPerHour = pointsPerHour
+        height = nil
         self.maxVisibleHeight = maxVisibleHeight
     }
 
@@ -45,7 +43,6 @@ struct DayEventView: View {
         title = placeholder.title.formatted(.eventDisplayTitle.attributed)
         location = placeholder.location
         timeBounds = placeholder.start ..< placeholder.end
-        duration = visibleDuration
         icons = EventIconsView(
             hasLocation: placeholder.location != nil,
             hasBookableRoom: placeholder.hasBookableRoom,
@@ -53,21 +50,8 @@ struct DayEventView: View {
             hasAttendees: placeholder.hasAttendees
         )
         cellStyle = EventCellStyle(event: placeholder)
-        self.pointsPerHour = pointsPerHour
+        height = TimelineEventLayout.preferredHeight(duration: visibleDuration, pointsPerHour: pointsPerHour)
         maxVisibleHeight = nil
-    }
-
-    private var visibleContentHeight: CGFloat {
-        return maxVisibleHeight ?? cellFullHeight
-    }
-
-    private var cellFullHeight: CGFloat {
-        let hours = duration / 3600
-
-        let cappedHours = min(max(hours, 0.25), 24)
-
-        let eventHeight = CGFloat(cappedHours) * pointsPerHour
-        return max(eventHeight - 2 * DayContentView.Constants.layoutVerticalSpacing, 16)
     }
 
     var body: some View {
@@ -78,8 +62,9 @@ struct DayEventView: View {
             compactCell
             ultraCompactCell
         }
-        .frame(maxHeight: visibleContentHeight, alignment: .top)
-        .frame(height: cellFullHeight, alignment: .top)
+        .frame(maxHeight: maxVisibleHeight ?? .infinity, alignment: .top)
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .frame(height: height, alignment: .top)
         .modifier(cellStyle)
     }
 
@@ -156,9 +141,9 @@ struct DayEventView: View {
 
 #Preview {
     VStack {
-        DayEventView(event: .mediumPreview, pointsPerHour: TimelineViewConstants.PointsPerHour.default)
-        DayEventView(event: .preview, pointsPerHour: TimelineViewConstants.PointsPerHour.default)
-        DayEventView(event: .shortPreview, pointsPerHour: TimelineViewConstants.PointsPerHour.default)
+        DayEventView(event: .mediumPreview, maxVisibleHeight: nil).frame(height: 64)
+        DayEventView(event: .preview, maxVisibleHeight: nil).frame(height: 128)
+        DayEventView(event: .shortPreview, maxVisibleHeight: nil).frame(height: 16)
     }
     .padding()
     .frame(maxHeight: .infinity)

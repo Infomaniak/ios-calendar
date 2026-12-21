@@ -22,10 +22,27 @@ struct TimelineGeometry {
     static let eventLayerVerticalInset = TimelineBackgroundView.Constants.verticalInset
         - TimelineBackgroundView.Constants.indexHeight / 2
 
-    let startOfDay: Date
     let pointsPerHour: CGFloat
-    let contentHeight: CGFloat
+    let hours: CGFloat
     let visibleHeight: CGFloat
+
+    var contentHeight: CGFloat {
+        hours * pointsPerHour + 2 * TimelineBackgroundView.Constants.verticalInset
+    }
+
+    func zoomed(by magnification: CGFloat, at anchor: CGFloat, scrollOffset: CGFloat) -> (geometry: Self, scrollOffset: CGFloat) {
+        let sensitivity: CGFloat = 0.66
+        let scale = 1 + (magnification - 1) * sensitivity
+        let geometry = Self(
+            pointsPerHour: TimelineViewConstants.PointsPerHour.clamped(pointsPerHour * scale),
+            hours: hours,
+            visibleHeight: visibleHeight
+        )
+        let inset = TimelineBackgroundView.Constants.verticalInset
+        let focusHour = min(max((scrollOffset + anchor - inset) / pointsPerHour, 0), hours)
+        let offset = focusHour * geometry.pointsPerHour + inset - anchor
+        return (geometry, geometry.clampedScrollOffset(offset))
+    }
 
     var eventLayoutPadding: EdgeInsets {
         return EdgeInsets(
@@ -36,24 +53,17 @@ struct TimelineGeometry {
         )
     }
 
-    var horizontalLayoutPointsPerHour: CGFloat {
-        let step = TimelineViewConstants.PointsPerHour.horizontalRelayoutStep
-        let minimum = TimelineViewConstants.PointsPerHour.minimum
-        guard step > 0 else { return pointsPerHour }
-
-        let stepIndex = ((pointsPerHour - minimum) / step).rounded(.toNearestOrAwayFromZero)
-        return TimelineViewConstants.PointsPerHour.clamped(minimum + stepIndex * step)
-    }
-
     func yPosition(for date: Date, calendar: Calendar) -> CGFloat {
         let elapsedHours = date.timeIntervalSince(calendar.startOfDay(for: date)) / 3600
         return elapsedHours * pointsPerHour + TimelineBackgroundView.Constants.verticalInset
     }
 
     func centeredScrollOffset(for date: Date, calendar: Calendar) -> CGFloat {
-        let centeredOffset = yPosition(for: date, calendar: calendar) - visibleHeight / 2
-        let maximumOffset = max(contentHeight - visibleHeight, 0)
-        return min(max(centeredOffset, 0), maximumOffset)
+        clampedScrollOffset(yPosition(for: date, calendar: calendar) - visibleHeight / 2)
+    }
+
+    private func clampedScrollOffset(_ offset: CGFloat) -> CGFloat {
+        min(max(offset, 0), max(contentHeight - visibleHeight, 0))
     }
 }
 

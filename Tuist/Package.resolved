@@ -1,5 +1,5 @@
 {
-  "originHash" : "f0a5fd8e9dd5c10c22ecbd989e6c37e57eda43152827dd96d24b9cecc1ad8815",
+  "originHash" : "bb0004c3967f0a996409820f218962ee063392dc8c568efce5c83c85a76cc18f",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -17,15 +17,6 @@
       "state" : {
         "revision" : "ddc69d0ae3a90894b15b5a925c73232ff1d94307",
         "version" : "0.16.9"
-      }
-    },
-    {
-      "identity" : "eventually",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Infomaniak/Eventually",
-      "state" : {
-        "branch" : "main",
-        "revision" : "add81b198c35efc49db8599acdee446414a9cca5"
       }
     },
     {

@@ -22,83 +22,18 @@ import DesignSystem
 import Observation
 import SwiftUI
 
-@Observable
-final class DaysViewModel {
-    struct Header: Hashable {
-        let date: Date
-        let events: [UIEventSummary]
-        let isLoading: Bool
-    }
-
-    private var events = [Date: [UIEventSummary]]()
-    private var allDayEvents = [Date: [UIEventSummary]]()
-    private var observedDay: Date?
-    private var loadedInterval: DateInterval?
-    private var selectedDay: Date?
-    private var lastPresentedHeader: Header?
-
-    func update(_ groupedEvents: DayGroupedEvents, for day: Date, in interval: DateInterval) {
-        events = groupedEvents.events
-        allDayEvents = groupedEvents.allDayEvents
-        observedDay = day
-        loadedInterval = interval
-
-        if let selectedDay {
-            if contains(selectedDay, in: interval) {
-                lastPresentedHeader = makeHeader(for: selectedDay, isLoading: false)
-            }
-        } else {
-            lastPresentedHeader = makeHeader(for: day, isLoading: false)
-        }
-    }
-
-    func select(day: Date) {
-        selectedDay = day
-
-        if let loadedInterval, contains(day, in: loadedInterval) {
-            lastPresentedHeader = makeHeader(for: day, isLoading: false)
-        }
-    }
-
-    func events(for date: Date, calendar: Foundation.Calendar) -> [UIEventSummary] {
-        return events[date.startOfDay(calendar)] ?? []
-    }
-
-    func header(for day: Date) -> Header {
-        if let loadedInterval, contains(day, in: loadedInterval) {
-            return makeHeader(for: day, isLoading: false)
-        }
-        if let lastPresentedHeader {
-            return Header(date: lastPresentedHeader.date, events: lastPresentedHeader.events, isLoading: true)
-        }
-        if let observedDay {
-            return makeHeader(for: observedDay, isLoading: true)
-        }
-        return makeHeader(for: day, isLoading: false)
-    }
-
-    private func makeHeader(for day: Date, isLoading: Bool) -> Header {
-        return Header(date: day, events: allDayEvents[day] ?? [], isLoading: isLoading)
-    }
-
-    private func contains(_ day: Date, in interval: DateInterval) -> Bool {
-        return day >= interval.start && day < interval.end
-    }
-}
-
 struct DayPager: View {
     @Environment(\.calendar) private var calendar
     @Environment(DaysViewModel.self) private var viewModel
 
     @Binding var selectedDate: Date
 
-    var body: some View {
-        let header = viewModel.header(for: calendar.startOfDay(for: selectedDate))
+    private var header: DaysViewModel.Header {
+        viewModel.header(for: calendar.startOfDay(for: selectedDate))
+    }
 
-        CalendarPeriodPager(
-            component: .day,
-            date: $selectedDate
-        ) { date in
+    var body: some View {
+        CalendarPeriodPager(component: .day, date: $selectedDate) { date in
             DayView(date: date)
         }
         .additionalSafeAreaBarView(id: header.date, version: header) {
@@ -112,6 +47,7 @@ struct DayPager: View {
 struct DaysView: View {
     @Environment(\.calendar) private var calendar
     @Environment(MainViewState.self) private var mainViewState
+
     @State private var viewModel = DaysViewModel()
 
     var body: some View {
@@ -121,9 +57,7 @@ struct DaysView: View {
             .environment(viewModel)
             .edgePagingDropZones(component: .day, date: $mainViewState.selectedDate)
             .sensoryFeedback(trigger: mainViewState.selectedDate) { oldValue, newValue in
-                guard !calendar.isDate(oldValue, inSameDayAs: newValue) else {
-                    return nil
-                }
+                guard !calendar.isDate(oldValue, inSameDayAs: newValue) else { return nil }
                 return .selection
             }
             .onChange(of: mainViewState.selectedDate) { _, selectedDate in
