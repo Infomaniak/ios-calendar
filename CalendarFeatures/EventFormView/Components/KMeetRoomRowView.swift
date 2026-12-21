@@ -110,7 +110,7 @@ struct KMeetRoomRowView: View {
                 viewModel.removeMeetRoom()
             }
         } label: {
-            ESDSSymbols.circleCrossFilled.image
+            ESDSSymbols.cross.image
                 .font(.system(size: IKIconSize.large.rawValue))
                 .foregroundStyle(theme.color.contentSecondary)
         }
