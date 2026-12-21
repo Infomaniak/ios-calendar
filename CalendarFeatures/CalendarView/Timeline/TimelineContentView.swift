@@ -36,6 +36,7 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @GestureState private var pinch: MagnifyGesture.Value?
+
     @State private var pointsPerHour = TimelineViewConstants.PointsPerHour.default
     @State private var visibleHeight = CGFloat.zero
     @State private var autoScroller: TimelineAutoScroller?
@@ -47,6 +48,7 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
     var leadingPadding: CGFloat = IKPadding.medium
     var trailingPadding: CGFloat = IKPadding.medium
     var extendsHourDividersIntoSafeArea = false
+
     @ViewBuilder let eventContent: (TimelineGeometry) -> EventContent
     @ViewBuilder let overlay: (TimelineGeometry) -> Overlay
 
@@ -59,14 +61,25 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
         return startOfNextDay.timeIntervalSince(startOfDay) / 3600
     }
 
-    var body: some View {
-        let initial = TimelineGeometry(
+    private var initialGeometry: TimelineGeometry {
+        return TimelineGeometry(
             pointsPerHour: pointsPerHour,
             hours: maximumElapsedHours,
             visibleHeight: visibleHeight
         )
-        let zoom = pinch.map { initial.zoomed(by: $0.magnification, at: $0.startLocation.y, scrollOffset: scrollOffset) }
-        let geometry = zoom?.geometry ?? initial
+    }
+
+    private var pinchZoom: (geometry: TimelineGeometry, scrollOffset: CGFloat)? {
+        return pinch.map {
+            initialGeometry.zoomed(by: $0.magnification, at: $0.startLocation.y, scrollOffset: scrollOffset)
+        }
+    }
+
+    private var geometry: TimelineGeometry {
+        return pinchZoom?.geometry ?? initialGeometry
+    }
+
+    var body: some View {
         ScrollView {
             ZStack(alignment: .topLeading) {
                 TimelineBackgroundView(
@@ -88,8 +101,8 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                     .allowsHitTesting(false)
             }
             .frame(height: geometry.contentHeight)
-            .offset(y: zoom.map { scrollOffset - $0.scrollOffset } ?? 0)
-            .frame(height: initial.contentHeight, alignment: .top)
+            .offset(y: pinchZoom.map { scrollOffset - $0.scrollOffset } ?? 0)
+            .frame(height: initialGeometry.contentHeight, alignment: .top)
         }
         .contentMargins(.vertical, IKPadding.small, for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -98,13 +111,13 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
             visibleHeight = newHeight
             autoScroller?.visibleHeight = newHeight
         }
-        .onChange(of: initial.contentHeight) { _, newContentHeight in
+        .onChange(of: initialGeometry.contentHeight) { _, newContentHeight in
             autoScroller?.contentHeight = newContentHeight
         }
         .onAppear {
             let autoScroller = TimelineAutoScroller()
             autoScroller.visibleHeight = visibleHeight
-            autoScroller.contentHeight = initial.contentHeight
+            autoScroller.contentHeight = initialGeometry.contentHeight
             autoScroller.scrollOffset = scrollOffset
             autoScroller.scrollTo = { [scrollPosition = $scrollPosition] offset in
                 scrollPosition.wrappedValue.scrollTo(y: offset)
@@ -134,7 +147,11 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                     state = value
                 }
                 .onEnded { value in
-                    let zoom = initial.zoomed(by: value.magnification, at: value.startLocation.y, scrollOffset: scrollOffset)
+                    let zoom = initialGeometry.zoomed(
+                        by: value.magnification,
+                        at: value.startLocation.y,
+                        scrollOffset: scrollOffset
+                    )
                     pointsPerHour = zoom.geometry.pointsPerHour
                     scrollPosition.scrollTo(y: zoom.scrollOffset)
                 }

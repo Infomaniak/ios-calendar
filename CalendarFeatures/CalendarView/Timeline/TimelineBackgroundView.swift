@@ -86,6 +86,7 @@ struct TimelineBackgroundView: View {
                     Rectangle()
                         .fill(theme.color.borderDim2)
                         .frame(height: Constants.indexHeight)
+                        .offset(y: -Constants.indexHeight / 2)
                 }
                 .frame(height: verticalOffset * 2)
                 .offset(y: CGFloat(index) * pointsPerHour)
