@@ -66,7 +66,7 @@ public struct EventDraftValidator: Sendable {
 
     public init() {}
 
-    public func validate(_ draft: EventDraft) async -> Set<ValidationError> {
+    public func validate(_ draft: EventDraft) async throws -> Set<ValidationError> {
         var errors = Set<ValidationError>()
 
         if draft.title.count > Self.maximumTitleCharacterCount {
@@ -89,7 +89,7 @@ public struct EventDraftValidator: Sendable {
             errors.insert(.invalidDates)
         }
 
-        if await !isValidMeetRoomUrl(draft.meetRoomUrl, calendarId: draft.calendarId) {
+        if try await !isValidMeetRoomUrl(draft.meetRoomUrl, calendarId: draft.calendarId) {
             errors.insert(.invalidMeetRoomUrl)
         }
 
@@ -101,13 +101,15 @@ public struct EventDraftValidator: Sendable {
         return .tooManyAttendees
     }
 
-    private func isValidMeetRoomUrl(_ meetRoomUrl: String?, calendarId: String?) async -> Bool {
+    /// Only throws `CancellationError`; other SDK failures don't flag the URL as invalid.
+    private func isValidMeetRoomUrl(_ meetRoomUrl: String?, calendarId: String?) async throws -> Bool {
         guard let meetRoomUrl, let calendarId, !calendarId.isEmpty else { return true }
 
         do {
             @InjectService var calendarSDK: CalendarCoreGraph
             return try await calendarSDK.calendarManager.isValidMeetRoomUrl(calendarId: calendarId, url: meetRoomUrl).boolValue
         } catch {
+            try Task.checkCancellation()
             Self.logger.error("Failed to validate kMeet room URL: \(error.localizedDescription)")
             return true
         }

@@ -63,13 +63,14 @@ final class EventFormViewModel {
     let editionMode: EditionMode
 
     private(set) var validationErrors = Set<EventDraftValidator.ValidationError>()
+    private var validatedDraft: EventDraft?
 
     var isEdited: Bool {
         originalDraft != draft
     }
 
     var canSave: Bool {
-        guard validationErrors.isEmpty else { return false }
+        guard validatedDraft == draft, validationErrors.isEmpty else { return false }
 
         return editionMode.isCreation || isEdited
     }
@@ -138,9 +139,10 @@ final class EventFormViewModel {
     }
 
     func validateDraft() async {
-        let validationErrors = await EventDraftValidator().validate(draft)
-        guard !Task.isCancelled else { return }
+        let draft = draft
+        guard let validationErrors = try? await EventDraftValidator().validate(draft), !Task.isCancelled else { return }
         self.validationErrors = validationErrors
+        validatedDraft = draft
     }
 
     func removeMeetRoom() {

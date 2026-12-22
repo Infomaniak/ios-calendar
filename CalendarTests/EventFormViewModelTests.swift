@@ -74,6 +74,7 @@ struct EventFormViewModelTests {
         #expect(!viewModel.canSave)
 
         viewModel.draft.title = "Updated title"
+        #expect(!viewModel.canSave)
         await viewModel.validateDraft()
         #expect(viewModel.canSave)
     }

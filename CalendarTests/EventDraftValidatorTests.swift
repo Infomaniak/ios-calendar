@@ -25,73 +25,73 @@ struct EventDraftValidatorTests {
     private let validator = EventDraftValidator()
 
     @Test
-    func validDraftHasNoErrors() async {
+    func validDraftHasNoErrors() async throws {
         let draft = makeDraft()
 
-        #expect(await validator.validate(draft).isEmpty)
+        #expect(try await validator.validate(draft).isEmpty)
     }
 
     @Test
-    func valuesAtMaximumLimitsAreValid() async {
+    func valuesAtMaximumLimitsAreValid() async throws {
         var draft = makeDraft()
         draft.title = String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount)
         draft.description = String(repeating: "a", count: EventDraftValidator.maximumDescriptionCharacterCount)
         draft.attendees = makeAttendees(count: EventDraftValidator.maximumAttendeeCount)
         draft.endDate = draft.startDate
 
-        #expect(await validator.validate(draft).isEmpty)
+        #expect(try await validator.validate(draft).isEmpty)
     }
 
     @Test
-    func titleOverMaximumLimitIsInvalid() async {
+    func titleOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.title = String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount + 1)
 
-        #expect(await validator.validate(draft) == [.titleTooLong])
+        #expect(try await validator.validate(draft) == [.titleTooLong])
     }
 
     @Test
-    func descriptionOverMaximumLimitIsInvalid() async {
+    func descriptionOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.description = String(repeating: "a", count: EventDraftValidator.maximumDescriptionCharacterCount + 1)
 
-        #expect(await validator.validate(draft) == [.descriptionTooLong])
+        #expect(try await validator.validate(draft) == [.descriptionTooLong])
     }
 
     @Test
-    func attendeeCountOverMaximumLimitIsInvalid() async {
+    func attendeeCountOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.attendees = makeAttendees(count: EventDraftValidator.maximumAttendeeCount + 1)
 
-        #expect(await validator.validate(draft) == [.tooManyAttendees])
+        #expect(try await validator.validate(draft) == [.tooManyAttendees])
     }
 
     @Test
-    func nilCalendarIsInvalid() async {
+    func nilCalendarIsInvalid() async throws {
         var draft = makeDraft()
         draft.calendarId = nil
 
-        #expect(await validator.validate(draft) == [.missingCalendar])
+        #expect(try await validator.validate(draft) == [.missingCalendar])
     }
 
     @Test
-    func emptyCalendarIsInvalid() async {
+    func emptyCalendarIsInvalid() async throws {
         var draft = makeDraft()
         draft.calendarId = ""
 
-        #expect(await validator.validate(draft) == [.missingCalendar])
+        #expect(try await validator.validate(draft) == [.missingCalendar])
     }
 
     @Test
-    func endDateBeforeStartDateIsInvalid() async {
+    func endDateBeforeStartDateIsInvalid() async throws {
         var draft = makeDraft()
         draft.endDate = draft.startDate.addingTimeInterval(-1)
 
-        #expect(await validator.validate(draft) == [.invalidDates])
+        #expect(try await validator.validate(draft) == [.invalidDates])
     }
 
     @Test
-    func validateReturnsAllErrors() async {
+    func validateReturnsAllErrors() async throws {
         let date = Date(timeIntervalSince1970: 1000)
         let draft = EventDraft(
             title: String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount + 1),
@@ -101,7 +101,7 @@ struct EventDraftValidatorTests {
             attendees: makeAttendees(count: EventDraftValidator.maximumAttendeeCount + 1)
         )
 
-        #expect(await validator.validate(draft) == [
+        #expect(try await validator.validate(draft) == [
             .titleTooLong,
             .descriptionTooLong,
             .tooManyAttendees,
