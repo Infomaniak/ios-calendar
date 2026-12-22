@@ -37,6 +37,7 @@ struct EventFormViewModelTests {
         UserDefaults.shared.lastSelectedCalendarId = "saved"
 
         let viewModel = EventFormViewModel(editionMode: .new(selectedDate: Date()))
+        await viewModel.validateDraft()
         #expect(!viewModel.canSave)
         let first = makeCalendar(id: "first")
         let saved = makeCalendar(id: "saved")
@@ -44,6 +45,7 @@ struct EventFormViewModelTests {
 
         #expect(viewModel.draft.calendarId == (isSavedCalendarAvailable ? saved.id : first.id))
         #expect(viewModel.isEdited == false)
+        await viewModel.validateDraft()
         #expect(viewModel.canSave)
         #expect(UserDefaults.shared.lastSelectedCalendarId == "saved")
 
@@ -68,9 +70,12 @@ struct EventFormViewModelTests {
 
         #expect(viewModel.draft.calendarId == "event")
         #expect(viewModel.isEdited == false)
+        await viewModel.validateDraft()
         #expect(!viewModel.canSave)
 
         viewModel.draft.title = "Updated title"
+        #expect(!viewModel.canSave)
+        await viewModel.validateDraft()
         #expect(viewModel.canSave)
     }
 
@@ -204,13 +209,14 @@ struct EventFormViewModelTests {
         newDate: String,
         expectedStart: String,
         expectedEnd: String
-    ) throws {
+    ) async throws {
         let viewModel = try makeViewModel()
 
         try viewModel.setDate(date(newDate), for: pickerId)
 
         #expect(try viewModel.draft.startDate == date(expectedStart))
         #expect(try viewModel.draft.endDate == date(expectedEnd))
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 
@@ -235,7 +241,7 @@ struct EventFormViewModelTests {
         identifier: String,
         expectedStart: String,
         expectedEnd: String
-    ) throws {
+    ) async throws {
         let viewModel = try makeViewModel()
         let newTimeZone = try timeZone(identifier)
 
@@ -245,6 +251,7 @@ struct EventFormViewModelTests {
         #expect(try viewModel.draft.endDate == date(expectedEnd))
         #expect(viewModel.draft.startTimeZone == newTimeZone)
         #expect(viewModel.draft.endTimeZone == newTimeZone)
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 
@@ -257,7 +264,7 @@ struct EventFormViewModelTests {
         end: String,
         expectedStart: String,
         expectedEnd: String
-    ) throws {
+    ) async throws {
         let viewModel = try makeViewModel(
             start: "2026-09-22T09:30:00Z",
             end: end,
@@ -272,6 +279,7 @@ struct EventFormViewModelTests {
         #expect(try viewModel.draft.startTimeZone == timeZone("Europe/Zurich"))
         #expect(try viewModel.draft.endDate == date(expectedEnd))
         #expect(viewModel.draft.endTimeZone == newTimeZone)
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 
@@ -283,7 +291,7 @@ struct EventFormViewModelTests {
         identifier: String,
         expectedStart: String,
         expectedEnd: String
-    ) throws {
+    ) async throws {
         let viewModel = try makeViewModel(endTimeZone: "Europe/Zurich")
         let newTimeZone = try timeZone(identifier)
 
@@ -293,6 +301,7 @@ struct EventFormViewModelTests {
         #expect(viewModel.draft.startTimeZone == newTimeZone)
         #expect(try viewModel.draft.endDate == date(expectedEnd))
         #expect(try viewModel.draft.endTimeZone == timeZone("Europe/Zurich"))
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 
@@ -306,24 +315,26 @@ struct EventFormViewModelTests {
         end: String,
         expectedStart: String,
         expectedEnd: String
-    ) throws {
+    ) async throws {
         let viewModel = try makeViewModel(start: start, end: end)
 
         try viewModel.setTimeZone(timeZone("Europe/Zurich"), for: .start, calendar: calendar)
 
         #expect(try viewModel.draft.startDate == date(expectedStart))
         #expect(try viewModel.draft.endDate == date(expectedEnd))
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 
     @Test
-    func changingSharedTimeZoneKeepsZeroDuration() throws {
+    func changingSharedTimeZoneKeepsZeroDuration() async throws {
         let viewModel = try makeViewModel(end: "2026-09-22T10:10:00Z")
 
         try viewModel.setTimeZone(timeZone("America/New_York"), for: .start, calendar: calendar)
 
         #expect(try viewModel.draft.startDate == date("2026-09-22T14:10:00Z"))
         #expect(viewModel.draft.endDate == viewModel.draft.startDate)
+        await viewModel.validateDraft()
         #expect(viewModel.validationErrors.isEmpty)
     }
 

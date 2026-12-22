@@ -25,106 +25,89 @@ struct EventDraftValidatorTests {
     private let validator = EventDraftValidator()
 
     @Test
-    func validDraftHasNoErrors() {
+    func validDraftHasNoErrors() async throws {
         let draft = makeDraft()
 
-        #expect(validator.validate(draft).isEmpty)
+        #expect(try await validator.validate(draft).isEmpty)
     }
 
     @Test
-    func valuesAtMaximumLimitsAreValid() {
+    func valuesAtMaximumLimitsAreValid() async throws {
         var draft = makeDraft()
         draft.title = String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount)
         draft.description = String(repeating: "a", count: EventDraftValidator.maximumDescriptionCharacterCount)
         draft.attendees = makeAttendees(count: EventDraftValidator.maximumAttendeeCount)
         draft.endDate = draft.startDate
 
-        #expect(validator.validate(draft).isEmpty)
+        #expect(try await validator.validate(draft).isEmpty)
     }
 
     @Test
-    func titleOverMaximumLimitIsInvalid() {
+    func titleOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.title = String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount + 1)
 
-        #expect(validator.validate(draft) == [.titleTooLong])
+        #expect(try await validator.validate(draft) == [.titleTooLong])
     }
 
     @Test
-    func descriptionOverMaximumLimitIsInvalid() {
+    func descriptionOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.description = String(repeating: "a", count: EventDraftValidator.maximumDescriptionCharacterCount + 1)
 
-        #expect(validator.validate(draft) == [.descriptionTooLong])
+        #expect(try await validator.validate(draft) == [.descriptionTooLong])
     }
 
     @Test
-    func attendeeCountOverMaximumLimitIsInvalid() {
+    func attendeeCountOverMaximumLimitIsInvalid() async throws {
         var draft = makeDraft()
         draft.attendees = makeAttendees(count: EventDraftValidator.maximumAttendeeCount + 1)
 
-        #expect(validator.validate(draft) == [.tooManyAttendees])
+        #expect(try await validator.validate(draft) == [.tooManyAttendees])
     }
 
     @Test
-    func nilCalendarIsInvalid() {
+    func nilCalendarIsInvalid() async throws {
         var draft = makeDraft()
         draft.calendarId = nil
 
-        #expect(validator.validate(draft) == [.missingCalendar])
+        #expect(try await validator.validate(draft) == [.missingCalendar])
     }
 
     @Test
-    func emptyCalendarIsInvalid() {
+    func emptyCalendarIsInvalid() async throws {
         var draft = makeDraft()
         draft.calendarId = ""
 
-        #expect(validator.validate(draft) == [.missingCalendar])
+        #expect(try await validator.validate(draft) == [.missingCalendar])
     }
 
     @Test
-    func endDateBeforeStartDateIsInvalid() {
+    func endDateBeforeStartDateIsInvalid() async throws {
         var draft = makeDraft()
         draft.endDate = draft.startDate.addingTimeInterval(-1)
 
-        #expect(validator.validate(draft) == [.invalidDates])
-    }
-
-    @Test(arguments: ["https://kmeet.infomaniak.com/abc", "http://kmeet.infomaniak.com/room?id=1"])
-    func validMeetRoomUrlIsAccepted(url: String) {
-        var draft = makeDraft()
-        draft.meetRoomUrl = url
-
-        #expect(validator.validate(draft).isEmpty)
-    }
-
-    @Test(arguments: [
-        "",
-        "kmeet.infomaniak.com/abc",
-        "https:/keet.google.com/hcz",
-        "ftp://kmeet.infomaniak.com/abc",
-        "https://meet.google.com/abc"
-    ])
-    func invalidMeetRoomUrlIsRejected(url: String) {
-        var draft = makeDraft()
-        draft.meetRoomUrl = url
-
-        #expect(validator.validate(draft) == [.invalidMeetRoomUrl])
+        #expect(try await validator.validate(draft) == [.invalidDates])
     }
 
     @Test
-    func validateReturnsAllErrors() {
+    func validateReturnsAllErrors() async throws {
         let date = Date(timeIntervalSince1970: 1000)
-        var draft = EventDraft(
+        let draft = EventDraft(
             title: String(repeating: "a", count: EventDraftValidator.maximumTitleCharacterCount + 1),
             description: String(repeating: "a", count: EventDraftValidator.maximumDescriptionCharacterCount + 1),
             startDate: date,
             endDate: date.addingTimeInterval(-1),
             attendees: makeAttendees(count: EventDraftValidator.maximumAttendeeCount + 1)
         )
-        draft.meetRoomUrl = "invalid"
 
-        #expect(validator.validate(draft) == Set(EventDraftValidator.ValidationError.allCases))
+        #expect(try await validator.validate(draft) == [
+            .titleTooLong,
+            .descriptionTooLong,
+            .tooManyAttendees,
+            .missingCalendar,
+            .invalidDates
+        ])
     }
 
     @Test

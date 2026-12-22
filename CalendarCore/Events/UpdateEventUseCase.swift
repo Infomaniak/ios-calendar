@@ -27,7 +27,7 @@ public struct UpdateEventUseCase: Sendable {
         scope: RecurrenceScope,
         draft: EventDraft
     ) async throws {
-        let errors = EventDraftValidator().validate(draft)
+        let errors = try await EventDraftValidator().validate(draft)
         guard errors.isEmpty else {
             throw EventDraftValidator.ValidationErrors(errors: errors)
         }

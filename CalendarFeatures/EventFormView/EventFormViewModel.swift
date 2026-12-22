@@ -62,16 +62,15 @@ final class EventFormViewModel {
 
     let editionMode: EditionMode
 
-    var validationErrors: Set<EventDraftValidator.ValidationError> {
-        EventDraftValidator().validate(draft)
-    }
+    private(set) var validationErrors = Set<EventDraftValidator.ValidationError>()
+    private var validatedDraft: EventDraft?
 
     var isEdited: Bool {
         originalDraft != draft
     }
 
     var canSave: Bool {
-        guard validationErrors.isEmpty else { return false }
+        guard validatedDraft == draft, validationErrors.isEmpty else { return false }
 
         return editionMode.isCreation || isEdited
     }
@@ -137,6 +136,13 @@ final class EventFormViewModel {
     func generateMeetRoomUrl(calendarId: String) async throws -> String {
         @InjectService var calendarSDK: CalendarCoreGraph
         return try await calendarSDK.calendarManager.generateMeetRoom(calendarId: calendarId).url
+    }
+
+    func validateDraft() async {
+        let draft = draft
+        guard let validationErrors = try? await EventDraftValidator().validate(draft), !Task.isCancelled else { return }
+        self.validationErrors = validationErrors
+        validatedDraft = draft
     }
 
     func removeMeetRoom() {
