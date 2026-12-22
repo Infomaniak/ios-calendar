@@ -31,17 +31,11 @@ struct MonthPickerView: View {
 
     var body: some View {
         VStack(spacing: IKPadding.small) {
-            Divider()
-                .padding(.horizontal, value: .small)
-
             if let months {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 0) {
                         ForEach(months) { month in
-                            MonthPickerCell(
-                                month: month,
-                                selectedDate: $selectedDate
-                            )
+                            MonthPickerCell(selectedDate: $selectedDate, month: month)
                         }
                     }
                     .scrollTargetLayout()
@@ -52,11 +46,11 @@ struct MonthPickerView: View {
                     guard previousPhase.isScrolling, phase == .idle else { return }
                     recenterMonthsIfNeeded()
                 }
+                .contentMargins(.vertical, IKPadding.medium, for: .scrollContent)
                 .fixedSize(horizontal: false, vertical: true)
                 .id(months.origin)
             }
         }
-        .padding(.vertical, value: .mini)
         .onChange(of: calendar, initial: true) { _, _ in
             resetMonths(around: calendar.monthStart(for: selectedDate))
         }
@@ -97,9 +91,9 @@ struct MonthPickerView: View {
 private struct MonthPickerCell: View {
     @Environment(\.calendar) private var calendar
 
-    let month: CalendarPeriodCollection.Period
-
     @Binding var selectedDate: Date
+
+    let month: CalendarPeriodCollection.Period
 
     var body: some View {
         let date = month.date
@@ -112,7 +106,7 @@ private struct MonthPickerCell: View {
                     .padding(.vertical, IKPadding.micro)
             }
 
-            MonthButton(date: date, selectedDate: $selectedDate)
+            MonthButton(selectedDate: $selectedDate, date: date)
         }
         .padding(.horizontal, IKPadding.micro)
     }
@@ -120,10 +114,11 @@ private struct MonthPickerCell: View {
 
 private struct MonthButton: View {
     @Environment(\.calendar) private var calendar
-
-    let date: Date
+    @Environment(\.esdsTheme) private var theme
 
     @Binding var selectedDate: Date
+
+    let date: Date
 
     private var isCurrentMonth: Bool {
         return calendar.isDate(date, equalTo: .now, toGranularity: .month)
@@ -140,7 +135,12 @@ private struct MonthButton: View {
             Text(date, format: .dateTime.month(.abbreviated))
                 .padding(.horizontal, IKPadding.small)
                 .padding(.vertical, IKPadding.micro)
-                .daySelectionStyle(isToday: isCurrentMonth, isSelected: isSelected, in: Capsule())
+                .daySelectionStyle(
+                    isToday: isCurrentMonth,
+                    isSelected: isSelected,
+                    in: .capsule,
+                    defaultBackground: theme.color.backgroundElevationSunken
+                )
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .geometryGroup()
         }
