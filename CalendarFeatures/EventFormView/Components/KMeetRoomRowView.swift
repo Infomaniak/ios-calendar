@@ -48,7 +48,7 @@ struct KMeetRoomRowView: View {
     }
 
     private var isValid: Bool {
-        EventDraftValidator().validateMeetRoomUrl(viewModel.draft.meetRoomUrl) == nil
+        !viewModel.validationErrors.contains(.invalidMeetRoomUrl)
     }
 
     var body: some View {

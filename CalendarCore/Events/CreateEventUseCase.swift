@@ -30,7 +30,7 @@ public struct CreateEventUseCase: Sendable {
 
     @discardableResult
     func execute(draft: EventDraft, preserving originalData: EventEditData?) async throws -> OccurrenceId {
-        let errors = EventDraftValidator().validate(draft)
+        let errors = await EventDraftValidator().validate(draft)
         guard errors.isEmpty else {
             throw EventDraftValidator.ValidationErrors(errors: errors)
         }

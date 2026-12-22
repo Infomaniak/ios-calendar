@@ -18,7 +18,9 @@
 
 import CalendarResources
 import Foundation
+import InfomaniakDI
 import MultiplatformCalendar
+import OSLog
 
 public struct EventDraftValidator: Sendable {
     public enum ValidationError: LocalizedError, Hashable, CaseIterable {
@@ -56,13 +58,15 @@ public struct EventDraftValidator: Sendable {
         }
     }
 
+    private static let logger = Logger(category: "EventDraftValidator")
+
     public static let maximumTitleCharacterCount = 150
     public static let maximumDescriptionCharacterCount = 10000
     public static let maximumAttendeeCount = 100
 
     public init() {}
 
-    public func validate(_ draft: EventDraft) -> Set<ValidationError> {
+    public func validate(_ draft: EventDraft) async -> Set<ValidationError> {
         var errors = Set<ValidationError>()
 
         if draft.title.count > Self.maximumTitleCharacterCount {
@@ -85,8 +89,8 @@ public struct EventDraftValidator: Sendable {
             errors.insert(.invalidDates)
         }
 
-        if let meetRoomError = validateMeetRoomUrl(draft.meetRoomUrl) {
-            errors.insert(meetRoomError)
+        if await !isValidMeetRoomUrl(draft.meetRoomUrl, calendarId: draft.calendarId) {
+            errors.insert(.invalidMeetRoomUrl)
         }
 
         return errors
@@ -97,8 +101,15 @@ public struct EventDraftValidator: Sendable {
         return .tooManyAttendees
     }
 
-    public func validateMeetRoomUrl(_ meetRoomUrl: String?) -> ValidationError? {
-        guard let meetRoomUrl, !TemporaryMeetRoomValidator().isValidMeetRoomUrl(meetRoomUrl) else { return nil }
-        return .invalidMeetRoomUrl
+    private func isValidMeetRoomUrl(_ meetRoomUrl: String?, calendarId: String?) async -> Bool {
+        guard let meetRoomUrl, let calendarId, !calendarId.isEmpty else { return true }
+
+        do {
+            @InjectService var calendarSDK: CalendarCoreGraph
+            return try await calendarSDK.calendarManager.isValidMeetRoomUrl(calendarId: calendarId, url: meetRoomUrl).boolValue
+        } catch {
+            Self.logger.error("Failed to validate kMeet room URL: \(error.localizedDescription)")
+            return true
+        }
     }
 }
