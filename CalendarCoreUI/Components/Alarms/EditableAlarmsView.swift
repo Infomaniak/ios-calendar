@@ -19,14 +19,16 @@
 import CalendarCore
 import SwiftUI
 
-public struct EditableAlarmsView: View {
-    public static let maximumAlarmsCount = 5
+public struct EditableAlarmsView<Alarm: EditableAlarm>: View {
+    public static var maximumAlarmsCount: Int {
+        return 5
+    }
 
-    @Binding var alarms: [EventAlarmDraft]
+    @Binding var alarms: [Alarm]
 
     let isAllDay: Bool
 
-    private var otherAlarms: [EventAlarmDraft] {
+    private var otherAlarms: [Alarm] {
         alarms.filter { !$0.action.isEditable }.sorted()
     }
 
@@ -34,7 +36,7 @@ public struct EditableAlarmsView: View {
         return alarms.count < Self.maximumAlarmsCount
     }
 
-    public init(alarms: Binding<[EventAlarmDraft]>, isAllDay: Bool) {
+    public init(alarms: Binding<[Alarm]>, isAllDay: Bool) {
         _alarms = alarms
         self.isAllDay = isAllDay
     }
@@ -45,23 +47,23 @@ public struct EditableAlarmsView: View {
         }
 
         ForEach(otherAlarms) { alarm in
-            AlarmRowView(alarmDraft: alarm, isAllDay: isAllDay)
+            AlarmRowView(editableAlarm: alarm, isAllDay: isAllDay)
         }
     }
 }
 
-struct EventAlarmTypeRowsView: View {
-    @Binding var alarms: [EventAlarmDraft]
+struct EventAlarmTypeRowsView<Alarm: EditableAlarm>: View {
+    @Binding var alarms: [Alarm]
 
     let action: UIAlarmAction
     let isAllDay: Bool
     let canAddAlarm: Bool
 
-    private var sortedAlarms: [EventAlarmDraft] {
+    private var sortedAlarms: [Alarm] {
         alarms.filter { $0.action == action }.sorted()
     }
 
-    var newAlarmBinding: Binding<EventAlarmDraft?> {
+    var newAlarmBinding: Binding<Alarm?> {
         Binding(
             get: { nil },
             set: { alarm in
@@ -82,7 +84,7 @@ struct EventAlarmTypeRowsView: View {
         }
     }
 
-    func alarmBinding(for alarm: EventAlarmDraft) -> Binding<EventAlarmDraft?> {
+    func alarmBinding(for alarm: Alarm) -> Binding<Alarm?> {
         Binding(
             get: { alarms.first { $0.id == alarm.id } },
             set: { updatedAlarm in

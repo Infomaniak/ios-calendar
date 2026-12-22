@@ -21,12 +21,12 @@ import CalendarResources
 import ESDSFoundation
 import SwiftUI
 
-struct EventAlarmRowView: View {
+struct EventAlarmRowView<Alarm: EditableAlarm>: View {
     @Environment(\.esdsTheme) private var theme
 
     @State private var isShowingAddAlarmView = false
 
-    @Binding var alarm: EventAlarmDraft?
+    @Binding var alarm: Alarm?
 
     let action: UIAlarmAction
     let isAllDay: Bool
@@ -63,9 +63,9 @@ struct EventAlarmRowView: View {
                     alarm = nil
                 case .preset(let trigger):
                     if let alarm {
-                        self.alarm = EventAlarmDraft(id: alarm.id, action: alarm.action, trigger: trigger)
+                        self.alarm = alarm.with(action: alarm.action, trigger: trigger)
                     } else {
-                        alarm = EventAlarmDraft(action: action, trigger: trigger)
+                        alarm = Alarm(action: action, trigger: trigger)
                     }
                 case .currentCustom:
                     break
@@ -101,7 +101,7 @@ struct EventAlarmRowView: View {
             .sheet(isPresented: $isShowingAddAlarmView) {
                 NavigationStack {
                     AddAlarmView(
-                        alarm: alarm ?? EventAlarmDraft(action: action, trigger: defaultCustomTrigger),
+                        alarm: alarm ?? Alarm(action: action, trigger: defaultCustomTrigger),
                         isAllDay: isAllDay
                     ) { updatedAlarm in
                         alarm = updatedAlarm
@@ -109,7 +109,7 @@ struct EventAlarmRowView: View {
                 }
             }
         } else if let alarm {
-            AlarmRowView(alarmDraft: alarm, isAllDay: isAllDay)
+            AlarmRowView(editableAlarm: alarm, isAllDay: isAllDay)
         }
     }
 }
@@ -132,7 +132,7 @@ private enum AlarmRowSelection: Hashable {
     Form {
         Section {
             EventAlarmRowView(alarm: $alarm, action: .display, isAllDay: false)
-            EventAlarmRowView(alarm: .constant(nil), action: .email, isAllDay: true)
+            EventAlarmRowView<EventAlarmDraft>(alarm: .constant(nil), action: .email, isAllDay: true)
         }
     }
 }

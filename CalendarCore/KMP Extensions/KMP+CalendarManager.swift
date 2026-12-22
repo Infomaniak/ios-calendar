@@ -49,7 +49,7 @@ public extension CalendarManager {
     }
 
     func updateEvent(occurrence: Event, scope: RecurrenceScope, data: EventEditData) async throws {
-        try await updateEvent(target: occurrence.targetFor(scope: scope), data: data)
+        try await updateEvent(target: occurrence.targetFor(scope: scope), data: data, notifyAttendees: true)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

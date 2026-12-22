@@ -21,6 +21,7 @@ import CalendarCoreUI
 import CalendarResources
 import InfomaniakDI
 @preconcurrency import MultiplatformCalendar
+import OSLog
 import SwiftUI
 
 struct DefaultAlarmsSettingsView: View {
@@ -69,7 +70,10 @@ struct DefaultAlarmsSettingsView: View {
 }
 
 struct AccountDefaultAlarmsView: View {
-    @State private var defaultAlarms: DefaultAlarms?
+    @State private var eventAlarms: [DefaultAlarm]?
+    @State private var allDayEventAlarms = [EventAlarmDraft]()
+    @State private var saveEventAlarmsTask: Task<Void, Never>?
+    @State private var saveError: CalendarError?
 
     let account: CalendarAccount
     let isShowingAccountHeader: Bool
@@ -82,43 +86,55 @@ struct AccountDefaultAlarmsView: View {
                 }
             }
 
-            if defaultAlarms != nil {
+            if let eventAlarms {
                 Section {
-                    EditableAlarmsView(alarms: alarmsBinding(for: \.eventAlarms), isAllDay: false)
+                    EditableAlarmsView(alarms: Binding(get: { eventAlarms }, set: saveEventAlarms), isAllDay: false)
                 } header: {
                     Text(CalendarResourcesStrings.generalSettingsEventLabel)
                 }
 
                 Section {
-                    EditableAlarmsView(alarms: alarmsBinding(for: \.allDayEventAlarms), isAllDay: true)
+                    EditableAlarmsView(alarms: Binding(get: { allDayEventAlarms }, set: saveAllDayEventAlarms), isAllDay: true)
                 } header: {
                     Text(CalendarResourcesStrings.generalSettingsAllDayEventLabel)
                 }
             }
         }
         .task {
-            await loadDefaultAlarms()
+            allDayEventAlarms = DefaultAlarmsStore().allDayEventAlarms(accountId: account.id)
+            await observeEventAlarms()
         }
-        .task(id: defaultAlarms) {
-            await saveDefaultAlarms()
-        }
+        .alert(error: $saveError) {}
         .navigationTitle(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func alarmsBinding(for keyPath: WritableKeyPath<DefaultAlarms, [EventAlarmDraft]>) -> Binding<[EventAlarmDraft]> {
-        Binding(
-            get: { defaultAlarms?[keyPath: keyPath] ?? [] },
-            set: { defaultAlarms?[keyPath: keyPath] = $0 }
-        )
+    private func observeEventAlarms() async {
+        for await serverAlarms in DefaultAlarmsStore().observeEventAlarms(accountId: account.id) {
+            eventAlarms = serverAlarms
+        }
     }
 
-    private func loadDefaultAlarms() async {
-        defaultAlarms = await TemporaryDefaultAlarmsManager().defaultAlarms(accountId: account.id)
+    private func saveEventAlarms(_ newAlarms: [DefaultAlarm]) {
+        let previousAlarms = eventAlarms
+        eventAlarms = newAlarms
+
+        saveEventAlarmsTask = Task { [previousTask = saveEventAlarmsTask] in
+            await previousTask?.value
+            do {
+                try await DefaultAlarmsStore().setEventAlarms(newAlarms, accountId: account.id)
+            } catch {
+                Logger.general.error("Failed to save default reminders: \(error.localizedDescription)")
+                if eventAlarms == newAlarms {
+                    eventAlarms = previousAlarms
+                }
+                saveError = (error as? CalendarError) ?? .unknown
+            }
+        }
     }
 
-    private func saveDefaultAlarms() async {
-        guard let defaultAlarms else { return }
-        await TemporaryDefaultAlarmsManager().setDefaultAlarms(defaultAlarms, accountId: account.id)
+    private func saveAllDayEventAlarms(_ newAlarms: [EventAlarmDraft]) {
+        allDayEventAlarms = newAlarms
+        DefaultAlarmsStore().setAllDayEventAlarms(newAlarms, accountId: account.id)
     }
 }

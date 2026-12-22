@@ -20,7 +20,7 @@ import CalendarCore
 import CalendarResources
 import SwiftUI
 
-struct AddAlarmView: View {
+struct AddAlarmView<Alarm: EditableAlarm>: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var amount: Int
@@ -28,9 +28,9 @@ struct AddAlarmView: View {
     @State private var timeOfDay: Date
     @State private var action: UIAlarmAction
 
-    let alarm: EventAlarmDraft
+    let alarm: Alarm
     let isAllDay: Bool
-    let onAdd: (EventAlarmDraft) -> Void
+    let onAdd: (Alarm) -> Void
 
     private var periods: [Duration.UnitsFormatStyle.Unit] {
         isAllDay ? [.days] : [.minutes, .hours, .days]
@@ -42,7 +42,7 @@ struct AddAlarmView: View {
         return AllDayAlarmTime(daysBefore: amount, secondsFromMidnight: secondsFromMidnight)
     }
 
-    init(alarm: EventAlarmDraft, isAllDay: Bool, onAdd: @escaping (EventAlarmDraft) -> Void) {
+    init(alarm: Alarm, isAllDay: Bool, onAdd: @escaping (Alarm) -> Void) {
         if isAllDay {
             let time = Self.allDayConfiguration(for: alarm.trigger)
             _amount = State(wrappedValue: time.daysBefore)
@@ -54,6 +54,7 @@ struct AddAlarmView: View {
             _period = State(wrappedValue: configuration.period)
             _timeOfDay = State(wrappedValue: .now)
         }
+
         _action = State(initialValue: alarm.action)
         self.alarm = alarm
         self.isAllDay = isAllDay
@@ -131,7 +132,7 @@ struct AddAlarmView: View {
             trigger = .relative(offset: -Double(amount) * period.seconds, relatedTo: .start)
         }
 
-        let newAlarm = EventAlarmDraft(id: alarm.id, action: action, trigger: trigger)
+        let newAlarm = alarm.with(action: action, trigger: trigger)
         onAdd(newAlarm)
         dismiss()
     }
@@ -213,14 +214,15 @@ private extension Duration.UnitsFormatStyle.Unit {
 
 #Preview {
     NavigationStack {
-        AddAlarmView(alarm: .preview, isAllDay: false) { _ in }
+        AddAlarmView(alarm: EventAlarmDraft.preview, isAllDay: false) { _ in }
     }
 }
 
 #Preview("All day") {
     NavigationStack {
-        AddAlarmView(alarm: EventAlarmDraft(action: .email, trigger: AllDayAlarmOffset.oneDayBefore.trigger),
-                     isAllDay: true) { _ in
-        }
+        AddAlarmView(
+            alarm: EventAlarmDraft(action: .email, trigger: AllDayAlarmOffset.oneDayBefore.trigger),
+            isAllDay: true
+        ) { _ in }
     }
 }

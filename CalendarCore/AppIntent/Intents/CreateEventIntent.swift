@@ -18,6 +18,8 @@
 
 import AppIntents
 import Foundation
+import InfomaniakDI
+import MultiplatformCalendar
 
 @available(iOS 27.0, *)
 @AppIntent(schema: .calendar.createEvent)
@@ -48,22 +50,13 @@ public struct CreateEventIntent {
             endDate: endDate ?? defaultEndDate,
             attendees: attendees.map(\.sdkValue)
         )
-        try await CreateEventUseCase().execute(draft: draft)
+        let occurrenceId = try await CreateEventUseCase().execute(draft: draft)
 
-        return .result(value: createdEvent(draft: draft))
-    }
+        @InjectService var calendarSDK: CalendarCoreGraph
+        guard let event = try await calendarSDK.calendarManager.getOccurrence(occurrenceId: occurrenceId) else {
+            throw CalendarError.eventOccurrenceNotFound
+        }
 
-    // TODO: Return the created event once CreateEventUseCase provides its occurrence ID.
-    private func createdEvent(draft: EventDraft) -> EventEntity {
-        return EventEntity(
-            id: UUID().uuidString,
-            calendar: calendar,
-            title: draft.title,
-            startDate: draft.startDate,
-            endDate: draft.endDate,
-            isAllDay: draft.allDay,
-            note: note,
-            attendees: attendees
-        )
+        return .result(value: EventEntity(event: event, calendar: calendar))
     }
 }

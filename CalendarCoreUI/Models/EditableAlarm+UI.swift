@@ -21,7 +21,7 @@ import CalendarResources
 import ESDSSymbols
 import Foundation
 
-public extension EventAlarmDraft {
+public extension EditableAlarm {
     var label: String {
         return trigger.label
     }
