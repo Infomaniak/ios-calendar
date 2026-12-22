@@ -72,6 +72,8 @@ struct DefaultAlarmsSettingsView: View {
 struct AccountDefaultAlarmsView: View {
     @State private var eventAlarms: [DefaultAlarm]?
     @State private var allDayEventAlarms = [EventAlarmDraft]()
+    @State private var saveEventAlarmsTask: Task<Void, Never>?
+    @State private var saveError: CalendarError?
 
     let account: CalendarAccount
     let isShowingAccountHeader: Bool
@@ -102,6 +104,7 @@ struct AccountDefaultAlarmsView: View {
             allDayEventAlarms = DefaultAlarmsStore().allDayEventAlarms(accountId: account.id)
             await observeEventAlarms()
         }
+        .alert(error: $saveError) {}
         .navigationTitle(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -116,12 +119,16 @@ struct AccountDefaultAlarmsView: View {
         let previousAlarms = eventAlarms
         eventAlarms = newAlarms
 
-        Task {
+        saveEventAlarmsTask = Task { [previousTask = saveEventAlarmsTask] in
+            await previousTask?.value
             do {
                 try await DefaultAlarmsStore().setEventAlarms(newAlarms, accountId: account.id)
             } catch {
                 Logger.general.error("Failed to save default reminders: \(error.localizedDescription)")
-                eventAlarms = previousAlarms
+                if eventAlarms == newAlarms {
+                    eventAlarms = previousAlarms
+                }
+                saveError = (error as? CalendarError) ?? .unknown
             }
         }
     }
