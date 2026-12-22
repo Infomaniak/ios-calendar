@@ -45,7 +45,7 @@ struct DaySpanBackgroundView: View {
                 }
             }
         }
-        .animation(.default.speed(2.5), value: rowColumns)
+        .animation(.bouncy, value: rowColumns)
         .accessibilityHidden(true)
     }
 }
