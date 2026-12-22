@@ -97,7 +97,6 @@ struct KMeetRoomRowView: View {
         .alert(error: $generationError) {}
     }
 
-    /// We hide the button behind the content rather than wrapping it, so the shared views keep their identity
     private var generateButton: some View {
         Button(action: generateMeetRoom) {
             Color.clear

@@ -27,6 +27,7 @@ struct DaySelectionStyleModifier<S: InsettableShape>: ViewModifier {
     let shape: S
     var inset: CGFloat = 0
     var fillsContent = false
+    var defaultBackground: Color?
 
     private var foregroundColor: Color {
         if isToday && isSelected {
@@ -55,6 +56,8 @@ struct DaySelectionStyleModifier<S: InsettableShape>: ViewModifier {
             shape.fill(isToday ? theme.color.backgroundBrand : theme.color.backgroundBrand.opacity(0.1))
         } else if isToday {
             shape.strokeBorder(theme.color.borderBrand)
+        } else if let defaultBackground {
+            shape.fill(defaultBackground)
         }
     }
 }
@@ -68,7 +71,17 @@ extension View {
         modifier(DaySelectionStyleModifier(isToday: isToday, isSelected: isSelected, shape: Circle(), inset: inset))
     }
 
-    func daySelectionStyle(isToday: Bool, isSelected: Bool, in shape: some InsettableShape) -> some View {
-        modifier(DaySelectionStyleModifier(isToday: isToday, isSelected: isSelected, shape: shape))
+    func daySelectionStyle(
+        isToday: Bool,
+        isSelected: Bool,
+        in shape: some InsettableShape,
+        defaultBackground: Color? = nil
+    ) -> some View {
+        modifier(DaySelectionStyleModifier(
+            isToday: isToday,
+            isSelected: isSelected,
+            shape: shape,
+            defaultBackground: defaultBackground
+        ))
     }
 }
