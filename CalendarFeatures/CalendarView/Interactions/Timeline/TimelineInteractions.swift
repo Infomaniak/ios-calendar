@@ -42,7 +42,7 @@ private struct TimelineInteractionsModifier: ViewModifier {
             .background {
                 Color.clear
                     .contentShape(.rect)
-                    .creationGesture(action: handleCreationGesture)
+                    .creationGesture(interaction: interaction, action: handleCreationGesture)
             }
             .overlay {
                 TimelinePlaceholderLayerView(date: date, pointsPerHour: pointsPerHour)

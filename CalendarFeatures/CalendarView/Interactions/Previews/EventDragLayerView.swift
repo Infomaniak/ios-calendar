@@ -62,6 +62,36 @@ struct EventDragMetrics: PreferenceKey, Equatable {
         value.timeline = next.timeline ?? value.timeline
         value.compactSize = next.compactSize ?? value.compactSize
     }
+
+    func previewSize(duration: TimeInterval, isOverAllDay: Bool = false) -> CGSize? {
+        if let timeline, timeline.width > 0, !isOverAllDay {
+            let height = TimelineEventLayout.preferredHeight(duration: duration, pointsPerHour: timeline.pointsPerHour)
+            return CGSize(width: timeline.width, height: height)
+        }
+        guard let compactSize, compactSize.width > 0 else { return nil }
+        return compactSize
+    }
+}
+
+/// Only the overlay observes finger movement. The grid follows the snapped date.
+@MainActor
+@Observable
+final class EventCreationPreview {
+    var location: CGPoint
+    private let columnX: CGFloat
+
+    init(location: CGPoint, columnX: CGFloat) {
+        self.location = location
+        self.columnX = columnX
+    }
+
+    func frame(for placeholder: EventPlaceholder, in metrics: EventDragMetrics) -> CGRect? {
+        guard let size = metrics.previewSize(duration: placeholder.end.timeIntervalSince(placeholder.start)) else { return nil }
+        let origin = metrics.timeline == nil
+            ? CGPoint(x: location.x - size.width / 2, y: location.y - size.height)
+            : CGPoint(x: location.x - columnX, y: location.y)
+        return CGRect(origin: origin, size: size)
+    }
 }
 
 /// The all-day rows are hosted in the header, separately from the scrolling grid.
@@ -111,20 +141,28 @@ private struct EventDragLayerView: View {
     var body: some View {
         EventDragRegion(region: \.layer)
             .overlay(alignment: .topLeading) {
-                if let drag = interaction.dragSession, !interaction.isCommittingMove, let frame = drag.frame(in: metrics) {
-                    Group {
-                        if metrics.timeline != nil, !drag.isOverAllDay {
-                            let timelinePlaceholder = interaction.timelineDropDay == nil ? nil : interaction.placeholder
-                            DayEventView(placeholder: timelinePlaceholder ?? drag.placeholder, height: frame.height)
-                                .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
-                        } else {
-                            EventPlaceholderView(placeholder: drag.placeholder)
-                        }
-                    }
-                    .frame(width: frame.width, height: frame.height)
-                    .position(x: frame.midX, y: frame.midY)
+                if let creation = interaction.creationPreview, let placeholder = interaction.placeholder,
+                   let frame = creation.frame(for: placeholder, in: metrics) {
+                    preview(placeholder, frame: frame, isTimeline: metrics.timeline != nil)
+                } else if let drag = interaction.dragSession, !interaction.isCommittingMove, let frame = drag.frame(in: metrics) {
+                    let isTimeline = metrics.timeline != nil && !drag.isOverAllDay
+                    let timelinePlaceholder = isTimeline && interaction.timelineDropDay != nil ? interaction.placeholder : nil
+                    preview(timelinePlaceholder ?? drag.placeholder, frame: frame, isTimeline: isTimeline)
                 }
             }
+    }
+
+    private func preview(_ placeholder: EventPlaceholder, frame: CGRect, isTimeline: Bool) -> some View {
+        Group {
+            if isTimeline {
+                DayEventView(placeholder: placeholder, height: frame.height)
+                    .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+            } else {
+                EventPlaceholderView(placeholder: placeholder)
+            }
+        }
+        .frame(width: frame.width, height: frame.height)
+        .position(x: frame.midX, y: frame.midY)
     }
 }
 #endif

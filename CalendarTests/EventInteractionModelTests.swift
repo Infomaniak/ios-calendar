@@ -69,6 +69,64 @@ struct EventInteractionModelTests {
 
     #if canImport(UIKit)
     @Test
+    func creationPreviewMovesWithinASlotAndReleasesAtTheSnappedTime() throws {
+        let model = EventInteractionModel()
+        let day = calendar.startOfDay(for: .now)
+        let start = day.addingTimeInterval(3600)
+        let metrics = EventDragMetrics(timeline: .init(width: 100, pointsPerHour: 64))
+        model.beginCreation(at: start)
+        model.beginCreationPreview(at: CGPoint(x: 125, y: 200), columnX: 25)
+        let preview = try #require(model.creationPreview)
+        let placeholder = try #require(model.placeholder)
+        #expect(model.gridPlaceholder == nil)
+        #expect(preview.frame(for: placeholder, in: metrics)?.origin == CGPoint(x: 100, y: 200))
+
+        preview.location = CGPoint(x: 139.5, y: 203)
+        model.updateCreation(to: start, calendar: calendar)
+        #expect(preview.frame(for: placeholder, in: metrics)?.origin == CGPoint(x: 114.5, y: 203))
+        #expect(model.placeholder == placeholder)
+
+        let target = start.addingTimeInterval(EventInteractionModel.snapInterval)
+        model.updateCreation(to: target, calendar: calendar)
+        model.endCreation()
+        model.cancelDrag()
+        #expect(model.creationPreview == nil)
+        #expect(model.gridPlaceholder?.start == target)
+        guard case .prefilled(let draft) = model.presentedForm else {
+            Issue.record("Expected a prefilled event form")
+            return
+        }
+        #expect(draft.startDate == target)
+        #expect(draft.endDate == placeholder.end.addingTimeInterval(EventInteractionModel.snapInterval))
+    }
+
+    @Test(arguments: [true, false])
+    func cancellingMonthCreationRemovesTheFloatingPreviewAndDayHighlight(sceneInterrupted: Bool) throws {
+        let model = EventInteractionModel()
+        let day = calendar.startOfDay(for: .now)
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        model.beginCreation(at: day, isAllDay: true)
+        model.beginCreationPreview(at: CGPoint(x: 100, y: 200), columnX: 5)
+        let preview = try #require(model.creationPreview)
+        let metrics = EventDragMetrics(compactSize: CGSize(width: 48, height: 16))
+        preview.location = CGPoint(x: 152, y: 205)
+        model.updateCreation(to: nextDay, calendar: calendar)
+        let placeholder = try #require(model.placeholder)
+        #expect(preview.frame(for: placeholder, in: metrics) == CGRect(x: 128, y: 189, width: 48, height: 16))
+        #expect(placeholder.start == nextDay)
+        #expect(model.gridPlaceholder == nil)
+
+        if sceneInterrupted {
+            model.cancelDrag()
+        } else {
+            model.cancelCreation()
+        }
+        #expect(model.creationPreview == nil)
+        #expect(model.placeholder == nil)
+        #expect(model.presentedForm == nil)
+    }
+
+    @Test
     func dragFollowsTheGrabPointAndSwitchesToTheCardOutsideTheGrid() throws {
         let bounds = CGRect(x: 0, y: 0, width: 400, height: 800)
         let layer = UIView(frame: bounds)

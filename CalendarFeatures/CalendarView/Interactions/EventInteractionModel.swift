@@ -105,6 +105,7 @@ final class EventInteractionModel {
     #if canImport(UIKit)
     @ObservationIgnored let dragSurface = EventDragSurface()
     weak var dragSession: EventDragSession?
+    private(set) var creationPreview: EventCreationPreview?
     #endif
 
     @ObservationIgnored private let moveEvent: EventMover
@@ -134,6 +135,9 @@ final class EventInteractionModel {
 
     var gridPlaceholder: EventPlaceholder? {
         #if canImport(UIKit)
+        if creationPreview != nil, placeholder?.kind == .creation {
+            return nil
+        }
         if dragSession != nil, !isCommittingMove, placeholder?.kind == .move {
             return nil
         }
@@ -159,6 +163,13 @@ final class EventInteractionModel {
 
     // MARK: - Creation
 
+    #if canImport(UIKit)
+    func beginCreationPreview(at location: CGPoint, columnX: CGFloat) {
+        guard placeholder?.kind == .creation else { return }
+        creationPreview = EventCreationPreview(location: location, columnX: columnX)
+    }
+    #endif
+
     func beginCreation(at start: Date, isAllDay: Bool = false) {
         guard !isMoving else {
             return
@@ -183,6 +194,9 @@ final class EventInteractionModel {
             return
         }
 
+        #if canImport(UIKit)
+        creationPreview = nil
+        #endif
         let draft = EventDraft(
             calendarId: getDefaultWritableCalendar()?.id,
             allDay: placeholder.isAllDay,
@@ -194,6 +208,9 @@ final class EventInteractionModel {
 
     func cancelCreation() {
         guard placeholder?.kind == .creation else { return }
+        #if canImport(UIKit)
+        creationPreview = nil
+        #endif
         placeholder = nil
     }
 
@@ -206,6 +223,7 @@ final class EventInteractionModel {
 
         hoverExitTask?.cancel()
         if movingOccurrenceId != event.occurrenceId {
+            cancelCreation()
             moveSession = MoveSession(event: event)
         }
         let timelineDay = area == .timeline ? day : nil
@@ -279,6 +297,11 @@ final class EventInteractionModel {
     func cancelDrag() {
         EventDragTracker.end()
         guard !isCommittingMove else { return }
+        #if canImport(UIKit)
+        if creationPreview != nil {
+            cancelCreation()
+        }
+        #endif
         clearMove()
     }
 

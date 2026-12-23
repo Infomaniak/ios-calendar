@@ -30,8 +30,9 @@ extension View {
     /// Creates an event from an empty area of the calendar, reporting locations in `CreationPage.coordinateSpace`.
     ///
     /// Touch: long press, then move the finger to adjust. Pointer: double-click.
-    func creationGesture(action: @escaping (CreationGesturePhase, CGPoint) -> Void) -> some View {
-        gesture(LongPressCreationGesture(action: action))
+    func creationGesture(interaction: EventInteractionModel,
+                         action: @escaping (CreationGesturePhase, CGPoint) -> Void) -> some View {
+        gesture(LongPressCreationGesture(interaction: interaction, action: action))
             .gesture(PointerDoubleClickGesture { location in
                 action(.began, location)
                 action(.ended, location)
@@ -44,6 +45,7 @@ private struct LongPressCreationGesture: UIGestureRecognizerRepresentable {
     static let minimumPressDuration: TimeInterval = 0.4
     static let allowableMovement: CGFloat = 10
 
+    let interaction: EventInteractionModel
     let action: (CreationGesturePhase, CGPoint) -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
@@ -58,7 +60,16 @@ private struct LongPressCreationGesture: UIGestureRecognizerRepresentable {
         switch recognizer.state {
         case .began:
             action(.began, location)
+            if let layer = interaction.dragSurface.layer {
+                interaction.beginCreationPreview(
+                    at: recognizer.location(in: layer),
+                    columnX: context.converter.location(in: .local).x
+                )
+            }
         case .changed:
+            if let layer = interaction.dragSurface.layer {
+                interaction.creationPreview?.location = recognizer.location(in: layer)
+            }
             action(.changed, location)
         case .ended:
             action(.ended, location)

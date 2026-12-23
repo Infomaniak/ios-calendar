@@ -222,21 +222,10 @@ final class EventDragSession {
 
     func frame(in metrics: EventDragMetrics) -> CGRect? {
         guard let location else { return nil }
-        let size: CGSize
-        if let timeline = metrics.timeline, timeline.width > 0, !isOverAllDay {
-            let duration = event.isAllDay
-                ? UserDefaults.shared.defaultEventDuration.timeInterval
-                : placeholder.end.timeIntervalSince(placeholder.start)
-            let height = TimelineEventLayout.preferredHeight(
-                duration: duration,
-                pointsPerHour: timeline.pointsPerHour
-            )
-            size = CGSize(width: timeline.width, height: height)
-        } else if let compactSize = metrics.compactSize, compactSize.width > 0 {
-            size = compactSize
-        } else {
-            size = sourceSize
-        }
+        let duration = event.isAllDay
+            ? UserDefaults.shared.defaultEventDuration.timeInterval
+            : placeholder.end.timeIntervalSince(placeholder.start)
+        let size = metrics.previewSize(duration: duration, isOverAllDay: isOverAllDay) ?? sourceSize
         let origin = CGPoint(x: location.x - anchor.x * size.width, y: location.y - anchor.y * size.height)
         return CGRect(origin: origin, size: size)
     }
