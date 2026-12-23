@@ -67,6 +67,64 @@ final class FakeEventMover {
 struct EventInteractionModelTests {
     private let calendar = Foundation.Calendar.current
 
+    @Test(arguments: [EventInteractionModel.ResizeEdge.start, .end])
+    func resizeSavesOnlyTheDraggedBoundaryAndShowsItsMinutes(_ edge: EventInteractionModel.ResizeEdge) async {
+        let event = makeSliceSummary(firstDay: edge == .start)
+        let mover = FakeEventMover()
+        let model = EventInteractionModel { change, _, _, _ in
+            try await mover.move(change)
+        }
+        let start = edge == .start ? event.startDate.addingTimeInterval(-900) : event.startDate
+        let end = edge == .end ? event.endDate.addingTimeInterval(900) : event.endDate
+
+        model.beginResize(event, edge: edge)
+        #expect(!model.isDragging)
+        model.updateResize(by: edge == .start ? -1000 : 1000, calendar: calendar)
+        #expect(model.gutterTime(in: calendar) == (edge == .start ? start : end))
+        #expect(model.gridPlaceholder?.start == start)
+        #expect(model.gridPlaceholder?.end == end)
+
+        model.endResize(calendar: calendar)
+        await model.moveTask?.value
+        #expect(mover.changes == [.schedule(EventSchedule(isAllDay: false, startDate: start, endDate: end))])
+        #expect(model.placeholder == nil)
+    }
+
+    @Test
+    func resizeRejectsAllDayEventsAndClippedEdges() {
+        let model = EventInteractionModel()
+        #expect(!model.beginResize(makeAllDaySummary(), edge: .end))
+        #expect(!model.beginResize(makeSliceSummary(), edge: .start))
+        #expect(!model.beginResize(makeSliceSummary(firstDay: true), edge: .end))
+        #expect(model.placeholder == nil)
+    }
+
+    @Test
+    func resizeClampsToMidnightAndClearsWithoutSavingOnCancellation() {
+        let event = makeSliceSummary()
+        let model = EventInteractionModel()
+        model.beginResize(event, edge: .end)
+        model.updateResize(by: 86400, calendar: calendar)
+        #expect(model.placeholder?.end == calendar.dateInterval(of: .day, for: event.displayStartDate)?.end)
+        #expect(model.gutterTime(in: calendar) == nil)
+        model.cancelDrag()
+        #expect(model.placeholder == nil)
+        #expect(model.moveTask == nil)
+    }
+
+    @Test
+    func resizingCannotCrossTheOtherEdgeAndReturningToOriginDoesNotSave() {
+        let event = makeSliceSummary(singleDay: true)
+        let model = EventInteractionModel()
+        model.beginResize(event, edge: .start)
+        model.updateResize(by: 86400, calendar: calendar)
+        #expect(model.placeholder?.start == event.endDate.addingTimeInterval(-900))
+        model.updateResize(by: 0, calendar: calendar)
+        model.endResize(calendar: calendar)
+        #expect(model.moveTask == nil)
+        #expect(model.placeholder == nil)
+    }
+
     #if canImport(UIKit)
     @Test
     func creationPreviewMovesWithinASlotAndReleasesAtTheSnappedTime() throws {
@@ -408,18 +466,21 @@ struct EventInteractionModelTests {
         ))
     }
 
-    private func makeSliceSummary() -> UIEventSummary {
-        let start = LocalDateTime(year: 2027, month: 1, day: 15, hour: 22, minute: 0, second: 0, nanosecond: 0)
+    private func makeSliceSummary(firstDay: Bool = false, singleDay: Bool = false) -> UIEventSummary {
+        let start = LocalDateTime(year: 2027, month: 1, day: singleDay ? 16 : 15, hour: singleDay ? 1 : 22,
+                                  minute: 0, second: 0, nanosecond: 0)
         let end = LocalDateTime(year: 2027, month: 1, day: 16, hour: 3, minute: 0, second: 0, nanosecond: 0)
-        let sliceStart = LocalDateTime(year: 2027, month: 1, day: 16, hour: 0, minute: 0, second: 0, nanosecond: 0)
+        let midnight = LocalDateTime(year: 2027, month: 1, day: 16, hour: 0, minute: 0, second: 0, nanosecond: 0)
+        let sliceStart = firstDay || singleDay ? start : midnight
+        let sliceEnd = firstDay ? midnight : end
         let summary = makeSummary(bounds: EventBoundsFloating(start: start, end: end))
         return UIEventSummary(eventDaySlice: EventDaySlice(
             event: summary,
             startDate: sliceStart.date,
-            endDate: end.date,
+            endDate: firstDay ? start.date : end.date,
             displayStart: sliceStart,
-            displayEnd: end,
-            startPosition: DaySpanPosition(index: 1, count: 2)
+            displayEnd: sliceEnd,
+            startPosition: DaySpanPosition(index: firstDay || singleDay ? 0 : 1, count: singleDay ? 1 : 2)
         ))
     }
 

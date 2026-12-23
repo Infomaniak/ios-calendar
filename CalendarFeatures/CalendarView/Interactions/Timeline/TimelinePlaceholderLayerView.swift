@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import DesignSystem
 import SwiftUI
 
 struct TimelinePlaceholderLayerView: View {
@@ -54,6 +55,17 @@ struct TimelinePlaceholderLayerView: View {
                         pointsPerHour: pointsPerHour
                     )
                 )
+                #if canImport(UIKit)
+                .overlay {
+                    if interaction.resizingEventId != nil {
+                        RoundedRectangle(cornerRadius: IKRadius.medium)
+                            .strokeBorder(placeholder.colors.sourceColor, lineWidth: 2)
+                        EventResizeDotsView(showsStart: start == placeholder.start, showsEnd: end == placeholder.end) { _ in
+                            EventResizeDotView(color: placeholder.colors.sourceColor)
+                        }
+                    }
+                }
+                #endif
                 .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
                 .offset(
                     y: CGFloat(start.timeIntervalSince(day.start) / 3600) * pointsPerHour + TimelineEventLayout.verticalSpacing
