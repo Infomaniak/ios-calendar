@@ -83,6 +83,13 @@ struct MonthContentView: View {
                 }
                 .ignoresSafeArea(.container, edges: .bottom)
             }
+            #if canImport(UIKit)
+            .overlay { EventDragRegion(region: \.grid) }
+            .preference(key: EventDragMetrics.self, value: EventDragMetrics(compactSize: CGSize(
+                width: metrics.columnWidth - 2 * IKPadding.micro,
+                height: metrics.laneHeight
+            )))
+            #endif
             .onGeometryChange(for: CGSize.self) { proxy in
                 CGSize(width: proxy.size.height, height: proxy.safeAreaInsets.bottom)
             } action: { newValue in

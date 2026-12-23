@@ -48,7 +48,7 @@ struct MonthDayCellView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background(isToday ? theme.color.backgroundBrand.opacity(0.1) : .clear)
                 .contentShape(.rect)
-                .creationGesture(action: handleCreationGesture)
+                .creationGesture(interaction: interaction, action: handleCreationGesture)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))

@@ -84,6 +84,7 @@ final class EventInteractionModel {
     private(set) var placeholder: EventPlaceholder?
     private struct MoveSession {
         let event: UIEventSummary
+        var timelineDay: Date?
         var grabOffset: TimeInterval?
         var grabDayOffset: Int?
     }
@@ -101,6 +102,11 @@ final class EventInteractionModel {
     private var writableCalendars = [UICalendar]()
 
     @ObservationIgnored var undoManager: UndoManager?
+    #if canImport(UIKit)
+    @ObservationIgnored let dragSurface = EventDragSurface()
+    weak var dragSession: EventDragSession?
+    private(set) var creationPreview: EventCreationPreview?
+    #endif
 
     @ObservationIgnored private let moveEvent: EventMover
     @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
@@ -115,12 +121,28 @@ final class EventInteractionModel {
         return moveSession?.event.isAllDay == true
     }
 
+    var timelineDropDay: Date? {
+        return isDragging ? moveSession?.timelineDay : nil
+    }
+
     var isMoving: Bool {
         return moveSession != nil
     }
 
     var isDragging: Bool {
         return isMoving && !isCommittingMove
+    }
+
+    var gridPlaceholder: EventPlaceholder? {
+        #if canImport(UIKit)
+        if creationPreview != nil, placeholder?.kind == .creation {
+            return nil
+        }
+        if dragSession != nil, !isCommittingMove, placeholder?.kind == .move {
+            return nil
+        }
+        #endif
+        return placeholder
     }
 
     init(moveEvent: @escaping EventMover = { change, occurrenceId, scope, calendar in
@@ -140,6 +162,13 @@ final class EventInteractionModel {
     }
 
     // MARK: - Creation
+
+    #if canImport(UIKit)
+    func beginCreationPreview(at location: CGPoint, columnX: CGFloat) {
+        guard placeholder?.kind == .creation else { return }
+        creationPreview = EventCreationPreview(location: location, columnX: columnX)
+    }
+    #endif
 
     func beginCreation(at start: Date, isAllDay: Bool = false) {
         guard !isMoving else {
@@ -165,6 +194,9 @@ final class EventInteractionModel {
             return
         }
 
+        #if canImport(UIKit)
+        creationPreview = nil
+        #endif
         let draft = EventDraft(
             calendarId: getDefaultWritableCalendar()?.id,
             allDay: placeholder.isAllDay,
@@ -176,6 +208,9 @@ final class EventInteractionModel {
 
     func cancelCreation() {
         guard placeholder?.kind == .creation else { return }
+        #if canImport(UIKit)
+        creationPreview = nil
+        #endif
         placeholder = nil
     }
 
@@ -188,7 +223,12 @@ final class EventInteractionModel {
 
         hoverExitTask?.cancel()
         if movingOccurrenceId != event.occurrenceId {
+            cancelCreation()
             moveSession = MoveSession(event: event)
+        }
+        let timelineDay = area == .timeline ? day : nil
+        if moveSession?.timelineDay != timelineDay {
+            moveSession?.timelineDay = timelineDay
         }
 
         let movedPlaceholder: EventPlaceholder
@@ -257,6 +297,11 @@ final class EventInteractionModel {
     func cancelDrag() {
         EventDragTracker.end()
         guard !isCommittingMove else { return }
+        #if canImport(UIKit)
+        if creationPreview != nil {
+            cancelCreation()
+        }
+        #endif
         clearMove()
     }
 

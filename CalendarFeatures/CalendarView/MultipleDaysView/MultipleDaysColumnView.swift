@@ -36,16 +36,33 @@ struct MultipleDaysColumnView: View {
         }
     }
 
+    @Environment(\.calendar) private var calendar
+    @Environment(EventInteractionModel.self) private var interaction
+
     let date: Date
     let layout: TimelineEventLayout?
     let pointsPerHour: CGFloat
     let hPadding: CGFloat
+
+    private var isDropTarget: Bool {
+        #if canImport(UIKit)
+        if interaction.creationPreview != nil, let placeholder = interaction.placeholder, !placeholder.isAllDay {
+            return calendar.isDate(placeholder.start, inSameDayAs: date)
+        }
+        #endif
+        return interaction.timelineDropDay == date
+    }
 
     var body: some View {
         TimelineEventsView(layout: layout, pointsPerHour: pointsPerHour, spacing: Constants.eventsSpacing, indent: hPadding)
             .timelineInteractions(date: date, pointsPerHour: pointsPerHour)
             .padding(.horizontal, Constants.eventsSpacing)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if isDropTarget {
+                    EventDropHighlightView()
+                }
+            }
             .overlay(alignment: .trailing) {
                 Separator()
             }

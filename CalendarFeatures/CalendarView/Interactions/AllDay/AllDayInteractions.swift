@@ -17,7 +17,6 @@
  */
 
 import CalendarCoreUI
-import ESDSFoundation
 import SwiftUI
 
 extension View {
@@ -28,7 +27,6 @@ extension View {
 
 private struct AllDayInteractionsModifier: ViewModifier {
     @Environment(\.calendar) private var calendar
-    @Environment(\.esdsTheme) private var theme
 
     @Environment(EventInteractionModel.self) private var interaction
 
@@ -47,15 +45,20 @@ private struct AllDayInteractionsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contentShape(.rect)
+        #if canImport(UIKit)
+            .eventDragMetrics { width in
+                EventDragMetrics(compactSize: CGSize(width: width, height: placeholderHeight))
+            }
+        #endif
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
                     if let placeholder {
-                        theme.color.borderDatavizGrayDim1
-                            .opacity(0.1)
-
-                        EventPlaceholderView(placeholder: placeholder)
-                            .frame(height: placeholderHeight)
-                            .transition(EventPlaceholderView.transition)
+                        EventDropHighlightView()
+                        if interaction.gridPlaceholder != nil {
+                            EventPlaceholderView(placeholder: placeholder)
+                                .frame(height: placeholderHeight)
+                                .transition(EventPlaceholderView.transition)
+                        }
                     }
                 }
                 .animation(EventPlaceholderView.animation, value: placeholder)

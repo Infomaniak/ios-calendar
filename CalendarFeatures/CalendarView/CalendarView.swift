@@ -69,7 +69,7 @@ public struct CalendarView: View {
 
     public var body: some View {
         @Bindable var mainViewState = mainViewState
-        Group {
+        ZStack {
             switch selectedMode {
             case .planning:
                 PlanningView(calendarAccounts: calendarAccounts)

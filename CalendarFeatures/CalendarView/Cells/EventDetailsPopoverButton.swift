@@ -29,7 +29,6 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     @Environment(MainViewState.self) private var mainViewState
-    @Environment(EventInteractionModel.self) private var interaction
 
     @State private var isPresenting = false
     @State private var isSelected = false
@@ -70,51 +69,44 @@ struct EventDetailsPopoverButton<Label: View>: View {
     @ViewBuilder
     private var eventButton: some View {
         #if canImport(UIKit) && !targetEnvironment(macCatalyst)
-        if placement == .month {
-            contextMenuButton
-        } else {
-            selectableEvent
-                .contentShape(.rect)
-                .onTapGesture(perform: present)
-                .accessibilityAddTraits(.isButton)
-                .overlay {
-                    if isSelected {
-                        selectedEvent
-                    }
+        selectableEvent
+            .contentShape(.rect)
+            .onTapGesture(perform: present)
+            .accessibilityAddTraits(.isButton)
+            .overlay {
+                if isSelected {
+                    selectedEvent
                 }
-                .zIndex(isSelected ? 1 : 0)
-                .sensoryFeedback(.selection, trigger: isSelected) { _, selected in selected }
-                .popover(isPresented: $isSharing) {
-                    EventShareView(event: event)
-                }
-                .accessibilityActions {
-                    EventQuickActionsMenu(event: event, onOpen: present)
-                }
-                .onDisappear { isSelected = false }
-        }
+            }
+            .zIndex(isSelected ? 1 : 0)
+            .sensoryFeedback(.selection, trigger: isSelected) { _, selected in selected }
+            .popover(isPresented: $isSharing) {
+                EventShareView(event: event)
+            }
+            .accessibilityActions {
+                EventQuickActionsMenu(event: event, onOpen: present)
+            }
+            .onDisappear { isSelected = false }
         #else
-        contextMenuButton
+        Button(action: present) {
+            if placement == .planning {
+                label
+            } else {
+                label.eventDraggable(event, isSelected: .constant(false))
+            }
+        }
+        .buttonStyle(.plain)
+        .eventContextMenu(event, onOpen: present)
         #endif
-    }
-
-    private var contextMenuButton: some View {
-        Button(action: present) { label }
-            .buttonStyle(.plain)
-            .eventContextMenu(event, onOpen: present)
-            .eventDraggable(event, enabled: placement != .planning)
     }
 
     #if canImport(UIKit)
     @ViewBuilder
     private var selectableEvent: some View {
-        if placement == .timeline {
-            label
-                .opacity(interaction.movingOccurrenceId == event.occurrenceId ? 0.4 : 1)
-                .overlay {
-                    EventDragSource(event: event, isSelected: $isSelected)
-                }
-        } else {
+        if placement == .planning {
             label.gesture(EventSelectionGesture(isSelected: $isSelected))
+        } else {
+            label.eventDraggable(event, isSelected: $isSelected)
         }
     }
 

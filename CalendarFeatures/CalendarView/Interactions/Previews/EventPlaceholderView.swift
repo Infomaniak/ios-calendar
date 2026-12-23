@@ -18,7 +18,18 @@
 
 import CalendarCoreUI
 import DesignSystem
+import ESDSFoundation
 import SwiftUI
+
+struct EventDropHighlightView: View {
+    @Environment(\.esdsTheme) private var theme
+
+    var body: some View {
+        theme.color.borderDatavizGrayDim1
+            .opacity(0.1)
+            .allowsHitTesting(false)
+    }
+}
 
 struct EventPlaceholderView: View {
     static let transition = AnyTransition.opacity.combined(with: .scale(scale: 0.96))

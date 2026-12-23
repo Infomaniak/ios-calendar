@@ -24,13 +24,8 @@ import ESDSSymbols
 import SwiftUI
 
 extension View {
-    @ViewBuilder
-    func eventDraggable(_ event: UIEventSummary, enabled: Bool) -> some View {
-        if enabled {
-            modifier(EventDragSourceModifier(event: event))
-        } else {
-            self
-        }
+    func eventDraggable(_ event: UIEventSummary, isSelected: Binding<Bool>) -> some View {
+        modifier(EventDragSourceModifier(event: event, isSelected: isSelected))
     }
 
     func eventContextMenu(_ event: UIEventSummary, onOpen: @escaping () -> Void) -> some View {
@@ -72,11 +67,12 @@ extension EventDropDelegate {
 import UIKit
 
 /// A system drag delays long-press recognizers until release. Select on lift instead.
-struct EventDragSource: UIViewRepresentable {
+private struct EventDragSource: UIViewRepresentable {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.timeZone) private var timeZone
+    @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
     @Binding var isSelected: Bool
@@ -115,23 +111,34 @@ struct EventDragSource: UIViewRepresentable {
 
     final class Coordinator: NSObject, UIDragInteractionDelegate {
         var source: EventDragSource
+        private var drag: EventDragSession?
 
         init(source: EventDragSource) {
             self.source = source
         }
 
         func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
-            let event = source.event
-            let provider = NSItemProvider()
-            provider.register(EventTransferItem(event: event))
-            let item = UIDragItem(itemProvider: provider)
-            item.previewProvider = { [source] in source.dragPreview() }
-            return [item]
+            guard let view = interaction.view else { return [] }
+            let drag = EventDragSession(
+                event: source.event,
+                size: view.bounds.size,
+                grabPoint: session.location(in: view),
+                card: source.dragPreview()
+            )
+            self.drag = drag
+            // Paging can remove the source cell before the drag ends.
+            session.localContext = self
+            return [drag.item]
         }
 
         func dragInteraction(_ interaction: UIDragInteraction, previewForLifting item: UIDragItem,
                              session: any UIDragSession) -> UITargetedDragPreview? {
-            return nil
+            // UIKit needs a lift preview to show the card later, but the selection draws the lift.
+            guard let view = interaction.view else { return nil }
+            let parameters = UIDragPreviewParameters()
+            parameters.backgroundColor = .clear
+            parameters.shadowPath = UIBezierPath()
+            return UITargetedDragPreview(view: view, parameters: parameters)
         }
 
         func dragInteraction(_ interaction: UIDragInteraction, willAnimateLiftWith animator: any UIDragAnimating,
@@ -141,8 +148,92 @@ struct EventDragSource: UIViewRepresentable {
 
         func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) {
             source.isSelected = false
-            _ = EventDragTracker.begin(source.event)
+            source.interaction.dragSession = drag
+            updatePreview(session)
         }
+
+        func dragInteraction(_ interaction: UIDragInteraction, sessionDidMove session: any UIDragSession) {
+            updatePreview(session)
+        }
+
+        private func updatePreview(_ session: any UIDragSession) {
+            let surface = source.interaction.dragSurface
+            guard let layer = surface.layer, layer.window?.windowScene?.activationState == .foregroundActive else {
+                drag?.leaveCalendar()
+                return
+            }
+            drag?.update(location: session.location(in: layer), in: surface)
+        }
+
+        func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession,
+                             didEndWith operation: UIDropOperation) {
+            guard let drag, session.items.first === drag.item else { return }
+            self.drag = nil
+            guard source.interaction.dragSession === drag else { return }
+            source.interaction.dragSession = nil
+            source.interaction.cancelDrag()
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class EventDragSession {
+    let item: UIDragItem
+    let placeholder: EventPlaceholder
+    private var location: CGPoint?
+    private(set) var isOverAllDay = false
+
+    private let event: UIEventSummary
+    private let sourceSize: CGSize
+    private let anchor: UnitPoint
+    private let card: UIDragPreview?
+
+    init(event: UIEventSummary, size: CGSize, grabPoint: CGPoint, card: UIDragPreview?) {
+        self.event = event
+        self.card = card
+        sourceSize = size
+        anchor = UnitPoint(x: grabPoint.x / max(size.width, 1), y: grabPoint.y / max(size.height, 1))
+        placeholder = EventPlaceholder(
+            moving: event,
+            isAllDay: event.isAllDay,
+            start: event.displayStartDate,
+            end: event.displayEndDate
+        )
+        let provider = NSItemProvider()
+        provider.register(EventTransferItem(event: event))
+        item = UIDragItem(itemProvider: provider)
+        item.previewProvider = { card }
+    }
+
+    func update(location: CGPoint, in surface: EventDragSurface) {
+        guard let region = surface.region(at: location) else {
+            leaveCalendar()
+            return
+        }
+        if self.location == nil {
+            _ = EventDragTracker.begin(event)
+            // A nil provider restores UIKit's default preview. A provider returning nil hides it.
+            item.previewProvider = { nil }
+        }
+        isOverAllDay = region == .allDay
+        self.location = location
+    }
+
+    func frame(in metrics: EventDragMetrics) -> CGRect? {
+        guard let location else { return nil }
+        let duration = event.isAllDay
+            ? UserDefaults.shared.defaultEventDuration.timeInterval
+            : placeholder.end.timeIntervalSince(placeholder.start)
+        let size = metrics.previewSize(duration: duration, isOverAllDay: isOverAllDay) ?? sourceSize
+        let origin = CGPoint(x: location.x - anchor.x * size.width, y: location.y - anchor.y * size.height)
+        return CGRect(origin: origin, size: size)
+    }
+
+    func leaveCalendar() {
+        guard location != nil else { return }
+        location = nil
+        item.previewProvider = { [card] in card }
     }
 }
 
@@ -152,6 +243,7 @@ private struct EventDragSourceModifier: ViewModifier {
     @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
+    @Binding var isSelected: Bool
 
     private var isMovingEvent: Bool {
         return interaction.movingOccurrenceId == event.occurrenceId
@@ -160,10 +252,16 @@ private struct EventDragSourceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(isMovingEvent ? 0.4 : 1)
+        #if canImport(UIKit)
+            .overlay {
+                EventDragSource(event: event, isSelected: $isSelected)
+            }
+        #else
             .draggable(EventDragTracker.begin(event)) {
                 EventPreviewCardView(event: event, style: .drag)
                     .contentShape(.dragPreview, .rect(cornerRadius: IKRadius.medium))
             }
+        #endif
     }
 }
 

@@ -22,6 +22,10 @@ import CalendarCore
 import Foundation
 import MultiplatformCalendar
 import Testing
+#if canImport(UIKit)
+import UIKit
+import UniformTypeIdentifiers
+#endif
 
 @MainActor
 final class FakeEventMover {
@@ -63,6 +67,163 @@ final class FakeEventMover {
 struct EventInteractionModelTests {
     private let calendar = Foundation.Calendar.current
 
+    #if canImport(UIKit)
+    @Test
+    func creationPreviewMovesWithinASlotAndReleasesAtTheSnappedTime() throws {
+        let model = EventInteractionModel()
+        let day = calendar.startOfDay(for: .now)
+        let start = day.addingTimeInterval(3600)
+        let metrics = EventDragMetrics(timeline: .init(width: 100, pointsPerHour: 64))
+        model.beginCreation(at: start)
+        model.beginCreationPreview(at: CGPoint(x: 125, y: 200), columnX: 25)
+        let preview = try #require(model.creationPreview)
+        let placeholder = try #require(model.placeholder)
+        #expect(model.gridPlaceholder == nil)
+        #expect(preview.frame(for: placeholder, in: metrics)?.origin == CGPoint(x: 100, y: 200))
+
+        preview.location = CGPoint(x: 139.5, y: 203)
+        model.updateCreation(to: start, calendar: calendar)
+        #expect(preview.frame(for: placeholder, in: metrics)?.origin == CGPoint(x: 114.5, y: 203))
+        #expect(model.placeholder == placeholder)
+
+        let target = start.addingTimeInterval(EventInteractionModel.snapInterval)
+        model.updateCreation(to: target, calendar: calendar)
+        model.endCreation()
+        model.cancelDrag()
+        #expect(model.creationPreview == nil)
+        #expect(model.gridPlaceholder?.start == target)
+        guard case .prefilled(let draft) = model.presentedForm else {
+            Issue.record("Expected a prefilled event form")
+            return
+        }
+        #expect(draft.startDate == target)
+        #expect(draft.endDate == placeholder.end.addingTimeInterval(EventInteractionModel.snapInterval))
+    }
+
+    @Test(arguments: [true, false])
+    func cancellingMonthCreationRemovesTheFloatingPreviewAndDayHighlight(sceneInterrupted: Bool) throws {
+        let model = EventInteractionModel()
+        let day = calendar.startOfDay(for: .now)
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        model.beginCreation(at: day, isAllDay: true)
+        model.beginCreationPreview(at: CGPoint(x: 100, y: 200), columnX: 5)
+        let preview = try #require(model.creationPreview)
+        let metrics = EventDragMetrics(compactSize: CGSize(width: 48, height: 16))
+        preview.location = CGPoint(x: 152, y: 205)
+        model.updateCreation(to: nextDay, calendar: calendar)
+        let placeholder = try #require(model.placeholder)
+        #expect(preview.frame(for: placeholder, in: metrics) == CGRect(x: 128, y: 189, width: 48, height: 16))
+        #expect(placeholder.start == nextDay)
+        #expect(model.gridPlaceholder == nil)
+
+        if sceneInterrupted {
+            model.cancelDrag()
+        } else {
+            model.cancelCreation()
+        }
+        #expect(model.creationPreview == nil)
+        #expect(model.placeholder == nil)
+        #expect(model.presentedForm == nil)
+    }
+
+    @Test
+    func dragFollowsTheGrabPointAndSwitchesToTheCardOutsideTheGrid() throws {
+        let bounds = CGRect(x: 0, y: 0, width: 400, height: 800)
+        let layer = UIView(frame: bounds)
+        let grid = UIView(frame: CGRect(x: 50, y: 150, width: 350, height: 600))
+        let allDay = UIView(frame: CGRect(x: 50, y: 120, width: 350, height: 30))
+        layer.addSubview(grid)
+        layer.addSubview(allDay)
+        let model = EventInteractionModel()
+        let surface = model.dragSurface
+        surface.layer = layer
+        surface.grid = grid
+        surface.allDay = allDay
+        let event = makeSliceSummary()
+        let card = UIDragPreview(view: UIView(frame: bounds))
+        let size = CGSize(width: 70, height: 95)
+        let drag = EventDragSession(event: event, size: size, grabPoint: CGPoint(x: 15, y: 32), card: card)
+        model.dragSession = drag
+        drag.update(location: CGPoint(x: 100, y: 200), in: surface)
+        defer { EventDragTracker.end() }
+
+        let provider = drag.item.itemProvider
+        #expect(provider.hasItemConformingToTypeIdentifier(UTType.infomaniakCalendarEvent.identifier))
+        #expect(provider.hasItemConformingToTypeIdentifier(UTType.ics.identifier))
+        #expect(provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier))
+
+        let localPreview = try #require(drag.item.previewProvider)
+        #expect(localPreview() == nil)
+        #expect(drag.frame(in: .init()) == CGRect(x: 85, y: 168, width: 70, height: 95))
+        let day = event.displayStartDate
+        #expect(model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+        #expect(model.placeholder != nil)
+        #expect(model.gridPlaceholder == nil)
+
+        drag.update(location: CGPoint(x: 117.5, y: 203), in: surface)
+        #expect(drag.frame(in: .init()) == CGRect(x: 102.5, y: 171, width: 70, height: 95))
+        drag.update(location: CGPoint(x: 100, y: 130), in: surface)
+        let metrics = EventDragMetrics(timeline: .init(width: 100, pointsPerHour: 64), compactSize: CGSize(width: 90, height: 20))
+        #expect(drag.frame(in: metrics)?.size == metrics.compactSize)
+        for point in [CGPoint(x: 100, y: 119), CGPoint(x: 10, y: 300), CGPoint(x: 100, y: 760)] {
+            drag.update(location: point, in: surface)
+            #expect(drag.frame(in: .init()) == nil)
+            #expect(drag.item.previewProvider?() === card)
+        }
+
+        EventDragTracker.end()
+        drag.update(location: CGPoint(x: 390, y: 170), in: surface)
+        let returnedPreview = try #require(drag.item.previewProvider)
+        #expect(returnedPreview() == nil)
+        #expect(EventDragTracker.current == event)
+    }
+
+    @Test
+    func resizingTheDraggedSliceKeepsItsRelativeGrabPointAcrossModes() throws {
+        let layer = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let surface = EventDragSurface()
+        surface.layer = layer
+        surface.grid = layer
+        let drag = EventDragSession(
+            event: makeSliceSummary(),
+            size: CGSize(width: 100, height: 80),
+            grabPoint: CGPoint(x: 25, y: 60),
+            card: nil
+        )
+        drag.update(location: CGPoint(x: 150, y: 250), in: surface)
+        defer { EventDragTracker.end() }
+
+        for width: CGFloat in [320, 104, 44] {
+            let metrics = EventDragMetrics(timeline: .init(width: width, pointsPerHour: 64))
+            let frame = try #require(drag.frame(in: metrics))
+            #expect(frame.size == CGSize(width: width, height: 189))
+            #expect(frame.minX + width / 4 == 150)
+            #expect(frame.minY + frame.height * 0.75 == 250)
+        }
+        let month = EventDragMetrics(compactSize: CGSize(width: 48, height: 16))
+        #expect(drag.frame(in: month) == CGRect(x: 138, y: 238, width: 48, height: 16))
+    }
+    #endif
+
+    @Test
+    func timelineDropDayFollowsTheGrabbedSliceRatherThanTheEventStart() throws {
+        let event = makeSliceSummary()
+        let day = calendar.startOfDay(for: event.displayStartDate)
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        let model = EventInteractionModel()
+        _ = EventDragTracker.begin(event)
+        defer { EventDragTracker.end() }
+
+        #expect(model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+        #expect(model.timelineDropDay == day)
+        #expect(model.hover(day: nextDay, proposedStart: nextDay, area: .timeline, calendar: calendar))
+        #expect(model.timelineDropDay == nextDay)
+        #expect(try #require(model.placeholder).start < nextDay)
+
+        model.cancelDrag()
+        #expect(model.timelineDropDay == nil)
+    }
+
     @Test
     func cancellingADragStopsEdgePagingAndRejectsLateHoverUpdates() {
         let event = makeSliceSummary()
@@ -97,6 +258,7 @@ struct EventInteractionModelTests {
 
         #expect(model.isCommittingMove)
         #expect(!model.isDragging)
+        #expect(model.timelineDropDay == nil)
         #expect(model.placeholder != nil)
         await model.moveTask?.value
         #expect(mover.changes.count == 1)

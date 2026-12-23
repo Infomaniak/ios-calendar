@@ -54,6 +54,11 @@ struct MultipleDaysView: View {
             selectedDate: $mainViewState.selectedDate
         )
         .id(layout)
+        .overlay {
+            #if canImport(UIKit)
+            EventDragRegion(region: \.grid)
+            #endif
+        }
         .edgePagingDropZones(component: layout.pagerComponent, date: $mainViewState.selectedDate)
         .task(id: layout.preloadedInterval(for: mainViewState.selectedDate, calendar: calendar)) {
             guard let interval = layout.preloadedInterval(for: mainViewState.selectedDate, calendar: calendar) else {
