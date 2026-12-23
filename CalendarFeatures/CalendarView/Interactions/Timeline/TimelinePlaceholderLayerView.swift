@@ -31,7 +31,7 @@ struct TimelinePlaceholderLayerView: View {
     }
 
     private var placeholder: EventPlaceholder? {
-        guard let placeholder = interaction.placeholder,
+        guard let placeholder = interaction.gridPlaceholder,
               !placeholder.isAllDay,
               let day,
               placeholder.start < day.end,
@@ -49,8 +49,10 @@ struct TimelinePlaceholderLayerView: View {
 
                 DayEventView(
                     placeholder: placeholder,
-                    visibleDuration: max(end.timeIntervalSince(start), EventInteractionModel.snapInterval),
-                    pointsPerHour: pointsPerHour
+                    height: TimelineEventLayout.preferredHeight(
+                        duration: max(end.timeIntervalSince(start), EventInteractionModel.snapInterval),
+                        pointsPerHour: pointsPerHour
+                    )
                 )
                 .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
                 .offset(

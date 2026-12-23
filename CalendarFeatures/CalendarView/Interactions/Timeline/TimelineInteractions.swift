@@ -48,6 +48,11 @@ private struct TimelineInteractionsModifier: ViewModifier {
                 TimelinePlaceholderLayerView(date: date, pointsPerHour: pointsPerHour)
                     .allowsHitTesting(false)
             }
+        #if canImport(UIKit)
+            .eventDragMetrics { width in
+                EventDragMetrics(timeline: .init(width: width, pointsPerHour: pointsPerHour))
+            }
+        #endif
             .onDrop(
                 of: [.infomaniakCalendarEvent],
                 delegate: TimelineDropDelegate(

@@ -51,6 +51,9 @@ struct MultipleDaysAllDayEventsView: View {
                     }
                 }
                 .frame(height: allDayListMetrics.listHeight(rowCount: visibleRowCount))
+                #if canImport(UIKit)
+                    .overlay { EventDragRegion(region: \.allDay) }
+                #endif
             }
             .padding(.leading, value: .medium)
             .padding(.bottom, IKPadding.micro)

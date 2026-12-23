@@ -55,6 +55,9 @@ struct DaysView: View {
 
         DayPager(selectedDate: $mainViewState.selectedDate)
             .environment(viewModel)
+        #if canImport(UIKit)
+            .overlay { EventDragRegion(region: \.grid) }
+        #endif
             .edgePagingDropZones(component: .day, date: $mainViewState.selectedDate)
             .sensoryFeedback(trigger: mainViewState.selectedDate) { oldValue, newValue in
                 guard !calendar.isDate(oldValue, inSameDayAs: newValue) else { return nil }

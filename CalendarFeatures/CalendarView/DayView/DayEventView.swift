@@ -39,7 +39,7 @@ struct DayEventView: View {
         self.maxVisibleHeight = maxVisibleHeight
     }
 
-    init(placeholder: EventPlaceholder, visibleDuration: TimeInterval, pointsPerHour: CGFloat) {
+    init(placeholder: EventPlaceholder, height: CGFloat) {
         title = placeholder.title.formatted(.eventDisplayTitle.attributed)
         location = placeholder.location
         timeBounds = placeholder.start ..< placeholder.end
@@ -50,7 +50,7 @@ struct DayEventView: View {
             hasAttendees: placeholder.hasAttendees
         )
         cellStyle = EventCellStyle(event: placeholder)
-        height = TimelineEventLayout.preferredHeight(duration: visibleDuration, pointsPerHour: pointsPerHour)
+        self.height = height
         maxVisibleHeight = nil
     }
 

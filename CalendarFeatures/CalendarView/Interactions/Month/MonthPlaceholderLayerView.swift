@@ -17,12 +17,10 @@
  */
 
 import DesignSystem
-import ESDSFoundation
 import SwiftUI
 
 struct MonthPlaceholderLayerView: View {
     @Environment(\.calendar) private var calendar
-    @Environment(\.esdsTheme) private var theme
 
     @Environment(EventInteractionModel.self) private var interaction
 
@@ -34,19 +32,19 @@ struct MonthPlaceholderLayerView: View {
             ForEach(days, id: \.self) { day in
                 ZStack(alignment: .top) {
                     if let placeholder = interaction.placeholder, placeholder.overlaps(day: day, calendar: calendar) {
-                        theme.color.borderDatavizGrayDim1
-                            .opacity(0.1)
-
-                        EventPlaceholderView(placeholder: placeholder)
-                            .background(.background, in: .rect(cornerRadius: IKRadius.small))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: IKRadius.small)
-                                    .strokeBorder(placeholder.colors.sourceColor, lineWidth: 1.5)
-                            }
-                            .frame(height: metrics.laneHeight)
-                            .padding(.top, metrics.totalDayNumberHeight)
-                            .padding(.horizontal, value: .micro)
-                            .transition(EventPlaceholderView.transition)
+                        EventDropHighlightView()
+                        if interaction.gridPlaceholder != nil {
+                            EventPlaceholderView(placeholder: placeholder)
+                                .background(.background, in: .rect(cornerRadius: IKRadius.small))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: IKRadius.small)
+                                        .strokeBorder(placeholder.colors.sourceColor, lineWidth: 1.5)
+                                }
+                                .frame(height: metrics.laneHeight)
+                                .padding(.top, metrics.totalDayNumberHeight)
+                                .padding(.horizontal, value: .micro)
+                                .transition(EventPlaceholderView.transition)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

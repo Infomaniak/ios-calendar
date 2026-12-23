@@ -101,6 +101,11 @@ struct DayHeaderView: View {
                     .scrollDisabled(!isAllDayListScrollable)
                     .scrollIndicators(isAllDayListScrollable ? .automatic : .hidden)
                     .frame(height: allDayListMetrics.listHeight(rowCount: max(eventPairs.count, 1)))
+                    .overlay {
+                        #if canImport(UIKit)
+                        EventDragRegion(region: \.allDay)
+                        #endif
+                    }
                     .allDayInteractions(day: date, placeholderHeight: allDayListMetrics.rowHeight)
                 }
                 .padding(.bottom, IKPadding.micro)

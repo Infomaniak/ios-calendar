@@ -102,6 +102,10 @@ final class EventInteractionModel {
     private var writableCalendars = [UICalendar]()
 
     @ObservationIgnored var undoManager: UndoManager?
+    #if canImport(UIKit)
+    @ObservationIgnored let dragSurface = EventDragSurface()
+    weak var dragSession: EventDragSession?
+    #endif
 
     @ObservationIgnored private let moveEvent: EventMover
     @ObservationIgnored private(set) var moveTask: Task<Void, Never>?
@@ -126,6 +130,15 @@ final class EventInteractionModel {
 
     var isDragging: Bool {
         return isMoving && !isCommittingMove
+    }
+
+    var gridPlaceholder: EventPlaceholder? {
+        #if canImport(UIKit)
+        if dragSession != nil, !isCommittingMove, placeholder?.kind == .move {
+            return nil
+        }
+        #endif
+        return placeholder
     }
 
     init(moveEvent: @escaping EventMover = { change, occurrenceId, scope, calendar in

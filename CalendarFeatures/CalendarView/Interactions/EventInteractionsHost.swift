@@ -41,12 +41,16 @@ private struct EventInteractionsHostModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .eventDragLayer()
             .environment(interaction)
             .task {
                 await interaction.observeWritableCalendars()
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active {
+                    #if canImport(UIKit)
+                    interaction.dragSession?.leaveCalendar()
+                    #endif
                     interaction.cancelDrag()
                 }
             }
