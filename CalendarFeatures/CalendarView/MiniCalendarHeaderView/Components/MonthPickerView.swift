@@ -32,36 +32,41 @@ struct MonthPickerView: View {
     var body: some View {
         VStack(spacing: IKPadding.small) {
             if let months {
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: 0) {
-                        ForEach(months) { month in
-                            MonthPickerCell(selectedDate: $selectedDate, month: month)
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 0) {
+                            ForEach(months) { month in
+                                MonthPickerCell(selectedDate: $selectedDate, month: month)
+                            }
+                        }
+                        .scrollTargetLayout()
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollPosition($scrollPosition, anchor: .center)
+                    .onScrollPhaseChange { previousPhase, phase in
+                        guard previousPhase.isScrolling, phase == .idle else { return }
+                        recenterMonthsIfNeeded()
+                    }
+                    .contentMargins(.vertical, IKPadding.medium, for: .scrollContent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onAppear {
+                        proxy.scrollTo(0, anchor: .leading)
+                    }
+                    .onChange(of: calendar.monthStart(for: selectedDate)) { _, newValue in
+                        if let index = months.index(for: newValue) {
+                            withAnimation {
+                                scrollPosition.scrollTo(id: index)
+                            }
+                        } else {
+                            resetMonths(around: newValue)
                         }
                     }
-                    .scrollTargetLayout()
+                    .id(months.origin)
                 }
-                .scrollIndicators(.hidden)
-                .scrollPosition($scrollPosition, anchor: .center)
-                .onScrollPhaseChange { previousPhase, phase in
-                    guard previousPhase.isScrolling, phase == .idle else { return }
-                    recenterMonthsIfNeeded()
-                }
-                .contentMargins(.vertical, IKPadding.medium, for: .scrollContent)
-                .fixedSize(horizontal: false, vertical: true)
-                .id(months.origin)
             }
         }
         .onChange(of: calendar, initial: true) { _, _ in
             resetMonths(around: calendar.monthStart(for: selectedDate))
-        }
-        .onChange(of: calendar.monthStart(for: selectedDate)) { _, newValue in
-            if let index = months?.index(for: newValue) {
-                withAnimation {
-                    scrollPosition.scrollTo(id: index)
-                }
-            } else {
-                resetMonths(around: newValue)
-            }
         }
     }
 
