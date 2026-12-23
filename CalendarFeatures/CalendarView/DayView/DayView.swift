@@ -88,7 +88,7 @@ struct DayContentView: View {
     @ViewBuilder
     private func timelineIndicator(date: Date, calendar: Calendar, geometry: TimelineGeometry) -> some View {
         if calendar.isDate(self.date, inSameDayAs: date) {
-            let hideTime = overlapsStartMinutes(date: date, geometry: geometry)
+            let hideTime = overlapsGutterTime(date: date, geometry: geometry)
             TimelineIndicatorView(date: hideTime ? nil : date)
                 .padding(.leading, hideTime ? TimelineBackgroundView.Constants.leadingInset : 0)
                 .padding(.leading, value: .medium)
@@ -99,10 +99,10 @@ struct DayContentView: View {
         }
     }
 
-    private func overlapsStartMinutes(date: Date, geometry: TimelineGeometry) -> Bool {
-        guard let placeholder = interaction.placeholder, placeholder.showsStartMinutes(in: calendar) else { return false }
+    private func overlapsGutterTime(date: Date, geometry: TimelineGeometry) -> Bool {
+        guard let time = interaction.gutterTime(in: calendar) else { return false }
 
-        let distance = abs(placeholder.start.timeIntervalSince(date)) / 3600 * geometry.pointsPerHour
+        let distance = abs(time.timeIntervalSince(date)) / 3600 * geometry.pointsPerHour
         return distance < TimelineBackgroundView.Constants.labelFontSize * 2
     }
 

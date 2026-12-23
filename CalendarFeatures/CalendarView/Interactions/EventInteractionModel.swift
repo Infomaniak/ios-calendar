@@ -79,11 +79,17 @@ final class EventInteractionModel {
 
     static let snapInterval: TimeInterval = 15 * 60
 
+    enum ResizeEdge {
+        case start
+        case end
+    }
+
     private static let hoverExitDelay = Duration.milliseconds(120)
 
     private(set) var placeholder: EventPlaceholder?
     private struct MoveSession {
         let event: UIEventSummary
+        var resizeEdge: ResizeEdge?
         var timelineDay: Date?
         var grabOffset: TimeInterval?
         var grabDayOffset: Int?
@@ -130,7 +136,16 @@ final class EventInteractionModel {
     }
 
     var isDragging: Bool {
-        return isMoving && !isCommittingMove
+        return isMoving && moveSession?.resizeEdge == nil && !isCommittingMove
+    }
+
+    var resizingEventId: String? {
+        guard moveSession?.resizeEdge != nil, !isCommittingMove else { return nil }
+        return moveSession?.event.id
+    }
+
+    var activeTime: Date? {
+        return moveSession?.resizeEdge == .end ? placeholder?.end : placeholder?.start
     }
 
     var gridPlaceholder: EventPlaceholder? {
@@ -212,6 +227,56 @@ final class EventInteractionModel {
         creationPreview = nil
         #endif
         placeholder = nil
+    }
+
+    // MARK: - Resize
+
+    @discardableResult
+    func beginResize(_ event: UIEventSummary, edge: ResizeEdge) -> Bool {
+        guard event.canEdit, !event.isAllDay, !isMoving, placeholder == nil else { return false }
+        guard edge == .start ? event.displayStartDate == event.startDate : event.displayEndDate == event.endDate else {
+            return false
+        }
+        hoverExitTask?.cancel()
+        moveSession = MoveSession(event: event, resizeEdge: edge)
+        placeholder = EventPlaceholder(moving: event, isAllDay: false, start: event.startDate, end: event.endDate)
+        return true
+    }
+
+    func updateResize(by delta: TimeInterval, calendar: Foundation.Calendar) {
+        guard let session = moveSession, let edge = session.resizeEdge, !isCommittingMove,
+              let day = calendar.dateInterval(of: .day, for: session.event.displayStartDate),
+              var placeholder else { return }
+
+        let event = session.event
+        let original = edge == .start ? event.startDate : event.endDate
+        let elapsed = original.timeIntervalSince(day.start) + delta
+        // A tap or a return to the grab point must preserve off-grid times.
+        let snapped = abs(delta) < Self.snapInterval / 2
+            ? original
+            : day.start.addingTimeInterval((elapsed / Self.snapInterval).rounded() * Self.snapInterval)
+        switch edge {
+        case .start:
+            let latest = min(day.end, event.endDate).addingTimeInterval(-Self.snapInterval)
+            placeholder.start = min(max(snapped, day.start), max(latest, event.startDate))
+        case .end:
+            let earliest = max(day.start, event.startDate).addingTimeInterval(Self.snapInterval)
+            placeholder.end = max(min(snapped, day.end), min(earliest, event.endDate))
+        }
+        if self.placeholder != placeholder {
+            self.placeholder = placeholder
+        }
+    }
+
+    func endResize(calendar: Foundation.Calendar) {
+        guard let session = moveSession, session.resizeEdge != nil, !isCommittingMove, let placeholder else { return }
+        let event = session.event
+        guard placeholder.start != event.startDate || placeholder.end != event.endDate else {
+            clearMove()
+            return
+        }
+        let schedule = EventSchedule(isAllDay: false, startDate: placeholder.start, endDate: placeholder.end)
+        finishMove(event: event, change: .schedule(schedule), calendar: calendar)
     }
 
     // MARK: - Move
@@ -316,6 +381,10 @@ final class EventInteractionModel {
             return
         }
 
+        finishMove(event: event, change: change, calendar: calendar)
+    }
+
+    private func finishMove(event: UIEventSummary, change: EventMoveChange, calendar: Foundation.Calendar) {
         hoverExitTask?.cancel()
         isCommittingMove = true
         if event.isRecurring {

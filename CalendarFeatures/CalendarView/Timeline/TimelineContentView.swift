@@ -90,7 +90,7 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                 )
                 .ignoresSafeArea(.container, edges: extendsHourDividersIntoSafeArea ? .trailing : [])
                 .overlay(alignment: .topLeading) {
-                    TimelineStartMinutesView(geometry: geometry)
+                    TimelineMinutesView(geometry: geometry)
                 }
 
                 eventContent(geometry)
@@ -162,13 +162,15 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
     }
 }
 
-extension EventPlaceholder {
-    func showsStartMinutes(in calendar: Calendar) -> Bool {
-        !isAllDay && calendar.component(.minute, from: start) != 0
+extension EventInteractionModel {
+    func gutterTime(in calendar: Calendar) -> Date? {
+        guard placeholder?.isAllDay == false, let activeTime,
+              calendar.component(.minute, from: activeTime) != 0 else { return nil }
+        return activeTime
     }
 }
 
-private struct TimelineStartMinutesView: View {
+private struct TimelineMinutesView: View {
     private typealias Constants = TimelineBackgroundView.Constants
 
     @Environment(\.calendar) private var calendar
@@ -177,12 +179,12 @@ private struct TimelineStartMinutesView: View {
     let geometry: TimelineGeometry
 
     var body: some View {
-        if let placeholder = interaction.placeholder, placeholder.showsStartMinutes(in: calendar) {
-            Text(verbatim: ":\(placeholder.start.formatted(.dateTime.minute(.twoDigits)))")
+        if let time = interaction.gutterTime(in: calendar), let placeholder = interaction.placeholder {
+            Text(verbatim: ":\(time.formatted(.dateTime.minute(.twoDigits)))")
                 .font(Constants.labelFont)
                 .foregroundStyle(placeholder.colors.sourceColor)
                 .frame(width: Constants.leadingInset - Constants.labelSpacing, height: Constants.verticalInset * 2)
-                .offset(y: geometry.yPosition(for: placeholder.start, calendar: calendar) - Constants.verticalInset)
+                .offset(y: geometry.yPosition(for: time, calendar: calendar) - Constants.verticalInset)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }

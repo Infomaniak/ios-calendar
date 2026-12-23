@@ -125,7 +125,7 @@ private struct EventInteractionsHostModifier: ViewModifier {
             } message: { alert in
                 Text(alert.message)
             }
-            .sensoryFeedback(.selection, trigger: interaction.placeholder?.start) { oldValue, newValue in
+            .sensoryFeedback(.selection, trigger: interaction.activeTime) { oldValue, newValue in
                 oldValue != nil && newValue != nil
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: interaction.placeholder == nil) { _, isHidden in
