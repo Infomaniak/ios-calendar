@@ -71,8 +71,8 @@ struct DefaultAlarmsSettingsView: View {
 
 struct AccountDefaultAlarmsView: View {
     @State private var eventAlarms: [DefaultAlarm]?
-    @State private var allDayEventAlarms = [EventAlarmDraft]()
-    @State private var saveEventAlarmsTask: Task<Void, Never>?
+    @State private var allDayEventAlarms: [DefaultAlarm]?
+    @State private var saveAlarmsTask: Task<Void, Never>?
     @State private var saveError: CalendarError?
 
     let account: CalendarAccount
@@ -86,55 +86,66 @@ struct AccountDefaultAlarmsView: View {
                 }
             }
 
-            if let eventAlarms {
+            if let eventAlarms, let allDayEventAlarms {
                 Section {
-                    EditableAlarmsView(alarms: Binding(get: { eventAlarms }, set: saveEventAlarms), isAllDay: false)
+                    EditableAlarmsView(
+                        alarms: Binding(get: { eventAlarms }, set: { saveAlarms($0, isAllDay: false) }),
+                        isAllDay: false
+                    )
                 } header: {
                     Text(CalendarResourcesStrings.generalSettingsEventLabel)
                 }
 
                 Section {
-                    EditableAlarmsView(alarms: Binding(get: { allDayEventAlarms }, set: saveAllDayEventAlarms), isAllDay: true)
+                    EditableAlarmsView(
+                        alarms: Binding(get: { allDayEventAlarms }, set: { saveAlarms($0, isAllDay: true) }),
+                        isAllDay: true
+                    )
                 } header: {
                     Text(CalendarResourcesStrings.generalSettingsAllDayEventLabel)
                 }
             }
         }
         .task {
-            allDayEventAlarms = DefaultAlarmsStore().allDayEventAlarms(accountId: account.id)
-            await observeEventAlarms()
+            await observeAlarms(isAllDay: false)
+        }
+        .task {
+            await observeAlarms(isAllDay: true)
         }
         .alert(error: $saveError) {}
         .navigationTitle(CalendarResourcesStrings.generalSettingsDefaultRemindersLabel)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func observeEventAlarms() async {
-        for await serverAlarms in DefaultAlarmsStore().observeEventAlarms(accountId: account.id) {
-            eventAlarms = serverAlarms
+    private func observeAlarms(isAllDay: Bool) async {
+        for await alarms in DefaultAlarmsStore().observeAlarms(accountId: account.id, isAllDay: isAllDay) {
+            setAlarms(alarms, isAllDay: isAllDay)
         }
     }
 
-    private func saveEventAlarms(_ newAlarms: [DefaultAlarm]) {
-        let previousAlarms = eventAlarms
-        eventAlarms = newAlarms
+    private func saveAlarms(_ newAlarms: [DefaultAlarm], isAllDay: Bool) {
+        let previousAlarms = isAllDay ? allDayEventAlarms : eventAlarms
+        setAlarms(newAlarms, isAllDay: isAllDay)
 
-        saveEventAlarmsTask = Task { [previousTask = saveEventAlarmsTask] in
+        saveAlarmsTask = Task { [previousTask = saveAlarmsTask] in
             await previousTask?.value
             do {
-                try await DefaultAlarmsStore().setEventAlarms(newAlarms, accountId: account.id)
+                try await DefaultAlarmsStore().setAlarms(newAlarms, accountId: account.id, isAllDay: isAllDay)
             } catch {
                 Logger.general.error("Failed to save default reminders: \(error.localizedDescription)")
-                if eventAlarms == newAlarms {
-                    eventAlarms = previousAlarms
+                if (isAllDay ? allDayEventAlarms : eventAlarms) == newAlarms {
+                    setAlarms(previousAlarms, isAllDay: isAllDay)
                 }
                 saveError = (error as? CalendarError) ?? .unknown
             }
         }
     }
 
-    private func saveAllDayEventAlarms(_ newAlarms: [EventAlarmDraft]) {
-        allDayEventAlarms = newAlarms
-        DefaultAlarmsStore().setAllDayEventAlarms(newAlarms, accountId: account.id)
+    private func setAlarms(_ alarms: [DefaultAlarm]?, isAllDay: Bool) {
+        if isAllDay {
+            allDayEventAlarms = alarms
+        } else {
+            eventAlarms = alarms
+        }
     }
 }

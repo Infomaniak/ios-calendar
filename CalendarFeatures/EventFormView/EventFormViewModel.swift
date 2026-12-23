@@ -161,12 +161,17 @@ final class EventFormViewModel {
         guard let calendar = selectedCalendar, calendar.accountId != defaultAlarmsAccountId else { return }
 
         let defaultAlarmsStore = DefaultAlarmsStore()
-        let eventAlarms = await defaultAlarmsStore.eventAlarms(calendarId: calendar.id)
-        let allDayEventAlarms = defaultAlarmsStore.allDayEventAlarms(accountId: calendar.accountId)
+        async let eventAlarms = defaultAlarmsStore.alarms(calendarId: calendar.id, isAllDay: false)
+        async let allDayEventAlarms = defaultAlarmsStore.alarms(calendarId: calendar.id, isAllDay: true)
+        let (loadedEventAlarms, loadedAllDayEventAlarms) = await (eventAlarms, allDayEventAlarms)
 
         guard !Task.isCancelled, selectedCalendar?.accountId == calendar.accountId else { return }
 
-        applyDefaultAlarms(eventAlarms: eventAlarms, allDayEventAlarms: allDayEventAlarms, accountId: calendar.accountId)
+        applyDefaultAlarms(
+            eventAlarms: loadedEventAlarms,
+            allDayEventAlarms: loadedAllDayEventAlarms,
+            accountId: calendar.accountId
+        )
     }
 
     func applyDefaultAlarms(
