@@ -35,6 +35,8 @@ struct TimelineBackgroundView: View {
         static let labelFontSize = UIFont.scaledFontSize(.caption2, size: 11)
         static let labelSpacing: CGFloat = IKPadding.small
 
+        static let weekSpacing: CGFloat = IKPadding.small + IKPadding.mini
+
         static let dateFormater: Date.FormatStyle = .dateTime.hour().minute()
 
         static let indexHeight: CGFloat = 0.5

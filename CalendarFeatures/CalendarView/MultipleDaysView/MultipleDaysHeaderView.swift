@@ -41,7 +41,7 @@ struct MultipleDaysHeaderView: View {
                     Text(CalendarResourcesStrings.weekHeaderWeekNumber(calendar.component(.weekOfYear, from: date)))
                         .font(.caption2)
                         .foregroundStyle(theme.color.contentTertiary)
-                        .padding(.trailing, value: .small)
+                        .padding(.trailing, TimelineBackgroundView.Constants.weekSpacing)
                 }
             }
             .frame(width: TimelineBackgroundView.Constants.leadingInset, alignment: .trailing)
