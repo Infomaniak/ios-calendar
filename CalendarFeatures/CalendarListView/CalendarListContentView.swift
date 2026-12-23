@@ -141,6 +141,7 @@ struct CalendarListContentView: View {
             @InjectService var calendarSDK: CalendarCoreGraph
             do {
                 try await calendarSDK.calendarManager.updateCalendarVisibility(calendarId: calendar.id, visible: newValue)
+                Matomo.CalendarList.toggleVisibility.track()
                 WidgetCenter.shared.reloadAllTimelines()
             } catch {
                 visibilityOverrides[calendar.id] = previousValue

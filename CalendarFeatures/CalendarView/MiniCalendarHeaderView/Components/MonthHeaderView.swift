@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import DesignSystem
 import ESDSFoundation
 import SwiftUI
@@ -55,6 +56,7 @@ struct MonthHeaderView: View {
 
     private func cell(for date: Date) -> some View {
         Button {
+            Matomo.CalendarNavigation.selectDate.track()
             selectedDate = calendar.startOfDay(for: date)
         } label: {
             DayCellView(

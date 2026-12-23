@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarResources
 import InfomaniakDI
@@ -61,6 +62,7 @@ struct CalendarNotificationSettingsView: View {
             @InjectService var calendarSDK: CalendarCoreGraph
             do {
                 try await calendarSDK.settingsManager.setCalendarNotificationsEnabled(calendarId: calendar.id, enabled: newValue)
+                Matomo.Settings.changeNotifications.track()
                 rescheduleEventAlarmNotifications()
             } catch {
                 isEnabled = previousValue

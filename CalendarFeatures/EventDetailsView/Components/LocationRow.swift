@@ -37,6 +37,7 @@ public struct LocationRow: View {
 
     private func openInMaps() {
         guard let url = AppleMapsHelper().addressURL(address) else { return }
+        Matomo.EventDetails.openLocation.track()
         openURL(url)
     }
 

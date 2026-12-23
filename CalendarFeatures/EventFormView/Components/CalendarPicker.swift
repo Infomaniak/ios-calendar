@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import CalendarCoreUI
 import CalendarResources
 import SwiftUI
@@ -61,6 +62,7 @@ struct CalendarPicker: View {
         ForEach(calendars) { calendar in
             Button {
                 calendarId = calendar.id
+                Matomo.CalendarList.select.track()
             } label: {
                 ColorDotLabel(calendar: calendar)
             }

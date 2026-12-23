@@ -96,7 +96,7 @@ public struct EditableAttendeesList: View {
                     }
                     .disabled(isAttendeeLimitReached && addedState == .notAdded)
                 }
-                .onDelete { attendees.remove(atOffsets: $0) }
+                .onDelete(perform: removeAttendees)
                 .deleteDisabled(!isWritable || isShowingSearchResults)
 
                 if isShowingSearchResults && !trimmedSearch.isEmpty {
@@ -146,6 +146,7 @@ public struct EditableAttendeesList: View {
         }
 
         do {
+            Matomo.AttendeePicker.search.track()
             @InjectService var calendarSDK: CalendarCoreGraph
             let results = try await calendarSDK.contactsManager.search(query: query)
             guard !Task.isCancelled else { return }
@@ -229,12 +230,21 @@ public struct EditableAttendeesList: View {
             searchedAttendees = nil
             isSearching = false
         }
+        Matomo.AttendeePicker.select.track()
 
         if newAttendee.contact == nil {
             Task { await fillMissingContact(email: newAttendee.email, name: newAttendee.displayName) }
         }
         if isCurrentUserAddedAsOrganizer, let newOrganizer {
             Task { await fillMissingContact(email: newOrganizer.email, name: newOrganizer.displayName) }
+        }
+    }
+
+    private func removeAttendees(at offsets: IndexSet) {
+        guard !offsets.isEmpty else { return }
+        attendees.remove(atOffsets: offsets)
+        for _ in offsets {
+            Matomo.AttendeePicker.remove.track()
         }
     }
 

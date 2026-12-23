@@ -16,6 +16,7 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import CalendarCore
 import DesignSystem
 import ESDSFoundation
 import SwiftUI
@@ -39,6 +40,7 @@ struct MiniCalendarWeekHeaderView: View {
                     ZStack {
                         if let dayDate = calendar.date(byAdding: .day, value: column, to: referenceDate) {
                             Button {
+                                Matomo.CalendarNavigation.selectDate.track()
                                 selectedDate = calendar.startOfDay(for: dayDate)
                             } label: {
                                 DayCellView(

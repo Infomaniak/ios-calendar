@@ -73,6 +73,9 @@ public struct EventFormView: View {
 
     @State private var expandedDatePickerId: EventFormViewModel.DatePickerId?
     @State private var isSaving = false
+    @State private var didSave = false
+    @State private var didTrackOpen = false
+    @State private var didTrackCancel = false
     @State private var saveErrorMessage: CalendarError?
 
     @State private var isShowingAttendeesList = false
@@ -103,8 +106,8 @@ public struct EventFormView: View {
         )
     }
 
-    public init(editionMode: EditionMode) {
-        _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode))
+    public init(editionMode: EditionMode, trackingOrigin: CalendarViewMode? = nil) {
+        _viewModel = State(wrappedValue: EventFormViewModel(editionMode: editionMode, trackingOrigin: trackingOrigin))
     }
 
     public var body: some View {
@@ -264,6 +267,7 @@ public struct EventFormView: View {
         }
         .disabled(isSaving)
         .onAppear {
+            trackFormAction(.open)
             focusTitleIfNecessary()
         }
         .task {
@@ -350,6 +354,7 @@ public struct EventFormView: View {
         if viewModel.isEdited {
             isShowingDiscardConfirmation = true
         } else {
+            trackFormAction(.cancel)
             dismiss()
         }
     }
@@ -375,13 +380,26 @@ public struct EventFormView: View {
         Task {
             do {
                 try await viewModel.saveEvent(action: action)
-
+                didSave = true
                 dismiss()
             } catch {
                 saveErrorMessage = (error as? CalendarError) ?? CalendarError.unknown
             }
             isSaving = false
         }
+    }
+
+    private func trackFormAction(_ action: Matomo.FormAction) {
+        switch action {
+        case .open:
+            guard !didTrackOpen else { return }
+            didTrackOpen = true
+        case .cancel:
+            guard !didTrackCancel else { return }
+            didTrackCancel = true
+        }
+
+        Matomo.EventForm(isCreation: viewModel.editionMode.isCreation, action: action).track()
     }
 
     private func focusTitleIfNecessary() {
