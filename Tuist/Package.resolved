@@ -1,5 +1,5 @@
 {
-  "originHash" : "501a5fb21f3204c9687c149c917fa53ce0664ad2ec48d700c72d0d804ac41468",
+  "originHash" : "4873980b401428dd671116a755fa8846289ff6059be58af654f82075f1d8f673",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/multiplatform-calendar",
       "state" : {
-        "revision" : "82ac6cb5b4dbdba03da538bfe008510e9d4e9008",
-        "version" : "6.0.0"
+        "branch" : "spm-ios-snapshot-7.0.0-all-day-default-reminders-202612221008-51028163990-1",
+        "revision" : "e71fa2e78c815f13c21cadf28c88fd8b214417e8"
       }
     },
     {
