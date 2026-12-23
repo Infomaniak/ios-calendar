@@ -24,8 +24,13 @@ import ESDSSymbols
 import SwiftUI
 
 extension View {
-    func eventDraggable(_ event: UIEventSummary) -> some View {
-        modifier(EventDragSourceModifier(event: event))
+    @ViewBuilder
+    func eventDraggable(_ event: UIEventSummary, enabled: Bool) -> some View {
+        if enabled {
+            modifier(EventDragSourceModifier(event: event))
+        } else {
+            self
+        }
     }
 
     func eventContextMenu(_ event: UIEventSummary, onOpen: @escaping () -> Void) -> some View {

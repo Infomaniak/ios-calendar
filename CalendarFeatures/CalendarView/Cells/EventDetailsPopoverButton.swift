@@ -18,15 +18,25 @@
 
 import CalendarCoreUI
 import CalendarEventDetailsView
+import DesignSystem
 import SwiftUI
 
 struct EventDetailsPopoverButton<Label: View>: View {
+    enum Placement {
+        case planning
+        case timeline
+        case month
+    }
+
     @Environment(MainViewState.self) private var mainViewState
+    @Environment(EventInteractionModel.self) private var interaction
 
     @State private var isPresenting = false
+    @State private var isSelected = false
+    @State private var isSharing = false
 
     let event: UIEventSummary
-    var hasContextMenu = false
+    let placement: Placement
     @ViewBuilder let label: Label
 
     private var presentedEvent: Binding<UIEventSummary?> {
@@ -45,29 +55,91 @@ struct EventDetailsPopoverButton<Label: View>: View {
     }
 
     var body: some View {
-        if hasContextMenu {
-            popoverButton
-                .eventContextMenu(event, onOpen: present)
+        eventButton
+            .popover(item: presentedEvent) { event in
+                OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
+                    .selfSizingPopover(idealWidth: 400)
+            }
+            .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
+                if newId != event.id {
+                    isPresenting = false
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var eventButton: some View {
+        #if canImport(UIKit) && !targetEnvironment(macCatalyst)
+        if placement == .month {
+            contextMenuButton
         } else {
-            popoverButton
+            selectableEvent
+                .contentShape(.rect)
+                .onTapGesture(perform: present)
+                .accessibilityAddTraits(.isButton)
+                .overlay {
+                    if isSelected {
+                        selectedEvent
+                    }
+                }
+                .zIndex(isSelected ? 1 : 0)
+                .sensoryFeedback(.selection, trigger: isSelected) { _, selected in selected }
+                .popover(isPresented: $isSharing) {
+                    EventShareView(event: event)
+                }
+                .accessibilityActions {
+                    EventQuickActionsMenu(event: event, onOpen: present)
+                }
+                .onDisappear { isSelected = false }
+        }
+        #else
+        contextMenuButton
+        #endif
+    }
+
+    private var contextMenuButton: some View {
+        Button(action: present) { label }
+            .buttonStyle(.plain)
+            .eventContextMenu(event, onOpen: present)
+            .eventDraggable(event, enabled: placement != .planning)
+    }
+
+    #if canImport(UIKit)
+    @ViewBuilder
+    private var selectableEvent: some View {
+        if placement == .timeline {
+            label
+                .opacity(interaction.movingOccurrenceId == event.occurrenceId ? 0.4 : 1)
+                .overlay {
+                    EventDragSource(event: event, isSelected: $isSelected)
+                }
+        } else {
+            label.gesture(EventSelectionGesture(isSelected: $isSelected))
         }
     }
 
-    private var popoverButton: some View {
-        Button(action: present) {
-            label
-        }
-        .buttonStyle(.plain)
-        .popover(item: presentedEvent) { event in
-            OpenEventDetailsIntentView(occurrenceId: event.occurrenceId)
-                .selfSizingPopover(idealWidth: 400)
-        }
-        .onChange(of: mainViewState.presentedEvent?.id) { _, newId in
-            if newId != event.id {
-                isPresenting = false
+    private var selectedEvent: some View {
+        label
+            .overlay {
+                RoundedRectangle(cornerRadius: IKRadius.medium)
+                    .strokeBorder(event.colors.sourceColor, lineWidth: 2)
             }
-        }
+            .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+            .background {
+                EventEditMenu(event: event, isSelected: $isSelected, onOpen: present) {
+                    isSharing = true
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { oldFrame, newFrame in
+                if oldFrame != newFrame {
+                    isSelected = false
+                }
+            }
     }
+
+    #endif
 
     private func present() {
         isPresenting = true
