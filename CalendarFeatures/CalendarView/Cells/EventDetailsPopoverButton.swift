@@ -22,13 +22,15 @@ import DesignSystem
 import SwiftUI
 
 struct EventDetailsPopoverButton<Label: View>: View {
-    enum Placement {
+    enum Placement: Equatable {
         case planning
-        case timeline
+        case timeline(pointsPerHour: CGFloat)
+        case allDay
         case month
     }
 
     @Environment(MainViewState.self) private var mainViewState
+    @Environment(EventInteractionModel.self) private var interaction
 
     @State private var isPresenting = false
     @State private var isSelected = false
@@ -76,6 +78,10 @@ struct EventDetailsPopoverButton<Label: View>: View {
             .overlay {
                 if isSelected {
                     selectedEvent
+                }
+                if case .timeline(let pointsPerHour) = placement, event.canEdit, !event.isAllDay,
+                   isSelected || interaction.resizingEventId == event.id {
+                    EventResizeHandlesView(event: event, pointsPerHour: pointsPerHour, isSelected: $isSelected)
                 }
             }
             .zIndex(isSelected ? 1 : 0)

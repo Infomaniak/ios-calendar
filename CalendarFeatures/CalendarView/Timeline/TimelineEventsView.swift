@@ -31,7 +31,7 @@ struct TimelineEventsView: View {
     var body: some View {
         TimelineCardsLayout(placements: placements, pointsPerHour: pointsPerHour, spacing: spacing, indent: indent) {
             ForEach(placements) { placement in
-                EventDetailsPopoverButton(event: placement.event, placement: .timeline) {
+                EventDetailsPopoverButton(event: placement.event, placement: .timeline(pointsPerHour: pointsPerHour)) {
                     DayEventView(event: placement.event, maxVisibleHeight: placement.visibleHeight(pointsPerHour: pointsPerHour))
                 }
             }

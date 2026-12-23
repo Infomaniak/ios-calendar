@@ -23,7 +23,7 @@ struct AllDayEventButton: View {
     let event: UIEventSummary
 
     var body: some View {
-        EventDetailsPopoverButton(event: event, placement: .timeline) {
+        EventDetailsPopoverButton(event: event, placement: .allDay) {
             Text(event.displayTitle)
                 .font(.caption.bold())
                 .lineLimit(1)
