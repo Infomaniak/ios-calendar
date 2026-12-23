@@ -36,6 +36,8 @@ struct MultipleDaysColumnView: View {
         }
     }
 
+    @Environment(EventInteractionModel.self) private var interaction
+
     let date: Date
     let layout: TimelineEventLayout?
     let pointsPerHour: CGFloat
@@ -46,6 +48,11 @@ struct MultipleDaysColumnView: View {
             .timelineInteractions(date: date, pointsPerHour: pointsPerHour)
             .padding(.horizontal, Constants.eventsSpacing)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if interaction.timelineDropDay == date {
+                    EventDropHighlightView()
+                }
+            }
             .overlay(alignment: .trailing) {
                 Separator()
             }

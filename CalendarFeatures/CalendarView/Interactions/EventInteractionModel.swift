@@ -84,6 +84,7 @@ final class EventInteractionModel {
     private(set) var placeholder: EventPlaceholder?
     private struct MoveSession {
         let event: UIEventSummary
+        var timelineDay: Date?
         var grabOffset: TimeInterval?
         var grabDayOffset: Int?
     }
@@ -113,6 +114,10 @@ final class EventInteractionModel {
 
     var isMovingAllDayEvent: Bool {
         return moveSession?.event.isAllDay == true
+    }
+
+    var timelineDropDay: Date? {
+        return isDragging ? moveSession?.timelineDay : nil
     }
 
     var isMoving: Bool {
@@ -189,6 +194,10 @@ final class EventInteractionModel {
         hoverExitTask?.cancel()
         if movingOccurrenceId != event.occurrenceId {
             moveSession = MoveSession(event: event)
+        }
+        let timelineDay = area == .timeline ? day : nil
+        if moveSession?.timelineDay != timelineDay {
+            moveSession?.timelineDay = timelineDay
         }
 
         let movedPlaceholder: EventPlaceholder

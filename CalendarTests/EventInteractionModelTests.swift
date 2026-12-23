@@ -64,6 +64,25 @@ struct EventInteractionModelTests {
     private let calendar = Foundation.Calendar.current
 
     @Test
+    func timelineDropDayFollowsTheGrabbedSliceRatherThanTheEventStart() throws {
+        let event = makeSliceSummary()
+        let day = calendar.startOfDay(for: event.displayStartDate)
+        let nextDay = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        let model = EventInteractionModel()
+        _ = EventDragTracker.begin(event)
+        defer { EventDragTracker.end() }
+
+        #expect(model.hover(day: day, proposedStart: day, area: .timeline, calendar: calendar))
+        #expect(model.timelineDropDay == day)
+        #expect(model.hover(day: nextDay, proposedStart: nextDay, area: .timeline, calendar: calendar))
+        #expect(model.timelineDropDay == nextDay)
+        #expect(try #require(model.placeholder).start < nextDay)
+
+        model.cancelDrag()
+        #expect(model.timelineDropDay == nil)
+    }
+
+    @Test
     func cancellingADragStopsEdgePagingAndRejectsLateHoverUpdates() {
         let event = makeSliceSummary()
         let day = event.displayStartDate
@@ -97,6 +116,7 @@ struct EventInteractionModelTests {
 
         #expect(model.isCommittingMove)
         #expect(!model.isDragging)
+        #expect(model.timelineDropDay == nil)
         #expect(model.placeholder != nil)
         await model.moveTask?.value
         #expect(mover.changes.count == 1)
