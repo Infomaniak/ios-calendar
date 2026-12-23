@@ -2,9 +2,12 @@ Welcome to the first internal build of Infomaniak Calendar! Explore the app and 
 
 Happy holidays to everyone!
 
-Since last version:
-- The sidebar mini calendar is easier to browse with swiping and a height that adapts to the visible weeks.
-- Your selected date span is now highlighted in the sidebar mini calendar, with clearer event indicators.
-- Expired accounts are disconnected securely and account details are refreshed when you return to the app.
-- Event reminders are only scheduled when notification permission is granted.
-- The calendar keeps the selected day header and layout stable while content is loading.
+What's new
+- The timeline view is now more responsive and efficient than before.
+- Your default reminders are now linked to your account.
+- The month picker and day selection look smoother.
+- You can delete your account from the app.
+
+What's fixed
+- The keyboard now gets out of the way when you open a date or time picker.
+- VoiceOver no longer reads the decorative hour markers.

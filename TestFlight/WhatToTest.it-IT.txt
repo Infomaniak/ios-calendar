@@ -2,9 +2,12 @@ Benvenuto nella prima versione interna di Infomaniak Calendar! Scopri l'app e co
 
 Buone feste a tutti!
 
-Dall’ultima versione:
-- Il mini calendario laterale è più facile da consultare: puoi scorrerlo e la sua altezza si adatta alle settimane visibili.
-- Il periodo selezionato è ora evidenziato nel mini calendario laterale e gli indicatori degli eventi sono più chiari.
-- Gli account scaduti vengono disconnessi in modo sicuro e i dati dell’account vengono aggiornati al ritorno nell’app.
-- I promemoria degli eventi vengono programmati solo quando viene concessa l’autorizzazione alle notifiche.
-- Il calendario mantiene stabile l’intestazione del giorno selezionato e il layout durante il caricamento dei contenuti.
+Novità
+- La vista cronologica è ora più reattiva ed efficiente di prima.
+- I tuoi promemoria predefiniti sono ora collegati al tuo account.
+- Il selettore del mese e la selezione dei giorni sono più fluidi.
+- Puoi eliminare il tuo account dall’app.
+
+Correzioni
+- La tastiera ora si chiude quando apri un selettore di data o ora.
+- VoiceOver non legge più gli indicatori orari decorativi.

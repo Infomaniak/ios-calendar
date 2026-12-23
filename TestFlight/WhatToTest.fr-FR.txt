@@ -2,9 +2,12 @@ Bienvenue dans la première version interne d'Infomaniak Calendar ! Découvrez l
 
 Très bonnes fêtes à tous !
 
-Depuis la dernière version :
-- Le mini-calendrier latéral est plus facile à parcourir avec le balayage et une hauteur adaptée aux semaines affichées.
-- Votre période sélectionnée est désormais mise en évidence dans le mini-calendrier latéral, avec des indicateurs d’événements plus clairs.
-- Les comptes expirés sont déconnectés en toute sécurité et leurs informations sont actualisées au retour dans l’application.
-- Les rappels d’événements ne sont planifiés que lorsque l’autorisation des notifications est accordée.
-- Le calendrier conserve l’en-tête du jour sélectionné et une disposition stable pendant le chargement du contenu.
+Nouveautés
+- La vue chronologique est désormais plus réactive et plus performante qu’auparavant.
+- Vos rappels par défaut sont désormais liés à votre compte.
+- Le sélecteur de mois et la sélection des jours sont plus fluides.
+- Vous pouvez supprimer votre compte depuis l’application.
+
+Corrections
+- Le clavier s’efface désormais lorsque vous ouvrez un sélecteur de date ou d’heure.
+- VoiceOver ne lit plus les repères horaires décoratifs.

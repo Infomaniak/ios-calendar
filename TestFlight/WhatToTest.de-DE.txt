@@ -2,9 +2,12 @@ Willkommen zur ersten internen Version von Infomaniak Calendar! Entdecken Sie di
 
 Frohe Festtage an alle!
 
-Seit der letzten Version:
-- Das seitliche Minikalender-Fenster lässt sich durch Wischen leichter durchsuchen und passt seine Höhe an die angezeigten Wochen an.
-- Der ausgewählte Zeitraum wird jetzt im seitlichen Minikalender hervorgehoben und Ereignismarker sind klarer.
-- Abgelaufene Konten werden sicher getrennt und Kontodetails werden aktualisiert, wenn Sie zur App zurückkehren.
-- Ereigniserinnerungen werden nur geplant, wenn die Benachrichtigungsberechtigung erteilt wurde.
-- Der Kalender behält die ausgewählte Tagesüberschrift und das stabile Layout während des Ladens bei.
+Neuheiten
+- Die Zeitleistenansicht reagiert jetzt schneller und arbeitet effizienter als zuvor.
+- Ihre Standarderinnerungen sind jetzt mit Ihrem Konto verknüpft.
+- Die Monatsauswahl und die Tagesauswahl wirken flüssiger.
+- Sie können Ihr Konto direkt in der App löschen.
+
+Behobene Fehler
+- Die Tastatur wird jetzt ausgeblendet, wenn Sie eine Datums- oder Uhrzeitauswahl öffnen.
+- VoiceOver liest die dekorativen Stundenmarkierungen nicht mehr vor.
