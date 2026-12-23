@@ -24,13 +24,8 @@ import ESDSSymbols
 import SwiftUI
 
 extension View {
-    @ViewBuilder
-    func eventDraggable(_ event: UIEventSummary, enabled: Bool) -> some View {
-        if enabled {
-            modifier(EventDragSourceModifier(event: event))
-        } else {
-            self
-        }
+    func eventDraggable(_ event: UIEventSummary, isSelected: Binding<Bool>) -> some View {
+        modifier(EventDragSourceModifier(event: event, isSelected: isSelected))
     }
 
     func eventContextMenu(_ event: UIEventSummary, onOpen: @escaping () -> Void) -> some View {
@@ -72,7 +67,7 @@ extension EventDropDelegate {
 import UIKit
 
 /// A system drag delays long-press recognizers until release. Select on lift instead.
-struct EventDragSource: UIViewRepresentable {
+private struct EventDragSource: UIViewRepresentable {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -152,6 +147,7 @@ private struct EventDragSourceModifier: ViewModifier {
     @Environment(EventInteractionModel.self) private var interaction
 
     let event: UIEventSummary
+    @Binding var isSelected: Bool
 
     private var isMovingEvent: Bool {
         return interaction.movingOccurrenceId == event.occurrenceId
@@ -160,10 +156,16 @@ private struct EventDragSourceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(isMovingEvent ? 0.4 : 1)
+        #if canImport(UIKit)
+            .overlay {
+                EventDragSource(event: event, isSelected: $isSelected)
+            }
+        #else
             .draggable(EventDragTracker.begin(event)) {
                 EventPreviewCardView(event: event, style: .drag)
                     .contentShape(.dragPreview, .rect(cornerRadius: IKRadius.medium))
             }
+        #endif
     }
 }
 
