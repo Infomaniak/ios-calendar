@@ -48,7 +48,7 @@ struct PlanningDayRowView: View {
 
                     VStack(spacing: IKPadding.mini) {
                         ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                            EventDetailsPopoverButton(event: event, hasContextMenu: true) {
+                            EventDetailsPopoverButton(event: event, placement: .planning) {
                                 if event.isAllDay {
                                     PlanningDayEventView(event: event)
                                 } else {

@@ -24,8 +24,13 @@ import ESDSSymbols
 import SwiftUI
 
 extension View {
-    func eventDraggable(_ event: UIEventSummary) -> some View {
-        modifier(EventDragSourceModifier(event: event))
+    @ViewBuilder
+    func eventDraggable(_ event: UIEventSummary, enabled: Bool) -> some View {
+        if enabled {
+            modifier(EventDragSourceModifier(event: event))
+        } else {
+            self
+        }
     }
 
     func eventContextMenu(_ event: UIEventSummary, onOpen: @escaping () -> Void) -> some View {
@@ -62,6 +67,86 @@ extension EventDropDelegate {
         return true
     }
 }
+
+#if canImport(UIKit)
+import UIKit
+
+/// A system drag delays long-press recognizers until release. Select on lift instead.
+struct EventDragSource: UIViewRepresentable {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.timeZone) private var timeZone
+
+    let event: UIEventSummary
+    @Binding var isSelected: Bool
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        let drag = UIDragInteraction(delegate: context.coordinator)
+        drag.isEnabled = true
+        view.addInteraction(drag)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.source = self
+    }
+
+    func makeCoordinator() -> Coordinator {
+        return Coordinator(source: self)
+    }
+
+    private func dragPreview() -> UIDragPreview? {
+        let card = EventPreviewCardView(event: event, style: .drag)
+            .environment(\.colorScheme, colorScheme)
+            .environment(\.dynamicTypeSize, dynamicTypeSize)
+            .environment(\.timeZone, timeZone)
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = displayScale
+        guard let image = renderer.uiImage else { return nil }
+
+        let view = UIImageView(image: image)
+        let parameters = UIDragPreviewParameters()
+        parameters.backgroundColor = .clear
+        parameters.visiblePath = UIBezierPath(roundedRect: view.bounds, cornerRadius: IKRadius.medium)
+        return UIDragPreview(view: view, parameters: parameters)
+    }
+
+    final class Coordinator: NSObject, UIDragInteractionDelegate {
+        var source: EventDragSource
+
+        init(source: EventDragSource) {
+            self.source = source
+        }
+
+        func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
+            let event = source.event
+            let provider = NSItemProvider()
+            provider.register(EventTransferItem(event: event))
+            let item = UIDragItem(itemProvider: provider)
+            item.previewProvider = { [source] in source.dragPreview() }
+            return [item]
+        }
+
+        func dragInteraction(_ interaction: UIDragInteraction, previewForLifting item: UIDragItem,
+                             session: any UIDragSession) -> UITargetedDragPreview? {
+            return nil
+        }
+
+        func dragInteraction(_ interaction: UIDragInteraction, willAnimateLiftWith animator: any UIDragAnimating,
+                             session: any UIDragSession) {
+            source.isSelected = true
+        }
+
+        func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) {
+            source.isSelected = false
+            _ = EventDragTracker.begin(source.event)
+        }
+    }
+}
+
+#endif
 
 private struct EventDragSourceModifier: ViewModifier {
     @Environment(EventInteractionModel.self) private var interaction

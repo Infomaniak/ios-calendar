@@ -43,6 +43,8 @@ tuist test # Or via Xcode Test Navigator
 
 ### Code Style
 
+- **Platform support:** Guard UIKit imports and UIKit-only interaction code with `#if canImport(UIKit)` to keep shared views compatible with future native macOS support.
+
 - **Naming:** Swift standard — `camelCase` for variables/functions, `PascalCase` for types.
 - **SwiftUI property wrappers must be private:** `@State`, `@StateObject`, `@ModalState`, `@Environment`, `@EnvironmentObject` — enforced by custom SwiftLint rules.
 - **Design System tokens — never use raw values:**
