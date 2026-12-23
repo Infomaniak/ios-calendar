@@ -21,6 +21,7 @@ import CalendarCoreUI
 import CalendarResources
 import DesignSystem
 import ESDSFoundation
+import ESDSSymbols
 import InfomaniakCore
 import InfomaniakCoreSwiftUI
 import InfomaniakDI
@@ -67,10 +68,20 @@ public struct AccountSettingsView: View {
                     .foregroundStyle(theme.color.contentPrimary)
                     .disabled(isVisible == nil)
 
-                Button(CalendarResourcesStrings.buttonDeleteAccount) {
+                Button {
                     presentedAccountDeletionToken = tokenStore.tokenFor(userId: user.id)?.apiToken
+                } label: {
+                    HStack {
+                        Text(CalendarResourcesStrings.buttonDeleteAccount)
+                            .foregroundStyle(theme.color.contentPrimary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        ESDSSymbols.squareArrowOutUpRight.image
+                            .foregroundStyle(theme.color.contentBrand)
+                            .font(.system(size: 24))
+                            .accessibilityHidden(true)
+                    }
                 }
-                .foregroundStyle(theme.color.contentPrimary)
                 .sheet(item: $presentedAccountDeletionToken) { userToken in
                     DeleteAccountView(token: userToken, delegate: delegate)
                 }
