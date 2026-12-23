@@ -35,6 +35,7 @@ struct DayView: View {
 
 struct DayContentView: View {
     @Environment(\.calendar) private var calendar
+    @Environment(EventInteractionModel.self) private var interaction
     @Environment(MainViewState.self) private var mainViewState
 
     @SceneStorage(SceneStorageKeys.dayViewScrollPosition.rawValue)
@@ -87,13 +88,22 @@ struct DayContentView: View {
     @ViewBuilder
     private func timelineIndicator(date: Date, calendar: Calendar, geometry: TimelineGeometry) -> some View {
         if calendar.isDate(self.date, inSameDayAs: date) {
-            TimelineIndicatorView(date: date)
+            let hideTime = overlapsStartMinutes(date: date, geometry: geometry)
+            TimelineIndicatorView(date: hideTime ? nil : date)
+                .padding(.leading, hideTime ? TimelineBackgroundView.Constants.leadingInset : 0)
                 .padding(.leading, value: .medium)
                 .visualEffect { content, proxy in
                     content
                         .offset(y: -proxy.size.height / 2 + geometry.yPosition(for: date, calendar: calendar))
                 }
         }
+    }
+
+    private func overlapsStartMinutes(date: Date, geometry: TimelineGeometry) -> Bool {
+        guard let placeholder = interaction.placeholder, placeholder.showsStartMinutes(in: calendar) else { return false }
+
+        let distance = abs(placeholder.start.timeIntervalSince(date)) / 3600 * geometry.pointsPerHour
+        return distance < TimelineBackgroundView.Constants.labelFontSize * 2
     }
 
     private func scrollToCorrectPosition(_ geometry: TimelineGeometry) {

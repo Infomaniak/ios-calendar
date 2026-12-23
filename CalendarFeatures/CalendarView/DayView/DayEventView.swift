@@ -23,7 +23,7 @@ import SwiftUI
 struct DayEventView: View {
     let title: AttributedString
     let location: String?
-    let timeBounds: Range<Date>
+    let timeBounds: Range<Date>?
     let icons: EventIconsView
     let cellStyle: EventCellStyle
     let height: CGFloat?
@@ -42,7 +42,7 @@ struct DayEventView: View {
     init(placeholder: EventPlaceholder, height: CGFloat) {
         title = placeholder.title.formatted(.eventDisplayTitle.attributed)
         location = placeholder.location
-        timeBounds = placeholder.start ..< placeholder.end
+        timeBounds = nil
         icons = EventIconsView(
             hasLocation: placeholder.location != nil,
             hasBookableRoom: placeholder.hasBookableRoom,
@@ -56,8 +56,8 @@ struct DayEventView: View {
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            largeCell
-            mediumCell
+            detailedCell(timeBounds: timeBounds)
+            detailedCell(timeBounds: nil)
             smallCell
             compactCell
             ultraCompactCell
@@ -68,7 +68,7 @@ struct DayEventView: View {
         .modifier(cellStyle)
     }
 
-    private var largeCell: some View {
+    private func detailedCell(timeBounds: Range<Date>?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top) {
                 Text(title)
@@ -84,27 +84,9 @@ struct DayEventView: View {
                     .lineLimit(1)
             }
 
-            Text(timeBounds, format: .eventTimeBounds)
-                .font(.caption2)
-        }
-        .padding(.vertical, 4)
-        .padding(.trailing, 8)
-    }
-
-    private var mediumCell: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .top) {
-                Text(title)
-                    .font(.caption.bold())
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                icons
-            }
-
-            if let location {
-                Text(location)
+            if let timeBounds {
+                Text(timeBounds, format: .eventTimeBounds)
                     .font(.caption2)
-                    .lineLimit(1)
             }
         }
         .padding(.vertical, 4)
