@@ -71,7 +71,6 @@ public struct AccountSettingsView: View {
                     presentedAccountDeletionToken = tokenStore.tokenFor(userId: user.id)?.apiToken
                 }
                 .foregroundStyle(theme.color.contentPrimary)
-                .disabled(true) // Temporarily disable it until the 403 issue is resolved
                 .sheet(item: $presentedAccountDeletionToken) { userToken in
                     DeleteAccountView(token: userToken, delegate: delegate)
                 }
