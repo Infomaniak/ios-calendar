@@ -89,6 +89,9 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                     verticalOffset: TimelineBackgroundView.Constants.verticalInset
                 )
                 .ignoresSafeArea(.container, edges: extendsHourDividersIntoSafeArea ? .trailing : [])
+                .overlay(alignment: .topLeading) {
+                    TimelineStartMinutesView(geometry: geometry)
+                }
 
                 eventContent(geometry)
                     .padding(geometry.eventLayoutPadding)
@@ -156,5 +159,32 @@ struct TimelineContentView<EventContent: View, Overlay: View>: View {
                     scrollPosition.scrollTo(y: zoom.scrollOffset)
                 }
         )
+    }
+}
+
+extension EventPlaceholder {
+    func showsStartMinutes(in calendar: Calendar) -> Bool {
+        !isAllDay && calendar.component(.minute, from: start) != 0
+    }
+}
+
+private struct TimelineStartMinutesView: View {
+    private typealias Constants = TimelineBackgroundView.Constants
+
+    @Environment(\.calendar) private var calendar
+    @Environment(EventInteractionModel.self) private var interaction
+
+    let geometry: TimelineGeometry
+
+    var body: some View {
+        if let placeholder = interaction.placeholder, placeholder.showsStartMinutes(in: calendar) {
+            Text(verbatim: ":\(placeholder.start.formatted(.dateTime.minute(.twoDigits)))")
+                .font(Constants.labelFont)
+                .foregroundStyle(placeholder.colors.sourceColor)
+                .frame(width: Constants.leadingInset - Constants.labelSpacing, height: Constants.verticalInset * 2)
+                .offset(y: geometry.yPosition(for: placeholder.start, calendar: calendar) - Constants.verticalInset)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
