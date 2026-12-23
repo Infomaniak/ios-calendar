@@ -136,11 +136,15 @@ final class EventInteractionModel {
     }
 
     var isDragging: Bool {
-        return isMoving && moveSession?.resizeEdge == nil && !isCommittingMove
+        return isMoving && !isResizing && !isCommittingMove
+    }
+
+    var isResizing: Bool {
+        return moveSession?.resizeEdge != nil
     }
 
     var resizingEventId: String? {
-        guard moveSession?.resizeEdge != nil, !isCommittingMove else { return nil }
+        guard isResizing, !isCommittingMove else { return nil }
         return moveSession?.event.id
     }
 

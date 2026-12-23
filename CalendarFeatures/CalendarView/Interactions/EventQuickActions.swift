@@ -245,13 +245,14 @@ private struct EventDragSourceModifier: ViewModifier {
     let event: UIEventSummary
     @Binding var isSelected: Bool
 
-    private var isMovingEvent: Bool {
-        return interaction.movingOccurrenceId == event.occurrenceId
+    private var eventOpacity: Double {
+        guard interaction.movingOccurrenceId == event.occurrenceId else { return 1 }
+        return interaction.isResizing ? 0 : 0.4
     }
 
     func body(content: Content) -> some View {
         content
-            .opacity(isMovingEvent ? 0.4 : 1)
+            .opacity(eventOpacity)
         #if canImport(UIKit)
             .overlay {
                 EventDragSource(event: event, isSelected: $isSelected)
