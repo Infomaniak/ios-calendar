@@ -114,10 +114,14 @@ public struct EditableAttendeesList: View {
         }
         .overlay {
             if trimmedSearch.isEmpty && attendees.isEmpty {
-                ContentUnavailableView {
-                    Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
-                } description: {
-                    Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
+                if isWritable {
+                    PhoneContactsPicker(attendees: attendees, onSelect: addAttendee)
+                } else {
+                    ContentUnavailableView {
+                        Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
+                    } description: {
+                        Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
+                    }
                 }
             }
         }
@@ -127,11 +131,6 @@ public struct EditableAttendeesList: View {
             isPresented: $isSearching,
             prompt: CalendarResourcesStrings.attendeesSearchPlaceholder
         )
-        .onAppear {
-            if isWritable && attendees.isEmpty {
-                isSearching = true
-            }
-        }
         .task(id: trimmedSearch) {
             await searchContacts(query: trimmedSearch)
         }

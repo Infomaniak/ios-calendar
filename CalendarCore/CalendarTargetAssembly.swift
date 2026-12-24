@@ -158,6 +158,9 @@ open class CalendarTargetAssembly: TargetAssembly {
         return [
             Factory(type: AppLaunchCounter.self) { _, _ in
                 AppLaunchCounter()
+            },
+            Factory(type: ContactsService.self) { _, _ in
+                ContactsService()
             }
         ]
     }
