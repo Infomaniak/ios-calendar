@@ -42,6 +42,73 @@ public struct PhoneContact: Identifiable, Sendable {
     }
 }
 
+public struct ContactSection: Identifiable {
+    static let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    static let orderedSections = alphabet + "#"
+    static let locale = Locale(identifier: "en_US_POSIX")
+
+    public let title: String
+    public let contacts: [PhoneContact]
+
+    public var id: String {
+        title
+    }
+}
+
+public func groupContactsByInitial(_ contacts: [PhoneContact]) -> [ContactSection] {
+    var contactsByLetter: [String: [PhoneContact]] = [:]
+
+    for contact in contacts {
+        guard !contact.emailAddresses.isEmpty else { continue }
+
+        let letter = sectionLetter(for: contact)
+        contactsByLetter[letter, default: []].append(contact)
+    }
+
+    let orderedLetters = Array(ContactSection.orderedSections).map(String.init)
+
+    return orderedLetters.compactMap { letter in
+        guard let group = contactsByLetter[letter] else { return nil }
+
+        let sortedContacts = group.sorted { firstContact, secondContact in
+            let firstSortName = sortName(for: firstContact)
+            let secondSortName = sortName(for: secondContact)
+
+            let comparison = firstSortName.localizedStandardCompare(secondSortName)
+            if comparison == .orderedSame {
+                return firstContact.fullName.localizedStandardCompare(secondContact.fullName) == .orderedAscending
+            }
+            return comparison == .orderedAscending
+        }
+
+        return ContactSection(title: letter, contacts: sortedContacts)
+    }
+}
+
+private func sortName(for contact: PhoneContact) -> String {
+    if !contact.lastName.isEmpty {
+        return contact.lastName
+    } else if !contact.fullName.isEmpty {
+        return contact.fullName
+    } else {
+        return contact.emailAddresses.first ?? ""
+    }
+}
+
+private func sectionLetter(for contact: PhoneContact) -> String {
+    let name = sortName(for: contact)
+
+    let cleanName = name
+        .folding(options: .diacriticInsensitive, locale: ContactSection.locale)
+        .uppercased(with: ContactSection.locale)
+
+    guard let firstCharacter = cleanName.first else {
+        return "#"
+    }
+
+    return ContactSection.alphabet.contains(firstCharacter) ? String(firstCharacter) : "#"
+}
+
 public actor ContactsService {
     public init() {}
 
