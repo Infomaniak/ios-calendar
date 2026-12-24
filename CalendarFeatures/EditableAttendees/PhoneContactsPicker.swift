@@ -43,7 +43,13 @@ struct PhoneContactsPicker: View {
             switch loadState {
             case .loading:
                 ProgressView()
-            case let .loaded(sections):
+            case .failed:
+                ContentUnavailableView {
+                    Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
+                } description: {
+                    Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
+                }
+            case .loaded(let sections):
                 if sections.isEmpty {
                     ContentUnavailableView {
                         Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
@@ -64,12 +70,6 @@ struct PhoneContactsPicker: View {
                                 }
                         }
                     }
-                }
-            case .failed:
-                ContentUnavailableView {
-                    Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
-                } description: {
-                    Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
                 }
             }
         }

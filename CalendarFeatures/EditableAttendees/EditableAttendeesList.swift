@@ -114,7 +114,15 @@ public struct EditableAttendeesList: View {
         }
         .overlay {
             if trimmedSearch.isEmpty && attendees.isEmpty {
-                PhoneContactsPicker(attendees: attendees, onSelect: addAttendee)
+                if isWritable {
+                    PhoneContactsPicker(attendees: attendees, onSelect: addAttendee)
+                } else {
+                    ContentUnavailableView {
+                        Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
+                    } description: {
+                        Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
+                    }
+                }
             }
         }
         .searchableIfWritable(
