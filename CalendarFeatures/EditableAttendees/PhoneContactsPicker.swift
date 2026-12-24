@@ -29,11 +29,11 @@ struct PhoneContactsPicker: View {
     private enum LoadState {
         case loading
         case loaded([ContactSection])
-        case failed(String)
+        case failed
     }
 
     @LazyInjectService private var contactsService: ContactsService
-    @Binding var attendees: [Attendee]
+    let attendees: [Attendee]
     @State private var loadState = LoadState.loading
 
     let onSelect: (UIAttendee) -> Void
@@ -46,7 +46,9 @@ struct PhoneContactsPicker: View {
             case let .loaded(sections):
                 if sections.isEmpty {
                     ContentUnavailableView {
-                        Label(CalendarResourcesStrings.noAttendeesLabel, symbol: .usersStacked)
+                        Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
+                    } description: {
+                        Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
                     }
                 } else {
                     let contactList = PhoneContactList(sections: sections, attendees: attendees, onSelect: onSelect)
@@ -63,11 +65,11 @@ struct PhoneContactsPicker: View {
                         }
                     }
                 }
-            case let .failed(message):
+            case .failed:
                 ContentUnavailableView {
-                    Label(CalendarResourcesStrings.onboardingThreeTitle, symbol: .usersStacked)
+                    Label(CalendarResourcesStrings.attendeesEmptyStateTitle, symbol: .usersStacked)
                 } description: {
-                    Text(message)
+                    Text(CalendarResourcesStrings.attendeesEmptyStateDescription)
                 }
             }
         }
@@ -84,7 +86,7 @@ struct PhoneContactsPicker: View {
             loadState = .loaded(sections)
         } catch {
             guard !Task.isCancelled else { return }
-            loadState = .failed(error.localizedDescription)
+            loadState = .failed
         }
     }
 }
@@ -163,4 +165,3 @@ private struct ContactSectionIndex: View {
         .padding(.horizontal, IKPadding.micro)
     }
 }
-
