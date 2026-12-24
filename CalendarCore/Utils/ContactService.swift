@@ -41,3 +41,36 @@ public struct PhoneContact: Identifiable, Sendable {
         }
     }
 }
+
+public actor ContactsService {
+    public init() {}
+
+    public func fetchContacts() async throws -> [PhoneContact] {
+        let store = CNContactStore()
+        switch CNContactStore.authorizationStatus(for: .contacts) {
+        case .notDetermined:
+            guard try await store.requestAccess(for: .contacts) else {
+                throw CNError(.authorizationDenied)
+            }
+        case .authorized, .limited:
+            break
+        case .restricted, .denied:
+            throw CNError(.authorizationDenied)
+        @unknown default:
+            throw CNError(.authorizationDenied)
+        }
+
+        let request = CNContactFetchRequest(keysToFetch: [
+            CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+            CNContactEmailAddressesKey as CNKeyDescriptor,
+            CNContactPhoneNumbersKey as CNKeyDescriptor
+        ])
+        request.sortOrder = .userDefault
+
+        var contacts: [PhoneContact] = []
+        try store.enumerateContacts(with: request) { contact, _ in
+            contacts.append(PhoneContact(contact: contact))
+        }
+        return contacts
+    }
+}
