@@ -25,11 +25,13 @@ public struct PhoneContact: Identifiable, Sendable {
     public let fullName: String
     public let emailAddresses: [String]
     public let phoneNumbers: [String]
+    public let firstName: String
     public let lastName: String
 
     init(contact: CNContact) {
         id = contact.identifier
         fullName = CNContactFormatter.string(from: contact, style: .fullName) ?? ""
+        firstName = contact.givenName
         lastName = contact.familyName
         phoneNumbers = contact.phoneNumbers.map { $0.value.stringValue }
 
@@ -55,13 +57,16 @@ public struct ContactSection: Identifiable {
     }
 }
 
-public func groupContactsByInitial(_ contacts: [PhoneContact]) -> [ContactSection] {
+public func groupContactsByInitial(
+    _ contacts: [PhoneContact],
+    sortOrder: CNContactSortOrder = CNContactsUserDefaults.shared().sortOrder
+) -> [ContactSection] {
     var contactsByLetter: [String: [PhoneContact]] = [:]
 
     for contact in contacts {
         guard !contact.emailAddresses.isEmpty else { continue }
 
-        let letter = sectionLetter(for: contact)
+        let letter = sectionLetter(for: sortName(for: contact, sortOrder: sortOrder))
         contactsByLetter[letter, default: []].append(contact)
     }
 
@@ -71,8 +76,8 @@ public func groupContactsByInitial(_ contacts: [PhoneContact]) -> [ContactSectio
         guard let group = contactsByLetter[letter] else { return nil }
 
         let sortedContacts = group.sorted { firstContact, secondContact in
-            let firstSortName = sortName(for: firstContact)
-            let secondSortName = sortName(for: secondContact)
+            let firstSortName = sortName(for: firstContact, sortOrder: sortOrder)
+            let secondSortName = sortName(for: secondContact, sortOrder: sortOrder)
 
             let comparison = firstSortName.localizedStandardCompare(secondSortName)
             if comparison == .orderedSame {
@@ -85,19 +90,14 @@ public func groupContactsByInitial(_ contacts: [PhoneContact]) -> [ContactSectio
     }
 }
 
-private func sortName(for contact: PhoneContact) -> String {
-    if !contact.lastName.isEmpty {
-        return contact.lastName
-    } else if !contact.fullName.isEmpty {
-        return contact.fullName
-    } else {
-        return contact.emailAddresses.first ?? ""
-    }
+private func sortName(for contact: PhoneContact, sortOrder: CNContactSortOrder) -> String {
+    let names = sortOrder == .givenName
+        ? [contact.firstName, contact.lastName, contact.fullName]
+        : [contact.lastName, contact.firstName, contact.fullName]
+    return names.first { !$0.isEmpty } ?? contact.emailAddresses.first ?? ""
 }
 
-private func sectionLetter(for contact: PhoneContact) -> String {
-    let name = sortName(for: contact)
-
+private func sectionLetter(for name: String) -> String {
     let cleanName = name
         .folding(options: .diacriticInsensitive, locale: ContactSection.locale)
         .uppercased(with: ContactSection.locale)
@@ -129,6 +129,8 @@ public actor ContactsService {
 
         let request = CNContactFetchRequest(keysToFetch: [
             CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+            CNContactGivenNameKey as CNKeyDescriptor,
+            CNContactFamilyNameKey as CNKeyDescriptor,
             CNContactEmailAddressesKey as CNKeyDescriptor,
             CNContactPhoneNumbersKey as CNKeyDescriptor
         ])
